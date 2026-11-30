@@ -5,33 +5,30 @@ import { Ionicons } from '@expo/vector-icons';
 import { Button } from './Button';
 import { Card } from './Card';
 import { TextField } from './TextField';
-import { WeightChart } from './WeightChart';
 import { RegistrosDePeso } from './RegistrosDePeso';
 import { showToast } from './Toast';
 import { confirmar } from '../lib/confirmar';
-import { frase } from '../lib/idioma';
+import { frase, t } from '../lib/idioma';
 import { createWeightLog, deleteWeightLog } from '../lib/firestore/weightLogs';
 import { guardarFotoDePeso } from '../lib/firestore/fotosDePeso';
 import { pickWeightPhoto } from '../lib/image';
-import { conSigno, kgCorto, pesoDeTexto, resumenDePeso, textoDelObjetivo } from '../lib/peso';
-import { colors, fonts, radius, spacing, tabularNums, typography } from '../lib/theme';
+import { kgCorto, pesoDeTexto } from '../lib/peso';
+import { colors, fonts, radius, spacing, typography } from '../lib/theme';
 import type { UserProfile, WeightLog } from '../lib/types';
 
 /**
- * El peso: cuánto pesa, cómo va, cómo ha ido y apuntar el de hoy, con su foto
- * si quiere. TODO en una tarjeta, y ajustada.
+ * EL PESO, COMO LO QUIERE LUIS: UNA FOTO, Y CON ELLA EL PESO Y UN COMENTARIO.
  *
- * Luis la pidió más pequeña sin perder nada. Lo que tenía sigue: la cifra, el
- * cambio de la semana y del mes, el objetivo, la gráfica, apuntar con nota y
- * deshacer el último. Lo que cambia es cómo ocupa:
+ * Nada de gráfica, ni de cambios de la semana o del mes, ni de "te quedan X kg".
+ * Lo que hay es un botón: "Subir foto". Al elegirla aparecen el peso y un
+ * comentario, y se guarda. La fecha la pone la app, que es la del momento en
+ * que se sube.
  *
- *  - La cifra y los cambios van en la misma franja, no en tres filas.
- *  - La gráfica es más baja y sin su fila de resumen, que repetía la cifra.
- *  - La nota no es un campo siempre abierto: "Añadir nota" lo abre.
+ * El peso es obligatorio: un registro de peso sin peso no le dice nada a Luis.
+ * El comentario no ("hoy me noto hinchado", "después de vacaciones").
  *
- * Y suma lo que pidió: una FOTO EN CADA REGISTRO. Se elige al apuntar (el
- * botón de la cámara, junto a "Apuntar") y se ve en la lista de registros,
- * que de paso enseña los últimos pesos con su fecha y su nota.
+ * Debajo, lo que ya ha subido (components/RegistrosDePeso), lo mismo que ve
+ * Luis en la ficha, con el último a mano para deshacerlo si se equivocó.
  */
 export function BloqueDePeso({
   profile,
@@ -46,27 +43,33 @@ export function BloqueDePeso({
   onCambio: () => void | Promise<void>;
   conTitulo?: boolean;
 }) {
-  const [peso, setPeso] = useState('');
-  const [notas, setNotas] = useState('');
-  const [conNota, setConNota] = useState(false);
   const [foto, setFoto] = useState<string | null>(null);
+  const [peso, setPeso] = useState('');
+  const [nota, setNota] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [guardando, setGuardando] = useState(false);
-
-  const resumen = resumenDePeso(logs, profile?.targetWeightKg);
-  const delObjetivo = textoDelObjetivo(resumen, profile?.targetWeightKg);
 
   const elegirFoto = async () => {
     try {
       const elegida = await pickWeightPhoto();
-      if (elegida) setFoto(elegida);
+      if (elegida) {
+        setFoto(elegida);
+        setError(null);
+      }
     } catch (e) {
       showToast(e instanceof Error ? e.message : 'No se pudo abrir la foto');
     }
   };
 
+  const cancelar = () => {
+    setFoto(null);
+    setPeso('');
+    setNota('');
+    setError(null);
+  };
+
   const guardar = async () => {
-    if (!profile) return;
+    if (!profile || !foto) return;
     const kg = pesoDeTexto(peso);
     if (kg === undefined) {
       setError('Escribe tu peso en kg (por ejemplo, 66,4).');
@@ -75,31 +78,27 @@ export function BloqueDePeso({
     setError(null);
     setGuardando(true);
     try {
+      // La fecha, sola: la del momento en que se sube.
       const fecha = Date.now();
       const id = await createWeightLog({
         trainerId: profile.trainerId ?? '',
         clientId: profile.uid,
         date: fecha,
         weightKg: kg,
-        notes: notas.trim() || undefined,
-        conFoto: foto ? true : undefined,
+        notes: nota.trim() || undefined,
+        conFoto: true,
       });
-      if (foto) {
-        // El peso ya está guardado: si la foto falla, se dice, pero el peso
-        // no se pierde por ella.
-        await guardarFotoDePeso(id, {
-          clientId: profile.uid,
-          trainerId: profile.trainerId ?? '',
-          date: fecha,
-          foto,
-        }).catch(() => showToast('El peso se ha guardado, pero la foto no. Inténtalo otra vez.'));
-      }
-      setPeso('');
-      setNotas('');
-      setConNota(false);
-      setFoto(null);
+      // El peso ya está guardado: si la foto falla, se dice, pero el peso no
+      // se pierde por ella.
+      await guardarFotoDePeso(id, {
+        clientId: profile.uid,
+        trainerId: profile.trainerId ?? '',
+        date: fecha,
+        foto,
+      }).catch(() => showToast('El peso se ha guardado, pero la foto no. Inténtalo otra vez.'));
+      cancelar();
       await onCambio();
-      showToast('Peso guardado');
+      showToast('Guardado');
     } catch (e) {
       setError(e instanceof Error ? e.message : 'No se pudo guardar. Inténtalo de nuevo.');
     } finally {
@@ -107,8 +106,7 @@ export function BloqueDePeso({
     }
   };
 
-  // Solo se deshace el último: es el que se acaba de escribir mal. Deshacer el
-  // de hace tres semanas no lo pide nadie.
+  // Solo se deshace el último: es el que se acaba de subir mal.
   const borrar = async (log: WeightLog) => {
     if (!(await confirmar(frase`¿Borrar el registro de ${kgCorto(log.weightKg)} kg?`))) return;
     try {
@@ -122,170 +120,107 @@ export function BloqueDePeso({
 
   return (
     <Card style={styles.tarjeta}>
-      <View style={styles.cabecera}>
-        {conTitulo ? <Text style={styles.titulo}>Mi peso</Text> : null}
-        {resumen.actual !== undefined ? (
-          <Text style={styles.cifra}>
-            {kgCorto(resumen.actual)}
-            <Text style={styles.unidad}> kg</Text>
-          </Text>
-        ) : null}
-      </View>
+      {conTitulo ? <Text style={styles.titulo}>Mi peso</Text> : null}
 
-      {resumen.actual === undefined ? (
-        <Text style={styles.vacio}>
-          Pésate a la misma hora, mejor en ayunas. Lo que importa no es el número de hoy: es hacia
-          dónde va.
-        </Text>
-      ) : (
+      {!foto ? (
         <>
-          {/* Los cambios y el objetivo, en una franja. */}
-          <View style={styles.franja}>
-            <Cambio etiqueta="Semana" kg={resumen.semana} />
-            <Cambio etiqueta="Mes" kg={resumen.mes} />
-            {delObjetivo ? (
-              <View style={styles.objetivo}>
-                <Ionicons
-                  name={resumen.enObjetivo ? 'checkmark-circle' : 'flag-outline'}
-                  size={13}
-                  color={resumen.enObjetivo ? colors.success : colors.primaryBright}
-                />
-                <Text style={styles.objetivoTexto} numberOfLines={2}>
-                  {delObjetivo}
-                </Text>
-              </View>
-            ) : null}
-          </View>
-          {logs.length > 1 ? (
-            <View style={styles.grafica}>
-              <WeightChart logs={logs} compacto />
+          <Pressable
+            onPress={elegirFoto}
+            style={({ pressed }) => [styles.subir, pressed && styles.subirPulsado]}
+            accessibilityRole="button"
+            accessibilityLabel={t('Subir foto')}
+          >
+            <View style={styles.subirIcono}>
+              <Ionicons name="camera" size={22} color={colors.onPrimary} />
             </View>
-          ) : null}
+            <View style={{ flex: 1 }}>
+              <Text style={styles.subirTexto}>Subir foto</Text>
+              <Text style={styles.subirPista}>Después pones tu peso y un comentario. La fecha va sola.</Text>
+            </View>
+          </Pressable>
         </>
+      ) : (
+        // Con la foto elegida: la foto, el peso y el comentario.
+        <View style={styles.formulario}>
+          <View style={styles.fotoFila}>
+            <Pressable onPress={elegirFoto} accessibilityRole="button" accessibilityLabel={t('Cambiar la foto')}>
+              <Image source={{ uri: foto }} style={styles.fotoElegida} resizeMode="cover" />
+            </Pressable>
+            <View style={{ flex: 1, gap: spacing.xs }}>
+              <TextField
+                label="Peso (kg)"
+                placeholder="Ej. 66,4"
+                keyboardType="decimal-pad"
+                value={peso}
+                onChangeText={setPeso}
+                autoFocus
+                containerStyle={{ marginBottom: 0 }}
+              />
+              <Pressable onPress={elegirFoto} hitSlop={6} style={styles.enlace}>
+                <Ionicons name="refresh" size={13} color={colors.primary} />
+                <Text style={[styles.enlaceTexto, { color: colors.primary }]}>Cambiar la foto</Text>
+              </Pressable>
+            </View>
+          </View>
+          <TextField
+            label="Comentario"
+            placeholder="Cómo te ves, cómo te notas… (opcional)"
+            value={nota}
+            onChangeText={setNota}
+            multiline
+            numberOfLines={2}
+            containerStyle={{ marginBottom: 0, marginTop: spacing.sm }}
+          />
+          {error ? <Text style={styles.error}>{error}</Text> : null}
+          <View style={styles.acciones}>
+            <Button title="Cancelar" variant="secondary" onPress={cancelar} style={styles.accion} />
+            <Button title="Guardar" onPress={guardar} loading={guardando} style={styles.accion} />
+          </View>
+        </View>
       )}
-
-      {/* Apuntar: el peso, su foto si quiere, y listo. */}
-      <View style={styles.apuntar}>
-        <TextField
-          placeholder="Ej. 66,4 kg"
-          keyboardType="decimal-pad"
-          value={peso}
-          onChangeText={setPeso}
-          containerStyle={styles.campo}
-          style={{ marginBottom: 0 }}
-        />
-        <Pressable
-          onPress={elegirFoto}
-          style={[styles.botonFoto, foto && styles.botonFotoPuesta]}
-          accessibilityRole="button"
-          accessibilityLabel={foto ? 'Cambiar la foto' : 'Añadir una foto'}
-          hitSlop={4}
-        >
-          {foto ? (
-            <Image source={{ uri: foto }} style={styles.fotoElegida} resizeMode="cover" />
-          ) : (
-            <Ionicons name="camera-outline" size={20} color={colors.primaryBright} />
-          )}
-        </Pressable>
-        <Button title="Apuntar" onPress={guardar} loading={guardando} style={styles.boton} />
-      </View>
-
-      <View style={styles.extras}>
-        {foto ? (
-          <Pressable onPress={() => setFoto(null)} style={styles.enlace} hitSlop={6}>
-            <Ionicons name="close-circle-outline" size={14} color={colors.textMuted} />
-            <Text style={styles.enlaceTexto}>Quitar la foto</Text>
-          </Pressable>
-        ) : null}
-        {!conNota ? (
-          <Pressable onPress={() => setConNota(true)} style={styles.enlace} hitSlop={6}>
-            <Ionicons name="create-outline" size={14} color={colors.primary} />
-            <Text style={[styles.enlaceTexto, { color: colors.primary }]}>Añadir nota</Text>
-          </Pressable>
-        ) : null}
-      </View>
-      {conNota ? (
-        <TextField
-          placeholder="Notas (opcional)"
-          value={notas}
-          onChangeText={setNotas}
-          autoFocus
-          style={{ marginBottom: 0 }}
-        />
-      ) : null}
-      {error ? <Text style={styles.error}>{error}</Text> : null}
 
       <RegistrosDePeso logs={logs} onBorrarUltimo={borrar} />
     </Card>
   );
 }
 
-/**
- * Un cambio de peso. Sin dato no se pinta un cero: quien lleva dos días
- * apuntándose no ha ganado ni perdido nada este mes, es que no hay mes.
- */
-function Cambio({ etiqueta, kg }: { etiqueta: string; kg?: number }) {
-  return (
-    <View style={styles.cambio}>
-      <Text style={styles.cambioEtiqueta}>{etiqueta}</Text>
-      <Text style={styles.cambioValor}>{kg === undefined ? '—' : conSigno(kg)}</Text>
-    </View>
-  );
-}
-
 const styles = StyleSheet.create({
   tarjeta: { marginBottom: spacing.md },
-  cabecera: { flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between', gap: spacing.sm },
-  titulo: { ...typography.h3, color: colors.text },
-  cifra: { fontSize: 28, lineHeight: 32, fontFamily: fonts.heading, color: colors.text, ...tabularNums },
-  unidad: { ...typography.small, color: colors.textMuted, fontFamily: fonts.body },
-  vacio: { ...typography.small, color: colors.textMuted, lineHeight: 19, marginTop: spacing.xs },
-  franja: {
+  titulo: { ...typography.h3, color: colors.text, marginBottom: spacing.sm },
+  subir: {
     flexDirection: 'row',
     alignItems: 'center',
-    flexWrap: 'wrap',
     gap: spacing.md,
-    marginTop: spacing.xs,
-  },
-  cambio: { flexDirection: 'row', alignItems: 'baseline', gap: 5 },
-  cambioEtiqueta: {
-    ...typography.label,
-    color: colors.textMuted,
-    textTransform: 'uppercase',
-    letterSpacing: 0.8,
-    fontSize: 10,
-  },
-  cambioValor: { ...typography.small, color: colors.text, fontFamily: fonts.semiBold, ...tabularNums },
-  objetivo: { flexDirection: 'row', alignItems: 'center', gap: 5, flexShrink: 1, minWidth: 140 },
-  objetivoTexto: { ...typography.small, fontSize: 12, color: colors.textMuted, flexShrink: 1 },
-  grafica: { marginTop: spacing.sm },
-  apuntar: {
-    flexDirection: 'row',
-    alignItems: 'flex-start',
-    // Se parte si no cabe: en un móvil de 320, campo, foto y botón juntos le
-    // dejaban al campo 76 px y "Ej. 66,4 kg" no entraba. Partida, el botón
-    // baja a su propia línea.
-    flexWrap: 'wrap',
-    gap: spacing.sm,
-    marginTop: spacing.md,
-  },
-  campo: { flexGrow: 1, flexBasis: 150, minWidth: 150 },
-  botonFoto: {
-    width: 52,
-    height: 52,
+    padding: spacing.md,
     borderRadius: radius.md,
     borderWidth: 1,
     borderColor: colors.hairline,
-    backgroundColor: colors.surfaceAlt,
+    backgroundColor: colors.primaryMuted,
+  },
+  subirPulsado: { opacity: 0.85 },
+  subirIcono: {
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    backgroundColor: colors.primary,
     alignItems: 'center',
     justifyContent: 'center',
-    overflow: 'hidden',
   },
-  botonFotoPuesta: { borderColor: colors.primary },
-  fotoElegida: { width: '100%', height: '100%' },
-  boton: { flexGrow: 1, minWidth: 96 },
-  extras: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.md, marginTop: spacing.xs, marginBottom: spacing.xs },
-  enlace: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingVertical: 2 },
+  subirTexto: { ...typography.body, color: colors.text, fontFamily: fonts.heading },
+  subirPista: { ...typography.small, color: colors.textMuted, marginTop: 2 },
+  formulario: { marginBottom: spacing.xs },
+  fotoFila: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.md },
+  fotoElegida: {
+    width: 96,
+    height: 128,
+    borderRadius: radius.md,
+    borderWidth: 1,
+    borderColor: colors.primary,
+    backgroundColor: colors.surfaceAlt,
+  },
+  enlace: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingVertical: 2, alignSelf: 'flex-start' },
   enlaceTexto: { ...typography.small, fontSize: 12, color: colors.textMuted, fontFamily: fonts.semiBold },
+  acciones: { flexDirection: 'row', gap: spacing.sm, marginTop: spacing.md },
+  accion: { flex: 1 },
   error: { ...typography.small, color: colors.danger, marginTop: spacing.sm },
 });

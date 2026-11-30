@@ -3,7 +3,6 @@ import { Redirect, Tabs } from 'expo-router';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { AppState, Platform, View } from 'react-native';
 import { AbrirDesdeAviso } from '../../components/AbrirDesdeAviso';
-import { markPresence } from '../../lib/presence';
 import { TabIcon } from '../../components/TabIcon';
 import { GlobalRestTimer } from '../../components/GlobalRestTimer';
 import { LinkTrainerScreen } from '../../components/LinkTrainerScreen';
@@ -17,7 +16,6 @@ import { clientIsLocked } from '../../lib/subscription';
 import { markOnboardingComplete } from '../../lib/firestore/sync';
 import { updateUserProfile } from '../../lib/firestore/users';
 import { getPublishedCourses } from '../../lib/firestore/courses';
-import { comunidadAbierta, getSocialLeaderboard } from '../../lib/firestore/social';
 import { esVip } from '../../lib/vip';
 import { useTabScreenOptions } from '../../lib/navTheme';
 import { t, useT  } from '../../lib/idioma';
@@ -28,7 +26,6 @@ const pestanasKey = (uid: string) => `calico-pestanas-${uid}`;
 /** Qué pestañas tienen algo dentro. `null` mientras no se sabe: se enseñan. */
 interface PestanasConAlgo {
   cursos: boolean;
-  social: boolean;
 }
 
 export default function ClientLayout() {
@@ -42,34 +39,17 @@ export default function ClientLayout() {
   // vuelva a evaluar (evita que el botón "Guardar y empezar" parezca no hacer nada).
   const doneRef = useRef(false);
 
-  // Presencia "en línea" para el coach: latido al abrir y al volver a la app,
-  // más un tic periódico mientras está abierta (limitado dentro de markPresence).
-  useEffect(() => {
-    if (!profile || profile.role !== 'client') return;
-    markPresence(profile);
-    const sub = AppState.addEventListener('change', (s) => {
-      if (s === 'active') markPresence(profile);
-    });
-    const tick = setInterval(() => markPresence(profile), 4 * 60 * 1000 + 500);
-    return () => {
-      sub.remove();
-      clearInterval(tick);
-    };
-  }, [profile]);
-
   /*
    * LAS PESTAÑAS VACÍAS NO SE ENSEÑAN.
    *
-   * "Cursos" sin cursos y "Social" sin compañeros eran dos de las cinco
-   * pestañas llevando a una pantalla que dice "aún no hay nada". Se miran al
-   * entrar y al volver a la app (así aparecen en cuanto el entrenador publica
-   * un curso o llega un compañero), y lo último que se supo se guarda para que
-   * al abrir no salgan y se vayan. Si la consulta falla, se enseñan: esconder
-   * algo que sí existe es peor que enseñar algo vacío.
+   * "Cursos" sin cursos era una pestaña llevando a una pantalla que dice
+   * "aún no hay nada". Se mira al entrar y al volver a la app (así aparece en
+   * cuanto el entrenador publica un curso), y lo último que se supo se guarda
+   * para que al abrir no salga y se vaya. Si la consulta falla, se enseña:
+   * esconder algo que sí existe es peor que enseñar algo vacío.
    *
-   * Y "Social" tampoco si su entrenador ha decidido no enseñarla (Clientes →
-   * Tu grupo). Se mira a la vez y igual de a menudo, así que al volver a la
-   * app ya sale o se va según lo último que eligió.
+   * La pestaña "Social" ya no existe: era la clasificación del grupo, y Luis
+   * la quitó.
    */
   const [pestanas, setPestanas] = useState<PestanasConAlgo | null>(null);
   const uid = profile?.uid;
@@ -91,15 +71,10 @@ export default function ClientLayout() {
           // candado aunque no se puedan abrir (ver lib/vip.ts).
           .then((cs) => cs.length > 0)
           .catch(() => true),
-        getSocialLeaderboard(trainerId)
-          .then((filas) => filas.some((f) => f.uid !== uid))
-          .catch(() => true),
-        comunidadAbierta(trainerId),
-      ]).then(([cursos, conCompaneros, abierta]) => {
-        const social = conCompaneros && abierta;
+      ]).then(([cursos]) => {
         if (!vivo) return;
         mirado = true;
-        const nuevas = { cursos, social };
+        const nuevas = { cursos };
         setPestanas(nuevas);
         AsyncStorage.setItem(pestanasKey(uid), JSON.stringify(nuevas)).catch(() => {});
       });
@@ -211,14 +186,6 @@ export default function ClientLayout() {
           tabBarIcon: (props) => (
             <TabIcon {...props} outline="trending-up-outline" filled="trending-up" />
           ),
-        }}
-      />
-      <Tabs.Screen
-        name="social"
-        options={{
-          href: pestanas?.social === false ? null : undefined,
-          title: t('Social'),
-          tabBarIcon: (props) => <TabIcon {...props} outline="people-outline" filled="people" />,
         }}
       />
       {/* El perfil se abre tocando el avatar en Inicio; lo ocultamos de la

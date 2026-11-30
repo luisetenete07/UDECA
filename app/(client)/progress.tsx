@@ -1,11 +1,7 @@
-import { unido } from '../../lib/texto';
-import { mayusculaInicial, mesCorto } from '../../lib/fechas';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
-import { Pressable, Share, StyleSheet, TextInput, View } from 'react-native';
+import { useFocusEffect, useLocalSearchParams } from 'expo-router';
+import { StyleSheet, View } from 'react-native';
 import { Text } from '../../components/Texto';
-import { t, frase } from '../../lib/idioma';
-import { esLaPalabra } from '../../lib/i18n';
 import { Ionicons } from '@expo/vector-icons';
 import { Button } from '../../components/Button';
 import { Card } from '../../components/Card';
@@ -14,60 +10,45 @@ import { ExerciseHistory } from '../../components/ExerciseHistory';
 import { CardsSkeleton } from '../../components/Skeleton';
 import { ScreenContainer } from '../../components/ScreenContainer';
 import { PanelDeNutricion } from '../../components/PanelDeNutricion';
-import { shareSessionImage } from '../../lib/brandCards';
 import { buildClientReportHtml } from '../../lib/report';
 import { printReportHtml } from '../../lib/printReport';
 import { useAuth } from '../../lib/auth-context';
 import { showToast } from '../../components/Toast';
 import { ProgressMatrix } from '../../components/ProgressMatrix';
-import { BlockOverview } from '../../components/BlockOverview';
 import { ObjetivosDeCiclo } from '../../components/ObjetivosDeCiclo';
-import { buildBlockView } from '../../lib/blockView';
 import { getCyclesForClientSelf } from '../../lib/firestore/cycles';
 import { getActiveRoutineForClient } from '../../lib/firestore/routines';
 import { getWeightLogsForClient } from '../../lib/firestore/weightLogs';
 import { getCached, setCached } from '../../lib/screenCache';
-import { deleteWorkoutLog, getWorkoutLogsForClient } from '../../lib/firestore/workoutLogs';
+import { getWorkoutLogsForClient } from '../../lib/firestore/workoutLogs';
 import { getExerciseLibrary } from '../../lib/firestore/exercises';
-import { isComboExercise, isIsometricExercise, toNum, listExercisesInLogs, monthKeyOf, sessionTotals, workoutsByMonth } from '../../lib/stats';
-import { FadeIn } from '../../components/FadeIn';
-import { Dialogo } from '../../components/Dialogo';
+import { listExercisesInLogs } from '../../lib/stats';
 import { Segmented } from '../../components/Segmented';
-import { CollapsibleCard } from '../../components/CollapsibleCard';
-import { ventanaDeConstancia } from '../../lib/constancia';
 import { Chip, ChipRow } from '../../components/Chip';
 import { fonts, colors, radius, spacing, tabularNums, typography } from '../../lib/theme';
-import {
-  setMarks,
-  type Routine,
-  type WeightLog,
-  type WorkoutLog,
-} from '../../lib/types';
+import type { Routine, WeightLog, WorkoutLog } from '../../lib/types';
 
 /*
- * Las tres vistas del progreso.
+ * Las dos vistas del progreso: Entrenos y Nutrición.
  *
- * La de en medio era "Peso" y ahora es "Nutrición": el peso no sube ni baja
- * por lo que levantas, sube y baja por lo que comes, así que se fue con las
- * calorías y los macros. Aquí se sigue mirando su evolución —que es
- * a lo que se viene a esta pantalla— y se apunta desde el mismo bloque, que es
- * el mismo componente que se usa allí.
+ * "Ejercicios" era una tercera pestaña y ahora vive dentro de Entrenos, justo
+ * debajo de "Tu progreso completo": la tabla dice cómo va todo de un vistazo y,
+ * debajo, cada ejercicio por separado. Dos pestañas para lo mismo obligaban a
+ * ir y venir.
+ *
+ * Fuera también, por decisión de Luis, la lista de entrenos del mes y de los
+ * meses anteriores (con sus series una a una) y el volumen del bloque: lo que
+ * se viene a ver aquí son las marcas.
  */
-type Tab = 'workouts' | 'nutrition' | 'exercises';
-
-/** Pone en mayúscula la primera letra (para "julio 2026" → "Julio 2026"). */
+type Tab = 'workouts' | 'nutrition';
 
 interface ProgressData {
   weightLogs: WeightLog[];
   workoutLogs: WorkoutLog[];
 }
 
-/** Entrenamientos de un mes que se ven sin pedir más. */
-const ENTRENOS_A_LA_VISTA = 5;
-
 export default function ProgressScreen() {
   const { profile } = useAuth();
-  const router = useRouter();
   // Se puede llegar pidiendo una pestaña concreta: el peso del inicio abre
   // directamente la de Nutrición, que si no habría que buscarla a mano.
   const { tab: tabPedida } = useLocalSearchParams<{ tab?: string }>();
@@ -76,12 +57,6 @@ export default function ProgressScreen() {
     if (tabPedida === 'nutricion') setTab('nutrition');
   }, [tabPedida]);
   const [selectedExerciseId, setSelectedExerciseId] = useState<string | null>(null);
-  const [expandedSessions, setExpandedSessions] = useState<Record<string, boolean>>({});
-  // Meses replegados a mano. Sin entrada = vale el criterio por defecto (solo
-  // abierto el mes en curso).
-  const [collapsedMonths, setCollapsedMonths] = useState<Record<string, boolean>>({});
-  // Los meses que se han pedido enteros (abiertos enseñan los 5 últimos).
-  const [mesesEnteros, setMesesEnteros] = useState<Record<string, boolean>>({});
   // Pinta al instante lo último conocido (caché de sesión) y refresca detrás.
   const cacheKey = `progress-${profile?.uid ?? ''}`;
   const cached = getCached<ProgressData>(cacheKey);
@@ -91,11 +66,6 @@ export default function ProgressScreen() {
   const [muscleByExercise, setMuscleByExercise] = useState<Record<string, string>>({});
   const [loading, setLoading] = useState(cached === undefined);
   const [refreshing, setRefreshing] = useState(false);
-
-  // Borrado de entrenamiento con confirmación por palabra (evita borrados sin querer).
-  const [deleteId, setDeleteId] = useState<string | null>(null);
-  const [confirmWord, setConfirmWord] = useState('');
-  const [deleting, setDeleting] = useState(false);
 
   const [generatingReport, setGeneratingReport] = useState(false);
   // El atleta es su propio entrenador: puede elegir qué ejercicios sigue. El
@@ -220,88 +190,14 @@ export default function ProgressScreen() {
     }
   };
 
-  // Comparte una sesión concreta del registro mensual como imagen de marca
-  // CALICO; si no se puede generar, cae a texto compartible.
-  const handleShareSession = async (log: WorkoutLog) => {
-    const t = sessionTotals(log.exercises, measureByExercise);
-    try {
-      const result = await shareSessionImage({
-        routineName: log.routineName ?? 'Mastery',
-        dayName: log.dayName,
-        durationMin: log.durationMin ?? 0,
-        sets: t.sets,
-        reps: t.reps,
-        seconds: t.seconds,
-        volumeKg: t.volumeKg,
-        streak: 0,
-        prCount: 0,
-        date: log.date,
-      });
-      if (result === 'downloaded') showToast('Imagen de la sesión descargada');
-      if (result) return;
-    } catch {
-      // Caemos al texto.
-    }
-    const parts = [
-      `Sesión completada en Mastery: ${log.dayName ?? log.routineName ?? ''}`.trim(),
-      log.durationMin ? `${log.durationMin} min` : null,
-      frase`${t.sets} series`,
-      t.reps > 0 ? `${t.reps} reps` : null,
-      t.seconds > 0 ? `${t.seconds}s isométrico` : null,
-      t.volumeKg > 0 ? frase`${t.volumeKg} kg de volumen` : null,
-    ].filter(Boolean);
-    const message = frase`${parts.join(' · ')}\n\nEntreno con Mastery`;
-    try {
-      await Share.share({ message });
-    } catch {
-      try {
-        await navigator.clipboard.writeText(message);
-        showToast('Resumen copiado, pégalo donde quieras');
-      } catch {
-        showToast('No se pudo compartir');
-      }
-    }
-  };
-
-  // Abre el diálogo que pide escribir CONFIRMAR para borrar el entrenamiento.
-  const requestDeleteWorkout = (id: string) => {
-    setConfirmWord('');
-    setDeleteId(id);
-  };
-
-  const doDeleteWorkout = async () => {
-    if (!deleteId || !esLaPalabra(confirmWord, 'CONFIRMAR')) return;
-    const id = deleteId;
-    setDeleting(true);
-    try {
-      setWorkoutLogs((prev) => prev.filter((l) => l.id !== id));
-      await deleteWorkoutLog(id);
-      showToast('Entrenamiento borrado');
-      setDeleteId(null);
-    } catch (e) {
-      await load(); // si falla, recargamos para no perder el registro de la vista
-      showToast(e instanceof Error ? e.message : 'No se pudo borrar');
-    } finally {
-      setDeleting(false);
-    }
-  };
-
   // Agregaciones pesadas del historial. Van memorizadas y ANTES del retorno
   // de carga (el orden de hooks debe ser constante): esta pantalla tiene
   // campos de texto, así que sin esto cada tecla recorrería otra vez todos los
   // entrenamientos.
-  const months = useMemo(
-    () => workoutsByMonth(workoutLogs, measureByExercise),
-    [workoutLogs, measureByExercise]
-  );
-
-
   const exercisesInLogs = useMemo(() => listExercisesInLogs(workoutLogs), [workoutLogs]);
   const selExerciseId = selectedExerciseId ?? exercisesInLogs[0]?.exerciseId ?? null;
 
-  // El bloque en curso, si el entrenador planifica. Se prefiere el mesociclo
-  // al macro: el macro son meses, y su reparto no dice nada que se pueda
-  // corregir esta semana.
+  // El bloque en curso, si el entrenador planifica: sus objetivos van arriba.
   const bloqueActual = useMemo(() => {
     const ahora = Date.now();
     const enCurso = cycles.filter(
@@ -310,12 +206,6 @@ export default function ProgressScreen() {
     return enCurso.find((c) => c.level === 'meso') ?? enCurso.find((c) => c.level === 'macro') ?? null;
   }, [cycles]);
 
-  // El periodo del que hablan las DOS mitades de la tarjeta: el bloque en
-  // curso, o las últimas cuatro semanas si no hay (ver lib/constancia.ts).
-
-  // El periodo del bloque en curso: lo usa el reparto de "Tu progreso completo".
-  const ventana = useMemo(() => ventanaDeConstancia(bloqueActual), [bloqueActual]);
-
   if (loading) {
     return (
       <ScreenContainer>
@@ -323,192 +213,6 @@ export default function ProgressScreen() {
       </ScreenContainer>
     );
   }
-
-  const toggleSession = (id: string) =>
-    setExpandedSessions((prev) => ({ ...prev, [id]: !prev[id] }));
-
-  /**
-   * Meses cerrados salvo el que está en curso.
-   *
-   * Con medio año de historial, la pestaña era un rollo interminable de
-   * entrenamientos por el que había que hacer scroll para llegar a cualquier
-   * otra cosa. Cada mes cerrado sigue enseñando su resumen —sesiones, series,
-   * reps—, que es lo que se mira de un mes terminado; el detalle está a un
-   * toque para quien lo quiera.
-   */
-  // Se guarda si queda RECOGIDO, así que el nuevo valor es "estaba abierto".
-  const toggleMonth = (key: string) =>
-    setCollapsedMonths((prev) => ({ ...prev, [key]: isMonthOpen(key) }));
-  const isMonthOpen = (key: string) => {
-    const guardado = collapsedMonths[key];
-    return guardado === undefined ? key === monthKeyOf() : !guardado;
-  };
-
-
-  const mesActual = months.find((m) => m.key === monthKeyOf()) ?? null;
-  const mesesAnteriores = months.filter((m) => m.key !== monthKeyOf());
-
-  /** Un mes: su cabecera, su resumen y, abierto, sus entrenamientos. */
-  const pintarMes = (m: (typeof months)[number]) => (
-    <>
-      <Pressable style={styles.monthHeader} onPress={() => toggleMonth(m.key)}>
-        {/* El mes y, debajo, cuánto: al lado no cabían y el mes se partía. */}
-        <View style={{ flex: 1 }}>
-        <Text style={styles.monthTitle}>{mayusculaInicial(m.label)}</Text>
-        {/* Sesiones y series, y ya. Las reps sumadas del mes, los segundos
-            de isométrico y los kilos de volumen eran cifras que nadie usa
-            para nada (566 reps no dicen si vas mejor). */}
-        <Text style={styles.monthCount}>
-          {m.sessions.length} {m.sessions.length === 1 ? 'sesión' : 'sesiones'}
-          {m.totalSets > 0 ? ` · ${frase`${m.totalSets} series`}` : ''}
-        </Text>
-        </View>
-        <Ionicons
-          name={isMonthOpen(m.key) ? 'chevron-up' : 'chevron-down'}
-          size={18}
-          color={colors.textFaint}
-        />
-      </Pressable>
-
-      {!isMonthOpen(m.key) ? (
-        <Pressable onPress={() => toggleMonth(m.key)} style={styles.monthExpand}>
-          <Ionicons name="list-outline" size={14} color={colors.primary} />
-          <Text style={styles.monthExpandText}>
-            Ver los {m.sessions.length} entrenamientos
-          </Text>
-        </Pressable>
-      ) : null}
-
-      {/* Abierto, los 5 últimos: el mes entero eran quince filas iguales
-          antes de llegar a nada más. El resto, a un toque. */}
-      {isMonthOpen(m.key) && (mesesEnteros[m.key] ? m.sessions : m.sessions.slice(0, ENTRENOS_A_LA_VISTA)).map((s) => {
-        const t = sessionTotals(s.exercises, measureByExercise);
-        const open = expandedSessions[s.id];
-        const d = new Date(s.date);
-        const meta = unido(
-          frase`${t.sets} series`,
-          t.reps > 0 && `${t.reps} reps`,
-          t.seconds > 0 && `${t.seconds}s`,
-          t.volumeKg > 0 && `${t.volumeKg.toLocaleString('es-ES')} kg`
-        );
-        return (
-          <View key={s.id}>
-            <View style={styles.sessionRow}>
-              <Pressable style={styles.sessionMain} onPress={() => toggleSession(s.id)}>
-                <View style={styles.sessionDateBox}>
-                  <Text style={styles.sessionDay}>{d.getDate()}</Text>
-                  <Text style={styles.sessionMon}>
-                    {mesCorto(d)}
-                  </Text>
-                </View>
-                <View style={{ flex: 1 }}>
-                  <Text style={styles.sessionName} numberOfLines={1}>
-                    {s.dayName}
-                  </Text>
-                  <Text style={styles.sessionMeta}>{meta}</Text>
-                </View>
-                <Ionicons
-                  name={open ? 'chevron-up' : 'chevron-down'}
-                  size={18}
-                  color={colors.textFaint}
-                />
-              </Pressable>
-              {t.sets > 0 || t.seconds > 0 ? (
-                <Pressable
-                  onPress={() => handleShareSession(s)}
-                  hitSlop={8}
-                  style={styles.sessionShare}
-                >
-                  <Ionicons name="share-outline" size={16} color={colors.primary} />
-                </Pressable>
-              ) : null}
-            </View>
-            {open ? (
-              <View style={styles.sessionDetail}>
-                {s.exercises.map((ex, i) => {
-                  const isSec = isIsometricExercise(ex, measureByExercise);
-                  const isCombo = isComboExercise(ex, measureByExercise);
-                  // Cada serie va en su propia marca en vez de en una
-                  // lista separada por comas: "12, 10, 8" obliga a
-                  // leer, y tres marcas seguidas se ven de un golpe.
-                  const marcas = ex.sets
-                    .filter((st) => st.completed && st.reps)
-                    .map((st) => {
-                      // Un lastre de 0 kg no es lastre: escribirlo
-                      // ("7 × 0 kg") es ruido en cada serie de peso
-                      // corporal, que son casi todas.
-                      const kg = toNum(st.weight);
-                      return {
-                        // En clúster, la serie fueron varios bloques:
-                        // se enseñan todos ("3+3+3"), que es lo que de
-                        // verdad se hizo.
-                        texto:
-                          `${setMarks(st).join('+')}${isSec ? ' s' : ''}` +
-                          `${isCombo && st.seconds ? ` + ${st.seconds}s` : ''}` +
-                          `${kg > 0 ? ` × ${kg} kg` : ''}`,
-                        cluster: (st.clusters?.length ?? 0) > 0,
-                      };
-                    });
-                  return (
-                    <View key={i} style={styles.detailBlock}>
-                      <Text style={styles.detailName} numberOfLines={1}>
-                        {ex.name}
-                      </Text>
-                      {marcas.length > 0 ? (
-                        <View style={styles.detailMarks}>
-                          {marcas.map((m, j) => (
-                            <View key={j} style={styles.detailMark}>
-                              {m.cluster ? (
-                                <Ionicons
-                                  name="layers-outline"
-                                  size={11}
-                                  color={colors.textMuted}
-                                />
-                              ) : null}
-                              <Text style={styles.detailMarkText}>{m.texto}</Text>
-                            </View>
-                          ))}
-                        </View>
-                      ) : (
-                        <Text style={styles.detailDone}>Completado</Text>
-                      )}
-                    </View>
-                  );
-                })}
-
-                {/* Borrar vive DENTRO de la sesión abierta, no en la
-                    fila. Una papelera en cada línea de una lista es
-                    un accidente esperando su turno: así solo se
-                    puede borrar lo que se está mirando. */}
-                <Pressable
-                  onPress={() => requestDeleteWorkout(s.id)}
-                  hitSlop={8}
-                  style={styles.borrarSesion}
-                >
-                  <Ionicons name="trash-outline" size={14} color={colors.textFaint} />
-                  <Text style={styles.borrarSesionTexto}>
-                    Eliminar este entrenamiento
-                  </Text>
-                </Pressable>
-              </View>
-            ) : null}
-          </View>
-        );
-      })}
-      {isMonthOpen(m.key) && m.sessions.length > ENTRENOS_A_LA_VISTA ? (
-        <Pressable
-          onPress={() => setMesesEnteros((prev) => ({ ...prev, [m.key]: !prev[m.key] }))}
-          style={styles.monthExpand}
-          hitSlop={4}
-        >
-          <Ionicons name={mesesEnteros[m.key] ? 'chevron-up' : 'list-outline'} size={14} color={colors.primary} />
-          <Text style={styles.monthExpandText}>
-            {mesesEnteros[m.key] ? 'Ver menos' : frase`Ver los ${m.sessions.length} entrenamientos`}
-          </Text>
-        </Pressable>
-      ) : null}
-    </>
-  );
 
   return (
     <ScreenContainer
@@ -520,27 +224,23 @@ export default function ProgressScreen() {
     >
       <Text style={styles.title}>Mi progreso</Text>
 
-      {/* Tres vistas de lo mismo: esto es exactamente lo que hace Segmented en
-          el resto de la app, con su pastilla deslizándose de una a otra. Antes
-          eran tres botones a mano que se encendían y apagaban. */}
       <Segmented
         opciones={[
           { valor: 'workouts' as const, texto: 'Entrenos', icono: 'barbell-outline' },
           { valor: 'nutrition' as const, texto: 'Nutrición', icono: 'nutrition-outline' },
-          { valor: 'exercises' as const, texto: 'Ejercicios', icono: 'trending-up-outline' },
         ]}
         valor={tab}
         onChange={setTab}
       />
 
       {tab === 'workouts' ? (
-        months.length === 0 ? (
+        workoutLogs.length === 0 ? (
           <>
           <Card style={styles.section}>
             <EmptyState
               icon="barbell-outline"
               title="Aún no hay entrenamientos"
-              subtitle="Cuando termines una sesión se guardará aquí, en tu registro mensual."
+              subtitle="Apunta una marca desde Entreno y aquí verás tu progreso, semana a semana."
             />
           </Card>
           </>
@@ -571,8 +271,7 @@ export default function ProgressScreen() {
             {/* TU PROGRESO COMPLETO, ABIERTO. Es de lo más importante de la
                 pantalla: la tabla de marcas, semana a semana, la misma que ve
                 Luis. Antes estaba detrás de una fila que abría otra pantalla;
-                ahora se lee aquí mismo, sin tocar nada. Debajo, el reparto del
-                bloque y el PDF, que es opcional. */}
+                ahora se lee aquí mismo, sin tocar nada. Debajo, el PDF. */}
             <Card style={styles.section}>
               <View style={styles.completoCab}>
                 <Ionicons name="grid-outline" size={18} color={colors.primary} />
@@ -590,24 +289,6 @@ export default function ProgressScreen() {
                 />
               ) : null}
 
-              {/* El reparto del bloque, DEBAJO de la tabla de marcas: arriba qué
-                  se ha levantado en cada ejercicio, y justo debajo en qué se ha
-                  repartido el trabajo esas mismas semanas. */}
-              <View style={styles.bloqueEnCompleto}>
-                <BlockOverview
-                  view={buildBlockView({
-                    cycle: bloqueActual,
-                    cycles,
-                    logs: workoutLogs,
-                    routine: activeRoutine,
-                    muscleByExercise,
-                    measureByExercise,
-                  })}
-                  title={ventana.titulo}
-                  subtitle={ventana.hayBloque ? 'Tu bloque en curso' : 'Cómo se te reparte el trabajo'}
-                />
-              </View>
-
               <Button
                 title="Exportar a PDF"
                 variant="secondary"
@@ -617,40 +298,39 @@ export default function ProgressScreen() {
               />
             </Card>
 
-            {/* EL MES EN CURSO, a la vista. Los anteriores van dentro de
-                "Meses anteriores": son lo que se mira para comparar, no lo que
-                se viene a ver cada día, y abiertos aquí eran un rollo de meses
-                por el que había que bajar para llegar a todo lo demás. */}
-            {mesActual ? (
-              <FadeIn>
-                <Card style={styles.section}>{pintarMes(mesActual)}</Card>
-              </FadeIn>
-            ) : (
-              <Card style={styles.section}>
-                <Text style={styles.photoHint}>Aún no has entrenado este mes.</Text>
-              </Card>
-            )}
-
-            {/* Los meses anteriores, plegados: son lo que se mira de vez en
-                cuando, no lo que se viene a ver cada día. Cada uno con su
-                resumen y su detalle a un toque. */}
-            {mesesAnteriores.length > 0 ? (
-              <CollapsibleCard
-                id="progreso-meses"
-                icon="calendar-outline"
-                title="Meses anteriores"
-                hint={mesesAnteriores.length === 1 ? '1 mes' : frase`${mesesAnteriores.length} meses`}
-                defaultOpen={false}
-              >
-                {mesesAnteriores.map((m) => (
-                  <View key={m.key} style={styles.mesDentro}>
-                    {pintarMes(m)}
-                  </View>
-                ))}
-              </CollapsibleCard>
-            ) : null}
-
-
+            {/* EJERCICIOS, debajo de la tabla: antes eran una pestaña aparte.
+                Cada ejercicio con su gráfica de marcas (la mejor de cada día
+                que se apuntó). */}
+            <Card style={styles.section}>
+              <View style={styles.completoCab}>
+                <Ionicons name="trending-up-outline" size={18} color={colors.primary} />
+                <Text style={styles.completoTitulo}>Ejercicios</Text>
+              </View>
+              <Text style={styles.completoPista}>Elige uno para ver cómo mejora.</Text>
+              {exercisesInLogs.length === 0 ? (
+                <Text style={styles.completoPista}>Aún no hay marcas por ejercicio.</Text>
+              ) : (
+                <>
+                  <ChipRow scroll>
+                    {exercisesInLogs.map((ex) => (
+                      <Chip
+                        key={ex.exerciseId}
+                        texto={ex.name}
+                        activo={selExerciseId === ex.exerciseId}
+                        onPress={() => setSelectedExerciseId(ex.exerciseId)}
+                      />
+                    ))}
+                  </ChipRow>
+                  {selExerciseId ? (
+                    <ExerciseHistory
+                      logs={workoutLogs}
+                      exerciseId={selExerciseId}
+                      measureByExercise={measureByExercise}
+                    />
+                  ) : null}
+                </>
+              )}
+            </Card>
           </>
         )
       ) : null}
@@ -662,68 +342,7 @@ export default function ProgressScreen() {
           entrenando. */}
       {tab === 'nutrition' ? (
         <PanelDeNutricion />
-      ) : tab === 'exercises' ? (
-        <>
-          {exercisesInLogs.length === 0 ? (
-            <Card style={styles.section}>
-              <EmptyState
-                icon="stats-chart-outline"
-                title="Aún no hay datos por ejercicio"
-                subtitle="Cuando completes entrenamientos verás aquí cómo mejoras en cada ejercicio."
-              />
-            </Card>
-          ) : (
-          <>
-            <ChipRow scroll>
-              {exercisesInLogs.map((ex) => (
-                <Chip
-                  key={ex.exerciseId}
-                  texto={ex.name}
-                  activo={selExerciseId === ex.exerciseId}
-                  onPress={() => setSelectedExerciseId(ex.exerciseId)}
-                />
-              ))}
-            </ChipRow>
-
-            {selExerciseId ? (
-              <ExerciseHistory
-                logs={workoutLogs}
-                exerciseId={selExerciseId}
-                measureByExercise={measureByExercise}
-              />
-            ) : null}
-          </>
-          )}
-        </>
       ) : null}
-
-      {/* Borrar entrenamiento: hay que escribir CONFIRMAR (evita borrados por error) */}
-      <Dialogo
-        visible={!!deleteId}
-        onClose={() => setDeleteId(null)}
-        icono="trash-outline"
-        titulo="Borrar entrenamiento"
-        texto={
-          <Text style={styles.confirmText}>
-            Esta acción no se puede deshacer. Para confirmar, escribe{' '}
-            <Text style={styles.confirmWordHint}>CONFIRMAR</Text> abajo.
-          </Text>
-        }
-        accion="Borrar entrenamiento"
-        onAccion={doDeleteWorkout}
-        cargando={deleting}
-        desactivado={!esLaPalabra(confirmWord, 'CONFIRMAR')}
-      >
-        <TextInput
-          value={confirmWord}
-          onChangeText={setConfirmWord}
-          placeholder={t('CONFIRMAR')}
-          placeholderTextColor={colors.textFaint}
-          autoCapitalize="characters"
-          autoCorrect={false}
-          style={styles.confirmInput}
-        />
-      </Dialogo>
 
     </ScreenContainer>
   );
@@ -735,134 +354,4 @@ const styles = StyleSheet.create({
   completoTitulo: { ...typography.h3, color: colors.text, flex: 1 },
   completoPista: { ...typography.small, color: colors.textMuted, marginTop: 2, marginBottom: spacing.md },
   section: { marginBottom: spacing.md },
-  // Separado de la tabla de marcas con una raya: son dos cosas distintas que
-  // se leen seguidas, y pegadas parecerían la misma tabla con más filas.
-  bloqueEnCompleto: {
-    marginTop: spacing.xl,
-    paddingTop: spacing.lg,
-    borderTopWidth: 1,
-    borderTopColor: colors.border,
-  },
-  /*
-   * Sin separación arriba: ahora es lo PRIMERO de su tarjeta.
-   *
-   * El margen y la raya estaban para despegarla del reparto del bloque, que
-   * vivía encima. Al mudarse ese, quedaba un hueco vacío con una raya en medio
-   * de la nada, que es de esas cosas que parecen un fallo de carga.
-   */
-  // ----- Mapa muscular -----
-  // ----- Comparador 3 meses → hoy -----
-  // ----- Registro de entrenamiento mensual -----
-  // Los meses anteriores, dentro de "Hace 3 meses → hoy": separados por una
-  // raya en vez de tarjeta dentro de tarjeta.
-  mesDentro: {
-    marginTop: spacing.md,
-    paddingTop: spacing.md,
-    borderTopWidth: 1,
-    borderTopColor: colors.border,
-  },
-  monthHeader: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.sm,
-    marginBottom: spacing.sm,
-  },
-  monthTitle: { ...typography.h3, color: colors.text },
-  monthExpand: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 6,
-    paddingVertical: spacing.sm,
-  },
-  monthExpandText: { ...typography.small, color: colors.primary, fontFamily: fonts.semiBold },
-  monthCount: { ...typography.small, color: colors.primaryBright, fontFamily: fonts.semiBold },
-  sessionRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.sm,
-    borderTopWidth: 1,
-    borderTopColor: colors.border,
-  },
-  sessionMain: {
-    flex: 1,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.sm,
-    paddingVertical: spacing.sm,
-  },
-  sessionShare: { padding: spacing.xs },
-  borrarSesion: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-    alignSelf: 'flex-start',
-    marginTop: spacing.md,
-    paddingVertical: spacing.xs,
-  },
-  borrarSesionTexto: { ...typography.small, color: colors.textFaint },
-  confirmText: {
-    ...typography.small,
-    color: colors.textMuted,
-    textAlign: 'center',
-    lineHeight: 19,
-    marginTop: spacing.xs,
-  },
-  confirmWordHint: { color: colors.danger, fontFamily: fonts.heading },
-  confirmInput: {
-    alignSelf: 'stretch',
-    marginTop: spacing.md,
-    minHeight: 48,
-    backgroundColor: colors.surfaceAlt,
-    borderWidth: 1,
-    borderColor: colors.border,
-    borderRadius: radius.md,
-    paddingHorizontal: spacing.md,
-    color: colors.text,
-    fontSize: 15,
-    fontFamily: fonts.semiBold,
-    letterSpacing: 1,
-    textAlign: 'center',
-  },
-  sessionDateBox: {
-    width: 44,
-    alignItems: 'center',
-    paddingVertical: 4,
-    borderRadius: radius.sm,
-    backgroundColor: colors.primaryMuted,
-    borderWidth: 1,
-    borderColor: colors.hairline,
-  },
-  sessionDay: { ...typography.body, color: colors.primaryBright, fontFamily: fonts.heading, fontSize: 16 },
-  sessionMon: { fontSize: 9, color: colors.textMuted, textTransform: 'uppercase' },
-  sessionName: { ...typography.body, color: colors.text, fontFamily: fonts.semiBold },
-  sessionMeta: { ...typography.small, color: colors.textMuted, marginTop: 2 },
-  sessionDetail: {
-    paddingLeft: 52,
-    paddingBottom: spacing.sm,
-    gap: spacing.sm,
-  },
-  detailBlock: { gap: 5 },
-  detailName: { ...typography.small, color: colors.text, fontFamily: fonts.semiBold },
-  detailMarks: { flexDirection: 'row', flexWrap: 'wrap', gap: 5 },
-  detailMark: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 3,
-    backgroundColor: colors.surfaceAlt,
-    borderRadius: radius.sm,
-    paddingHorizontal: 8,
-    paddingVertical: 3,
-  },
-  detailMarkText: { ...typography.small, color: colors.text, fontSize: 12 },
-  detailDone: { ...typography.small, color: colors.textFaint },
-  photoHint: { ...typography.small, color: colors.textMuted, marginBottom: spacing.md },
-  photo: {
-    width: '100%',
-    aspectRatio: 3 / 4,
-    borderRadius: radius.md,
-    backgroundColor: colors.surfaceAlt,
-    borderWidth: 1,
-    borderColor: colors.border,
-  },
 });

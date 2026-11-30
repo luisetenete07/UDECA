@@ -68,7 +68,16 @@ console.log('\nEmpieza solo y pide la mejor calidad');
 {
   const yt = paraPantallaCompleta(youTubeEmbedUrl('aBcD1234xyz'));
   ok('YouTube empieza solo', /[?&]autoplay=1/.test(yt));
-  ok('y no se le inventa una calidad que YouTube no deja pedir', !/vq=|quality=/.test(yt));
+  // Luis quiere todos los vídeos a la máxima calidad: se pide siempre, en la
+  // dirección y con la API del reproductor (lib/reproductorBlindado.ts).
+  ok('YouTube pide la máxima calidad', /[?&]vq=hd1080/.test(youTubeEmbedUrl('aBcD1234xyz')));
+  ok('Vimeo también, aunque no sea a pantalla completa', new URL(vimeoEmbedUrl({ id: '1' })).searchParams.get('quality') === CALIDAD_VIMEO);
+  {
+    const { readFileSync } = await import('node:fs');
+    const bl = readFileSync('lib/reproductorBlindado.ts', 'utf8');
+    ok('el reproductor fija la más alta en YouTube', /setPlaybackQualityRange\(mejor, mejor\)/.test(bl) && /maximaCalidad\(\);/.test(bl));
+    ok('y en Vimeo', /vp\.getQualities\(\)/.test(bl) && /vp\.setQuality\(mejor\.id\)/.test(bl));
+  }
   ok('sin perder lo que ya llevaba (sin sugerencias, dentro del móvil)', /rel=0/.test(yt) && /playsinline=1/.test(yt));
   const vi = paraPantallaCompleta(vimeoEmbedUrl({ id: '123456789', hash: 'abc123' }));
   ok(`Vimeo empieza solo y en ${CALIDAD_VIMEO}`, /[?&]autoplay=1/.test(vi) && new URL(vi).searchParams.get('quality') === CALIDAD_VIMEO);

@@ -42,8 +42,7 @@ export default function PrivacyPolicy() {
 
       <Section title="3. Proveedores y con quién se comparten">
         Tus datos de entrenamiento son visibles para tu <Text style={styles.bold}>entrenador
-        asignado</Text>, Luis Tena (no lo son para otros alumnos, salvo la clasificación del grupo y tu
-        estado en línea, que puedes tratar con Luis).{'\n\n'}
+        asignado</Text>, Luis Tena. No son visibles para otros alumnos.{'\n\n'}
         Para funcionar, la app se apoya en proveedores de infraestructura que actúan como encargados
         del tratamiento:{'\n'}
         • <Text style={styles.bold}>Firebase (Google):</Text> autenticación, base de datos y

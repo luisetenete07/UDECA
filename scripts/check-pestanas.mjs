@@ -1,10 +1,10 @@
 /**
  * Cada cosa en su sitio: las pestañas del alumno y la ficha del coach.
  *
- *  - Al alumno no se le enseñan pestañas vacías ("Cursos" sin cursos, "Social"
- *    sin compañeros), y si no se sabe, se enseñan.
+ *  - Al alumno no se le enseñan pestañas vacías ("Cursos" sin cursos), y si
+ *    no se sabe, se enseña. "Social" ya no existe: era la clasificación.
  *  - La ficha del alumno va en tres pestañas, con el coaching en Resumen.
- *  - La clasificación del grupo vive en Clientes, no en el perfil del coach.
+ *  - Y no hay clasificación del grupo en ninguna parte: Luis la quitó.
  *
  *   node scripts/check-pestanas.mjs
  */
@@ -21,9 +21,8 @@ console.log('\nLas pestañas del alumno');
 {
   const l = lee('app/(client)/_layout.tsx');
   ok('"Cursos" se esconde sin cursos', /name="courses"\s*options=\{\{\s*href: pestanas\?\.cursos === false \? null : undefined,/.test(l));
-  ok('"Social" se esconde sin compañeros', /name="social"\s*options=\{\{\s*href: pestanas\?\.social === false \? null : undefined,/.test(l));
-  ok('los compañeros son otros, no él', /filas\.some\(\(f\) => f\.uid !== uid\)/.test(l));
-  ok('si la consulta falla, se enseñan', (l.match(/\.catch\(\(\) => true\)/g) ?? []).length === 2);
+  ok('sin pestaña "Social" (era la clasificación)', !/name="social"/.test(l));
+  ok('si la consulta falla, se enseña', (l.match(/\.catch\(\(\) => true\)/g) ?? []).length === 1);
   ok('y se vuelve a mirar al volver a la app', /if \(s === 'active'\) mirar\(\);/.test(l));
 }
 
@@ -39,15 +38,19 @@ console.log('\nLa ficha del alumno, en pestañas');
     return i > desde && i < hasta;
   };
   ok('el coaching, en Resumen', dentro('<PeriodoDeCoaching', resumen, entreno));
-  ok('la rutina y el historial, en Entreno', dentro('Rutina asignada', entreno, nutri) && dentro('id="alumno-historial"', entreno, nutri));
+  ok('la rutina y su progreso completo, en Entreno', dentro('Rutina asignada', entreno, nutri) && dentro('Su progreso completo', entreno, nutri));
+  ok('sin historial de entrenos (va en el PDF)', !/id="alumno-historial"/.test(f) && /Rutinas realizadas y cambios \(PDF\)/.test(f));
   ok('el plan y el peso, en Nutrición', dentro('id="alumno-nutricion"', nutri, f.length) && dentro('id="alumno-peso"', nutri, f.length));
   ok('la pestaña se recuerda de un alumno a otro', /let ultimaPestana: Pestana/.test(f) && /ultimaPestana = p;/.test(f));
 }
 
-console.log('\nLa clasificación, en Clientes');
+console.log('\nSin clasificación');
 {
-  ok('Clientes la enseña', /<ClasificacionDelGrupo trainerId=\{profile\.uid\} \/>/.test(lee('app/(trainer)/clients/index.tsx')));
-  ok('y el perfil ya no', !/subscribeSocialLeaderboard|coach-clasificacion/.test(lee('app/(trainer)/profile.tsx')));
+  const { existsSync } = await import('node:fs');
+  ok('Clientes ya no la enseña', !/ClasificacionDelGrupo/.test(lee('app/(trainer)/clients/index.tsx')));
+  ok('ni el perfil del coach', !/subscribeSocialLeaderboard|coach-clasificacion/.test(lee('app/(trainer)/profile.tsx')));
+  ok('ni hay pantalla de ranking', !existsSync('app/(client)/social.tsx') && !existsSync('components/ClasificacionDelGrupo.tsx'));
+  ok('ni puesto en el carné', !/getSocialLeaderboard|puesto,/.test(lee('components/MemberCard.tsx')));
 }
 
 console.log(fallos === 0 ? '\n✔ Cada cosa en su sitio' : `\n${fallos} fallo(s)`);

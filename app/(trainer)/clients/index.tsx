@@ -24,7 +24,6 @@ import {
   subscribeClientsForTrainer,
 } from '../../../lib/firestore/users';
 import { QuickSheet } from '../../../components/QuickSheet';
-import { ClasificacionDelGrupo } from '../../../components/ClasificacionDelGrupo';
 import { AccesoALibretas } from '../../../components/AccesoALibretas';
 import { buildCsv, downloadCsv } from '../../../lib/exportCsv';
 import { getCached, setCached } from '../../../lib/screenCache';
@@ -296,15 +295,9 @@ export default function ClientsScreen() {
         </Grid>
       )}
 
-      {/* TU GRUPO: lo que es de todos a la vez, debajo de la lista. La
-          clasificación primero —se mira a menudo y tiene algo que enseñar— y
-          las libretas de comida después, que se abren de vez en cuando. */}
-      {profile && clients.length > 0 ? (
-        <>
-          <Text style={styles.grupoRotulo}>Tu grupo</Text>
-          <ClasificacionDelGrupo trainerId={profile.uid} />
-        </>
-      ) : null}
+      {/* TU GRUPO: lo que es de todos a la vez, debajo de la lista. Ya sin
+          clasificación (Luis la quitó): las libretas de comida. */}
+      {profile && clients.length > 0 ? <Text style={styles.grupoRotulo}>Tu grupo</Text> : null}
       {profile ? <AccesoALibretas trainerId={profile.uid} /> : null}
 
         {rapidas ? (

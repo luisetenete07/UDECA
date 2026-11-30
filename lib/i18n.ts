@@ -84,7 +84,6 @@ export const EN: Record<string, string> = {
   Calentamiento: 'Warm-up',
   'Añadir serie': 'Add set',
   'Quitar serie': 'Remove set',
-  'Añadir nota': 'Add note',
   Anterior: 'Previous',
   Siguiente: 'Next',
   Series: 'Sets',
@@ -264,8 +263,6 @@ export const EN: Record<string, string> = {
   Pasos: 'Steps',
   Conectar: 'Connect',
   // Los meses anteriores, dentro de "Hace 3 meses → hoy" (app/(client)/progress.tsx).
-  'Meses anteriores': 'Previous months',
-  'Aún no has entrenado este mes.': "You haven't trained yet this month.",
   // Quién lleva días sin entrenar, en el panel del coach (lib/sinEntrenar.ts).
   '1 alumno sin entrenar': '1 student not training',
   '{0} alumnos sin entrenar': '{0} students not training',
@@ -291,7 +288,6 @@ export const EN: Record<string, string> = {
   '1 entreno': '1 workout',
   '{0} aún sin entrenar': '{0} yet to train',
   ' · igual que la semana pasada': ' · same as last week',
-  '{0} entrenos · último {1}': '{0} workouts · last {1}',
   'Volumen y constancia': 'Volume and consistency',
   'Bloques, semanas y si los está cumpliendo.': "Blocks, weeks and whether they're on track.",
   'Lesión o viaje: no pierde la racha y retoma donde lo dejó.': "Injury or travel: the streak is kept and they pick up where they left off.",
@@ -309,12 +305,7 @@ export const EN: Record<string, string> = {
   'Ese logo pesa demasiado. Prueba con uno más sencillo.': 'That logo is too heavy. Try a simpler one.',
   // Tu grupo, en Clientes (components/ClasificacionDelGrupo.tsx y AccesoALibretas.tsx).
   'Tu grupo': 'Your group',
-  'Quién más se supera este mes': 'Who is improving most this month',
-  'Ver y gestionar la lista': 'View and manage the list',
   'Ver los {0}': 'View all {0}',
-  'Clasificación ({0})': 'Leaderboard ({0})',
-  'Mantén la lista limpia: quita con la papelera los perfiles antiguos o de prueba.':
-    'Keep the list tidy: remove old or test profiles with the bin.',
   'marca': 'PR',
   '{0} en línea': '{0} online',
   '1 libreta para todo tu grupo': '1 book for your whole group',
@@ -596,14 +587,6 @@ export const EN: Record<string, string> = {
   'Hoy {0} · Luis puso {1}': 'Today {0} · Luis set {1}',
   'Quitar una serie hoy': 'Remove a set today',
   'Añadir una serie hoy': 'Add a set today',
-  'Nada en los últimos 7 días.': 'Nothing in the last 7 days.',
-  '{0} de 7 días · objetivo cumplido {1} · media {2} al día': '{0} of 7 days · target hit {1} · {2} a day on average',
-  'Objetivo hecho': 'Target hit',
-  'A medias': 'Partly done',
-  'serie en los últimos 7 días': 'set in the last 7 days',
-  'series en los últimos 7 días': 'sets in the last 7 days',
-  'hecha en los últimos 7 días': 'done in the last 7 days',
-  'hechas en los últimos 7 días': 'done in the last 7 days',
   // Aviso de versión nueva (components/AvisoDeVersionNueva.tsx).
   'Actualiza para tener lo último. Tus datos, tus rutinas y tu progreso siguen igual.': 'Update to get the latest. Your data, routines and progress stay as they are.',
   'En unos días hará falta para seguir usando la app.': 'In a few days you will need it to keep using the app.',
@@ -725,8 +708,6 @@ export const EN: Record<string, string> = {
   'Cosas que marcará cada día desde su inicio.': 'Things they\'ll tick off each day from their home screen.',
   'Entreno de otro día': 'Workout from another day',
   'Plan activo hasta {0}.': 'Plan active until {0}.',
-  'Ritmo, constancia y volumen': 'Pace, consistency and volume',
-  'Progreso (12 semanas)': 'Progress (12 weeks)',
   'Sin plan activo.': 'No active plan.',
   'Tu plan terminó el {0}.': 'Your plan ended on {0}.',
   'Ver los {0} entrenamientos': 'See all {0} workouts',
@@ -735,16 +716,10 @@ export const EN: Record<string, string> = {
   'último {0}': 'latest {0}',
   '{0} entrenos nuevos': '{0} new workouts',
   'Ver todo ({0})': 'See all ({0})',
-  'Ver más ({0})': 'See more ({0})',
   'con tu logo': 'with your logo',
   // Ficha: fila del coaching sin fecha de fin
   'Entra siempre': 'Always has access',
   // Clientes: enseñar u ocultar la comunidad a los alumnos
-  'Comunidad oculta para tus alumnos': 'Community hidden from your clients',
-  'La ven en su pestaña Social, con su puesto.': 'They see it in their Social tab, with their rank.',
-  'No ven la pestaña Social ni su puesto. Tú la sigues teniendo aquí.': 'They don\'t see the Social tab or their rank. You still have it here.',
-  'Que la vean tus alumnos': 'Show it to your clients',
-  'Tus alumnos ya ven la comunidad': 'Your clients can now see the community',
   // Ejercicio: cómo se anota, para todo el grupo o solo este
   'Predeterminado. Cambiarla aquí la cambia en {0} y en los que añadas después.': 'Default. Changing it here changes it for {0} and for any you add later.',
   'Se queda con la suya aunque cambies la del grupo. Solo cambia si la tocas aquí.': 'It keeps its own even if you change the group\'s. It only changes if you change it here.',
@@ -775,8 +750,6 @@ export const EN: Record<string, string> = {
   '{0} + 1 opcional': '{0} + 1 optional',
   '{0} + {1} opcionales': '{0} + {1} optional',
   '/{0} min': '/{0} min',
-  'min en los últimos 7 días': 'min in the last 7 days',
-  '{0} de 7 días · objetivo cumplido {1} · media {2} min al día': '{0} of 7 days · target hit {1} · {2} min a day on average',
   // Las notificaciones del alumno: los cambios del plan (lib/avisosDelPlan.ts, app/(client)/notificaciones.tsx).
   'Luis te ha preparado un plan nuevo: {0}': 'Luis has set up a new plan for you: {0}',
   'Luis ha cambiado los ajustes de tu plan: {0}': 'Luis has changed your plan settings: {0}',
@@ -845,7 +818,6 @@ export const EN: Record<string, string> = {
   'Cambios': 'Changes',
   'Cambios de rutina': 'Routine changes',
   'Cambios del entrenamiento · {0}': 'Training changes · {0}',
-  'Cambios del entrenamiento, día a día': 'Training changes, day by day',
   'Cambios en {0}': 'Changes in {0}',
   'Cambios, día a día': 'Changes, day by day',
   'Ciclos y semanas': 'Cycles and weeks',
@@ -863,8 +835,6 @@ export const EN: Record<string, string> = {
   'Empieza el bloque: {0}': 'Block starts: {0}',
   'Fechas': 'Dates',
   'Hasta': 'To',
-  'Informe de cambios': 'Changes report',
-  'Informe de cambios (PDF)': 'Changes report (PDF)',
   'Lo programado esa semana': 'Programmed that week',
   'Mirando sus cambios…': 'Looking at their changes…',
   'No hay cambios en este periodo con lo que has elegido.': 'No changes in this period with what you chose.',
@@ -875,7 +845,6 @@ export const EN: Record<string, string> = {
   'Plan nuevo: {0}': 'New plan: {0}',
   'Planes': 'Plans',
   'Planes y tipos de entreno': 'Plans and workout types',
-  'Planes, ejercicios y series que le has cambiado, día a día.': 'Plans, exercises and sets you changed for them, day by day.',
   'Qué incluir': 'What to include',
   'Semanal': 'Weekly',
   'Series y repeticiones': 'Sets and reps',
@@ -894,7 +863,6 @@ export const EN: Record<string, string> = {
   'Los que entran, los que salen y los cambiados por otro.': 'Added, removed and replaced exercises.',
   'Descanso, notas, intensidad, agarre, carga…': 'Rest, notes, intensity, grip, load…',
   'Los bloques y lo programado en cada semana.': 'Blocks and what was programmed each week.',
-  'Todo lo que has ido cambiando de su entrenamiento, ordenado por el día del cambio, en un PDF.': 'Everything you changed in their training, ordered by the day of the change, in a PDF.',
   'Desde el {0}, cada cambio sale del registro del plan, tal como lo guardó el entrenador. Lo anterior se deduce de los entrenos («Visto en los entrenos»): ejercicios que entran o salen y número de series, cuando se repiten en la sesión siguiente. Las repeticiones pautadas de antes no quedaban guardadas.': 'Since {0}, each change comes from the plan log, exactly as the coach saved it. Earlier changes are inferred from workouts ("Seen in workouts"): exercises added or removed and number of sets, when the next session repeats them. Prescribed reps were not saved before then.',
   // Calentamiento a medida y deshacer series (lib/calentamiento.ts, app/(client)/workout.tsx).
   'El de siempre': 'The usual one',
@@ -1019,7 +987,6 @@ export const EN: Record<string, string> = {
   'Día {0}{1}': 'Day {0}{1}',
   'Todo el día · {0} series sueltas, ninguna al fallo': 'All day · {0} loose sets, none to failure',
   'Luis aún no ha puesto ejercicios en este día.': 'Luis hasn\'t added exercises to this day yet.',
-  'Opcional, para ver tu progreso': 'Optional, to see your progress',
   '¿Qué día te toca hoy?': 'Which day are you on today?',
   'Si te has saltado un día o lo has cambiado, dile a la app por dónde vas.': 'If you skipped or swapped a day, tell the app where you are.',
   'Elige arriba qué rutina quieres ver.': 'Choose above which routine you want to see.',
@@ -1133,9 +1100,7 @@ export const EN: Record<string, string> = {
   '9. Cambios en esta política': '9. Changes to this policy',
   '10. Contacto': '10. Contact',
   // El peso con foto y Mi progreso (components/BloqueDePeso.tsx, components/RegistrosDePeso.tsx).
-  'Quitar la foto': 'Remove photo',
   'Cambiar la foto': 'Change photo',
-  'Añadir una foto': 'Add a photo',
   'Ver los {0} registros': 'See all {0} entries',
   'Foto del {0}': 'Photo from {0}',
   'Borrar el registro de {0} kg': 'Delete the {0} kg entry',
@@ -1170,6 +1135,16 @@ export const EN: Record<string, string> = {
   'Realista 3/3': 'Realistic 3/3',
   'Realista 2/3': 'Realistic 2/3',
   'Realista 1/3': 'Realistic 1/3',
+  // Botón de apuntar marca (app/(client)/workout.tsx).
+  '¿Nuevo récord? Apúntalo y míralo en tu progreso': 'New record? Log it and see it in your progress',
+  // Informe de rutinas realizadas y cambios (lib/informeDeCambios.ts).
+  'Entrenos realizados': 'Workouts done',
+  'Cada entreno que ha hecho, con su fecha y lo que apuntó.': 'Every workout done, with its date and what was logged.',
+  'Rutinas realizadas y cambios': 'Workouts done and changes',
+  'Lo que ha entrenado y todo lo que le has ido cambiando, día a día, en un PDF.': 'What they trained and everything you changed, day by day, in a PDF.',
+  'Rutinas realizadas y cambios, día a día': 'Workouts done and changes, day by day',
+  'Lo que hizo': 'What they did',
+  'Fecha': 'Date',
   // La puerta de las cuentas antiguas de atleta (components/CuentaRetiradaScreen.tsx).
   'Este tipo de cuenta ya no existe': 'This type of account no longer exists',
   'Si quieres, puedes eliminar esta cuenta y todos sus datos.':
@@ -1324,33 +1299,19 @@ export const EN: Record<string, string> = {
   series: 'sets',
   'Exportar a PDF': 'Export to PDF',
   'No se pudo exportar el PDF': "Couldn't export the PDF",
-  'Imagen de la sesión descargada': 'Session image downloaded',
-  'Resumen copiado, pégalo donde quieras': 'Summary copied, paste it wherever you like',
-  'No se pudo compartir': "Couldn't share",
   'Días que has entrenado': "Days you've trained",
   'Tu progreso completo': 'Your full progress',
-  'Eliminar este entrenamiento': 'Delete this workout',
   'Series completadas por patrón de movimiento, en los últimos 28 días.':
     'Sets completed by movement pattern, over the last 28 days.',
   CONFIRMAR: 'CONFIRM',
   // El texto llega partido en trozos porque la palabra va resaltada en medio:
   // cada trozo se busca por su cuenta, con sus espacios tal cual.
-  'Esta acción no se puede deshacer. Para confirmar, escribe':
-    'This cannot be undone. To confirm, type',
   ' abajo.': ' below.',
   'Progreso completo': 'Full progress',
-  'Cuando termines una sesión se guardará aquí, en tu registro mensual.':
-    "When you finish a session it'll be saved here, in your monthly log.",
-  'Hace 3 meses → hoy': '3 months ago → today',
   'Peso corporal': 'Body weight',
   'isom.': 'hold',
   'Mapa muscular': 'Muscle map',
   'Más entrenados': 'Most trained',
-  'Aún no hay datos por ejercicio': 'No per-exercise data yet',
-  'Cuando completes entrenamientos verás aquí cómo mejoras en cada ejercicio.':
-    "When you complete workouts you'll see here how you improve in each exercise.",
-  'Borrar entrenamiento': 'Delete workout',
-  'Entrenamiento borrado': 'Workout deleted',
   'No se pudo guardar tu selección': "Couldn't save your selection",
 
   // --- Registrar un entreno de otro día ---
@@ -1372,18 +1333,10 @@ export const EN: Record<string, string> = {
     'Trained without your phone at hand? Log it with its date and it counts all the same: for your streak, your progress and Luis.',
 
   // --- Comunidad ---
-  'Aún no hay actividad': 'No activity yet',
-  'Quién más se supera a sí mismo en tu coaching': 'Who beats their own numbers the most',
   Miembros: 'Members',
   Marcas: 'PRs',
-  'Quién más se supera · este mes': 'Who beats themselves the most · this month',
   TÚ: 'YOU',
   marcas: 'PRs',
-  'Sin comunidad todavía': 'No community yet',
-  'Vincúlate a Luis con un código de invitación para ver a tus compañeros.':
-    'Link up with Luis using an invite code to see your teammates.',
-  'Cuando tú y tus compañeros registréis entrenamientos, apareceréis aquí.':
-    "When you and your teammates log workouts, you'll show up here.",
 
   // --- Entrenar ---
   'Tienes un entreno sin terminar': 'You have an unfinished workout',
@@ -1522,17 +1475,12 @@ export const EN: Record<string, string> = {
   'El cliente todavía no ha subido fotos.': "The client hasn't uploaded any photos yet.",
   'Asigna hábitos que el alumno marcará cada día desde su inicio.':
     'Assign habits your student will tick off every day from their home screen.',
-  'Cada punto azul es un día entrenado.': 'Every blue dot is a day trained.',
-  'Volumen semanal (kg)': 'Weekly volume (kg)',
-  'Isométricos: segundos por semana': 'Holds: seconds per week',
   'Segundos totales de aguante (ejercicios por tiempo), separados por empuje y tirón.':
     'Total seconds held (timed exercises), split into push and pull.',
   Empuje: 'Push',
   Tirón: 'Pull',
   Otros: 'Other',
   'Ritmo de progreso': 'Rate of progress',
-  'Tendencia al mes según sus últimas sesiones.': 'Monthly trend from their latest sessions.',
-  'Todavía no ha registrado entrenamientos.': "They haven't logged any workouts yet.",
   'Sácalo de tu grupo para que deje de aparecer en tus clientes. No se borra su cuenta ni su historial; podrá vincularse a otro entrenador con un código.':
     'Remove them from your group so they stop appearing in your clients. Their account and history are not deleted; they can link to another coach with a code.',
   '¿Seguro? Pulsa de nuevo para confirmar.': 'Are you sure? Press again to confirm.',
@@ -1547,11 +1495,9 @@ export const EN: Record<string, string> = {
   'Escribe aquí tus notas sobre este alumno...': 'Write your notes about this student here...',
   'Alumno VIP': 'VIP student',
   'Pedirle el esfuerzo (RIR)': 'Ask them for effort (RIR)',
-  'Evolución del peso': 'Weight over time',
   'Hábitos diarios': 'Daily habits',
   'Ej: Dormir 8 horas': 'e.g. Sleep 8 hours',
   'Actividad (12 semanas)': 'Activity (12 weeks)',
-  'Historial de entrenamientos': 'Workout history',
   'Gestión del alumno': 'Manage this student',
   'No se ha podido guardar la pausa': "Couldn't save the pause",
   'Hábito añadido': 'Habit added',
@@ -1854,8 +1800,6 @@ export const EN: Record<string, string> = {
   'Ej. LUISTENA': 'e.g. LUISTENA',
   'Comparte este código con tus clientes para que se registren y queden vinculados a ti automáticamente.':
     'Share this code with your clients so they sign up and get linked to you automatically.',
-  'Aparecerá cuando tus alumnos empiecen a entrenar con la app.':
-    'It will show up once your students start training with the app.',
   'Mantén la lista limpia: elimina perfiles antiguos o de prueba con la papelera.':
     'Keep the list clean: delete old or test profiles with the bin.',
   'Embudo de ventas': 'Sales funnel',
@@ -1874,10 +1818,8 @@ export const EN: Record<string, string> = {
   'Guardar código': 'Save code',
   'Personalizar mi código': 'Customise my code',
   Clasificación: 'Leaderboard',
-  '¿Quitar de la clasificación?': 'Remove from the leaderboard?',
   Suscripción: 'Subscription',
   'Nº de días': 'No. of days',
-  'Perfil eliminado de la clasificación': 'Profile removed from the leaderboard',
   'Escribe cuántos días': 'Type how many days',
   'No se pudieron cargar las métricas': "Couldn't load the metrics",
   'No se pudieron cargar los errores': "Couldn't load the errors",
@@ -1981,7 +1923,6 @@ export const EN: Record<string, string> = {
     "Weigh yourself at the same time, ideally fasted. What matters isn't today's number: it's where it's heading.",
   'Peso en kg (ej. 66,4)': 'Weight in kg (e.g. 66.4)',
   Apuntar: 'Log it',
-  'Peso guardado': 'Weight saved',
   'Registro borrado': 'Entry deleted',
   'No se pudo borrar': "Couldn't delete",
   '¿Borrar este registro de peso?': 'Delete this weight entry?',
@@ -2269,8 +2210,6 @@ export const EN: Record<string, string> = {
   'Ver los ': 'See the ',
   'Ese día ya tienes ': 'That day already has ',
   '. Si lo registras otra vez, saldrán los dos.': '. If you log it again, both will show up.',
-  'Quién más se superó en ': 'Who beat themselves the most in ',
-  'entrenos este mes': 'workouts this month',
   'Tu plan está en pausa hasta el ': 'Your plan is paused until ',
   '. Hoy no se espera nada, pero si entrenas cuenta igual.':
     '. Nothing is expected today, but if you train it counts all the same.',
@@ -2400,7 +2339,6 @@ export const EN: Record<string, string> = {
   '{0} series': '{0} sets',
   '{0} series al día': '{0} sets a day',
   '{0} entrenos': '{0} workouts',
-  '{0} kg de volumen': '{0} kg of volume',
   '{0} kg de goma': '{0} kg of band',
   '{0} días': '{0} days',
   'hace {0} días': '{0} days ago',
@@ -2595,7 +2533,6 @@ export const EN: Record<string, string> = {
   'Acciones de {0}': 'Actions for {0}',
   'Alumnos en vivo no disponible: {0}': 'Live students unavailable: {0}',
   'Lista en vivo no disponible: {0}': 'Live list unavailable: {0}',
-  'Comunidad en vivo no disponible: {0}': 'Live community unavailable: {0}',
   '{0} ya está en tu grupo': '{0} is now in your group',
   '{0} sin entrenar': '{0} not training',
   ' · {0} más que la semana pasada': ' · {0} more than last week',
@@ -2608,8 +2545,6 @@ export const EN: Record<string, string> = {
     "Remove {0}'s subscription? They will see the paywall until it is reactivated.",
   '¿ELIMINAR la cuenta de {0} ({1})? Perderá el acceso y desaparecerá de la plataforma. Esta acción no se puede deshacer.':
     "DELETE {0}'s account ({1})? They will lose access and disappear from the platform. This cannot be undone.",
-  'Se eliminará a {0} de la tabla. Sus entrenos e historial no se tocan. Si sigue usando la app y entrena, volverá a aparecer.':
-    '{0} will be removed from the table. Their workouts and history are untouched. If they keep using the app and train, they will show up again.',
   '2) Regístrate como alumno con mi código: {0}\n\n':
     '2) Sign up as a student with my code: {0}\n\n',
   'Borrador generado (nivel {0}) · revísalo y ajusta':
@@ -2754,8 +2689,6 @@ export const EN: Record<string, string> = {
   ' (Suena en la app de móvil.)': ' (It rings in the phone app.)',
 
   // --- Progreso ---
-  'Tu bloque en curso': 'Your current block',
-  'Cómo se te reparte el trabajo': 'How your work is spread out',
   'La mejor serie de cada ejercicio, semana a semana.':
     'The best set of each exercise, week by week.',
   'La misma tabla que ve Luis.': 'The same table Luis sees.',
@@ -2763,8 +2696,6 @@ export const EN: Record<string, string> = {
   'No se pudo registrar': "Couldn't log it",
   'Registrar entreno': 'Log workout',
   'un entreno': 'a workout',
-  'Récords de la semana': 'PRs of the week',
-  'Últimos récords': 'Latest PRs',
   'en línea': 'online',
 
   // --- Entrenar ---
@@ -2772,7 +2703,6 @@ export const EN: Record<string, string> = {
   'Fijar el día de hoy': "Set today's day",
   'Cancelar este entreno': 'Cancel this workout',
   'Dejar el entreno como estaba': 'Leave the workout as it was',
-  'Sesión completada': 'Session completed',
   'No se pudo guardar la sesión.': "Couldn't save the session.",
   ' · descanso opcional': ' · optional rest',
   ' · descanso': ' · rest',
@@ -2849,9 +2779,6 @@ export const EN: Record<string, string> = {
   'Sin notas': 'No notes',
   'Sin plan': 'No plan',
   'Sin registros': 'No entries',
-  'Sin entrenamientos con peso registrados todavía.': 'No weighted workouts logged yet.',
-  'Sin ejercicios isométricos (por segundos) registrados todavía.':
-    'No timed (hold) exercises logged yet.',
   Vacío: 'Empty',
   'Confirmar: sacar del grupo': 'Confirm: remove from group',
   'Sacar del grupo': 'Remove from group',
@@ -2902,7 +2829,6 @@ export const EN: Record<string, string> = {
   'Comparte tu conocimiento en vídeo.': 'Share what you know on video.',
   'Han entrenado todos': 'Everyone has trained',
   'Dice que ya pagó · confirma': 'Says they already paid · confirm',
-  'Este mes': 'This month',
   Histórico: 'All time',
   'Total ingresado hasta la fecha': 'Total collected to date',
 
@@ -2964,7 +2890,6 @@ export const EN: Record<string, string> = {
   'Todos tus entrenamientos y tus marcas': 'All your workouts and your PRs',
   'Tu peso y tus tests de nivel': 'Your weight and your level tests',
   'Tu plan y tu nutrición': 'Your plan and your nutrition',
-  'Tu sitio en la clasificación del grupo': "Your place in the group's leaderboard",
   'Eliminar mi cuenta para siempre': 'Delete my account forever',
   'Alumnos desvinculados': 'Students unlinked',
   'Código de entrenador liberado': 'Coach code released',
@@ -3138,8 +3063,6 @@ export const EN: Record<string, string> = {
   'Continuar en la web': 'Continue on the web',
   'Ya he pagado · Actualizar': "I've already paid · Refresh",
   'Ya está activa · Actualizar': "It's active · Refresh",
-  'Registra al menos dos pesajes para ver tu gráfica de evolución.':
-    'Log at least two weigh-ins to see your progress chart.',
   'Último día de prueba': 'Last day of the trial',
   'Actívala y sigue con todo tu progreso y tus alumnos.':
     'Activate it and carry on with all your progress and your students.',
@@ -3355,7 +3278,6 @@ export const EN: Record<string, string> = {
   'Días seguidos': 'Days in a row',
   'Tu primer entreno': 'Your first workout',
   'Se entrena a sí mismo': 'Trains themselves',
-  'Tu comunidad': 'Your community',
   Borrar: 'Delete',
   'Aún no has entrenado en este bloque.': "You haven't trained in this block yet.",
   'Aún no has entrenado estas semanas.': "You haven't trained these weeks.",

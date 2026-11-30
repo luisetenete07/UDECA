@@ -173,6 +173,12 @@ export const ESPERA_MS = 5000;
  * que los quita de verdad es descargar su módulo con la API, y hay que
  * hacerlo cada vez que YouTube lo vuelve a cargar: al arrancar, al darle al
  * play y cuando avisa de que ha cargado un módulo (`onApiChange`).
+ *
+ * A LA MÁXIMA CALIDAD. Luis quiere todos los vídeos en la más alta. YouTube no
+ * tiene un mando oficial para eso; se le pide de las dos formas que entiende
+ * su reproductor (el rango de calidad y la calidad a secas) al arrancar, al
+ * darle al play y al cargar, y la dirección lleva `vq=hd1080`. Si aun así baja,
+ * es porque la conexión no da para más.
  */
 const MANDO_YOUTUBE = `
   window.onYouTubeIframeAPIReady = function(){
@@ -181,14 +187,26 @@ const MANDO_YOUTUBE = `
       try { yt.unloadModule('captions'); } catch (e) {}
       try { yt.unloadModule('cc'); } catch (e) {}
     }
+    function maximaCalidad(){
+      try {
+        var hay = (yt.getAvailableQualityLevels && yt.getAvailableQualityLevels()) || [];
+        var mejor = hay.filter(function(q){ return q !== 'auto'; })[0] || 'highres';
+        if (yt.setPlaybackQualityRange) yt.setPlaybackQualityRange(mejor, mejor);
+        if (yt.setPlaybackQuality) yt.setPlaybackQuality(mejor);
+      } catch (e) {}
+    }
     yt = new YT.Player('v', {
       events: {
         onApiChange: function(){ sinSubtitulos(); },
         onStateChange: function(e){
-          if (e.data === 1 || e.data === 3) { sinSubtitulos(); setTimeout(sinSubtitulos, 800); }
+          if (e.data === 1 || e.data === 3) {
+            sinSubtitulos(); setTimeout(sinSubtitulos, 800);
+            maximaCalidad(); setTimeout(maximaCalidad, 800);
+          }
         },
         onReady: function(){
           sinSubtitulos();
+          maximaCalidad();
           mando = {
             suena: function(){ yt.playVideo(); },
             pausa: function(){ yt.pauseVideo(); },
@@ -211,7 +229,12 @@ const MANDO_YOUTUBE = `
   };
   cargaScript('https://www.youtube.com/iframe_api');`;
 
-/** El mismo trozo para Vimeo, que sí avisa del paso del tiempo por su cuenta. */
+/**
+ * El mismo trozo para Vimeo, que sí avisa del paso del tiempo por su cuenta.
+ *
+ * Y a la MÁXIMA CALIDAD: se le pregunta qué calidades tiene ese vídeo y se fija
+ * la más alta (en las cuentas de pago; en las gratuitas Vimeo decide).
+ */
 const MANDO_VIMEO = `
   cargaScript('https://player.vimeo.com/api/player.js', function(){
     try {
@@ -230,8 +253,16 @@ const MANDO_VIMEO = `
       vp.on('play', function(){ estado.sonando = true; pinta(); vp.disableTextTrack().catch(function(){}); });
       vp.on('pause', function(){ estado.sonando = false; pinta(); });
       vp.on('ended', function(){ estado.sonando = false; pinta(); });
+      function maximaCalidad(){
+        vp.getQualities().then(function(qs){
+          var mejor = (qs || []).filter(function(q){ return q.id !== 'auto'; })[0];
+          if (mejor) vp.setQuality(mejor.id).catch(function(){});
+        }).catch(function(){});
+      }
+      vp.on('loaded', maximaCalidad);
       vp.ready().then(function(){
         vp.disableTextTrack().catch(function(){});
+        maximaCalidad();
         vp.getDuration().then(function(d){ estado.dur = d || 0; arranca(); }, arranca);
       }, desblinda);
     } catch (e) { desblinda(); }

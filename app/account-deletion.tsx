@@ -195,7 +195,6 @@ export default function AccountDeletionScreen() {
                     'Tu perfil, tu foto y tus objetivos',
                     'Todos tus entrenamientos y tus marcas',
                     'Tu peso y tus tests de nivel',
-                    'Tu sitio en la clasificación del grupo',
                   ]
               ).map((t) => (
                 <View key={t} style={styles.punto}>

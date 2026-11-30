@@ -129,7 +129,7 @@ console.log('\nEl PDF');
 {
   const html = informeDeCambiosHtml(inf, { alumno: 'Marcos Ruiz', nivel: 'Intermedio', entrenador: 'Luis Tena' });
   if (process.env.INFORME_HTML) (await import('node:fs')).writeFileSync(process.env.INFORME_HTML, html);
-  ok('con el alumno, el periodo y quién lo firma', /Marcos Ruiz/.test(html) && /Luis Tena/.test(html) && /Cambios del entrenamiento, día a día/.test(html));
+  ok('con el alumno, el periodo y quién lo firma', /Marcos Ruiz/.test(html) && /Luis Tena/.test(html) && /Rutinas realizadas y cambios, día a día/.test(html));
   ok('cada día con su fecha larga y sus cambios', /class="fecha-cab"/.test(html) && /Dominadas: 3 × 8 → 4 × 8/.test(html));
   ok('explica de dónde sale lo de antes', /Visto en los entrenos/.test(html) && /no quedaban guardadas/.test(html));
   ok('fondo blanco (se imprime)', /background: #FFFFFF/.test(html));
@@ -139,13 +139,24 @@ console.log('\nEl PDF');
 console.log('\nEn la ficha del alumno');
 {
   const ficha = lee('app/(trainer)/clients/[id]/index.tsx');
-  ok('la fila "Informe de cambios (PDF)" en Entreno', />Informe de cambios \(PDF\)</.test(ficha) && /setInformeAbierto\(true\)/.test(ficha));
+  ok('la fila "Rutinas realizadas y cambios (PDF)" en Entreno', />Rutinas realizadas y cambios \(PDF\)</.test(ficha) && /setInformeAbierto\(true\)/.test(ficha));
   const hoja = lee('components/InformeDeCambiosSheet.tsx');
   ok('elige periodo: desde que empezó, 3 meses, 1 mes o fechas', /texto: 'Desde que empezó'/.test(hoja) && /valor: 'fechas'/.test(hoja) && /<DateField/.test(hoja));
   ok('y qué entra, casilla a casilla', /QUE_ENTRA\.map/.test(hoja) && /accessibilityRole="checkbox"/.test(hoja));
   ok('ve cuántos cambios salen antes de crearlo', /frase`\$\{informe\.cambios\} cambios en \$\{informe\.dias\.length\} días/.test(hoja));
   ok('y lo saca en PDF', /printReportHtml\(\s*informeDeCambiosHtml\(informe/.test(hoja));
   ok('lee los cambios del plan como entrenador (por los dos campos)', /where\('trainerId', '==', trainerId\), where\('clientId', '==', clientId\)/.test(lee('lib/firestore/avisos.ts')));
+}
+
+console.log('\nLas rutinas realizadas, en el PDF');
+{
+  // El historial de entrenos salió de la ficha: el entrenador lo ve aquí.
+  ok('cada entreno del periodo, del más nuevo al más viejo', inf.realizadas.length === 7 && inf.realizadas[0].fecha > inf.realizadas[6].fecha, String(inf.realizadas.length));
+  ok('con lo que hizo en cada ejercicio', inf.realizadas[0].ejercicios.some((e) => e.nombre === 'Dominadas' && e.hecho === '8 · 8 · 8'), JSON.stringify(inf.realizadas[0].ejercicios));
+  const html = informeDeCambiosHtml(inf, { alumno: 'Marcos' });
+  ok('el PDF las enseña', /Entrenos realizados/.test(html) && /8 · 8 · 8/.test(html));
+  const sin = informeDeCambios({ ...base, desde, hasta, opciones: { ...TODO_EL_INFORME, realizadas: false } });
+  ok('y se pueden dejar fuera', sin.realizadas.length === 0 && !/Entrenos realizados/.test(informeDeCambiosHtml(sin, { alumno: 'Marcos' })));
 }
 
 console.log(fallos === 0 ? '\n✔ Informe de cambios' : `\n${fallos} fallo(s)`);

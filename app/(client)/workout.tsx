@@ -37,7 +37,8 @@ import { anclaDeLaCuenta, getCycleAnchor, setCycleAnchorForIndex, setCycleAnchor
 import { anclaQueManda, type AnclaDelAlumno } from '../../lib/ciclo';
 import { calentamientoParaVer } from '../../lib/calentamiento';
 import { intervaloDelDia, resumenDelEmom, rondasDelEmom } from '../../lib/emom';
-import { colors, fonts, radius, spacing, typography } from '../../lib/theme';
+import { colors, fonts, gradients, radius, spacing, typography } from '../../lib/theme';
+import { LinearGradient } from 'expo-linear-gradient';
 import {
   todayWeekday,
   WEEKDAY_NAMES,
@@ -61,8 +62,9 @@ import {
  *  - Los tiempos que puso el entrenador, de un toque: el descanso de cada
  *    ejercicio lanza su cuenta atrás (components/TablaDeEntreno), y un día
  *    EMOM trae su contador por rondas (components/ContadorEmom).
- *  - "Apuntar una marca", para quien quiera ir viendo su progreso. Opcional:
- *    no hay nada que empezar ni que terminar.
+ *  - "Apuntar una marca", bien a la vista: es como se apunta un récord nuevo
+ *    y como se llena la tabla de progreso. No hay nada que empezar ni que
+ *    terminar.
  *
  * Antes esta pantalla era el entreno entero —4.000 líneas: series, borradores
  * entre dispositivos, récords en directo, resumen al acabar—. Está en el
@@ -379,11 +381,31 @@ export default function WorkoutScreen() {
           {/* EL EMOM: su contador, justo debajo de lo que se hace en cada ronda. */}
           {diaEmom ? <ContadorEmom day={diaEmom} medidaDe={medidaDe} /> : null}
 
+          {/* APUNTAR UNA MARCA, A LA VISTA. Era un enlace pequeño con
+              "Opcional" al lado, y es justo lo que se usa al batir un récord:
+              ahora es el botón grande de la pantalla, en el dorado de la marca. */}
           {day.exercises.length > 0 && profile ? (
-            <Pressable onPress={() => setApuntando(true)} style={styles.apuntar} accessibilityRole="button">
-              <Ionicons name="create-outline" size={16} color={colors.primary} />
-              <Text style={styles.apuntarTexto}>Apuntar una marca</Text>
-              <Text style={styles.apuntarHint}>Opcional, para ver tu progreso</Text>
+            <Pressable
+              onPress={() => setApuntando(true)}
+              style={({ pressed }) => [styles.apuntar, pressed && styles.apuntarPulsado]}
+              accessibilityRole="button"
+              accessibilityLabel={t('Apuntar una marca')}
+            >
+              <LinearGradient
+                colors={gradients.marca}
+                start={{ x: 0, y: 0 }}
+                end={{ x: 1, y: 1 }}
+                style={styles.apuntarFondo}
+              >
+                <View style={styles.apuntarIcono}>
+                  <Ionicons name="trophy" size={22} color={colors.primaryBright} />
+                </View>
+                <View style={{ flex: 1 }}>
+                  <Text style={styles.apuntarTexto}>Apuntar una marca</Text>
+                  <Text style={styles.apuntarHint}>¿Nuevo récord? Apúntalo y míralo en tu progreso</Text>
+                </View>
+                <Ionicons name="add-circle" size={26} color={colors.onPrimary} />
+              </LinearGradient>
             </Pressable>
           ) : null}
         </FadeIn>
@@ -498,13 +520,28 @@ const styles = StyleSheet.create({
   },
   warmupVideoTexto: { ...typography.small, color: colors.text, fontFamily: fonts.semiBold, flex: 1 },
   apuntar: {
+    marginTop: spacing.md,
+    marginBottom: spacing.md,
+    borderRadius: radius.lg,
+    overflow: 'hidden',
+  },
+  apuntarPulsado: { opacity: 0.85, transform: [{ scale: 0.99 }] },
+  apuntarFondo: {
     flexDirection: 'row',
     alignItems: 'center',
-    flexWrap: 'wrap',
-    gap: 6,
-    paddingVertical: spacing.sm,
-    marginBottom: spacing.md,
+    gap: spacing.md,
+    paddingVertical: spacing.md,
+    paddingHorizontal: spacing.md,
+    minHeight: 72,
   },
-  apuntarTexto: { ...typography.body, color: colors.primary, fontFamily: fonts.semiBold },
-  apuntarHint: { ...typography.small, color: colors.textFaint },
+  apuntarIcono: {
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    backgroundColor: colors.onPrimary,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  apuntarTexto: { ...typography.h3, color: colors.onPrimary, fontFamily: fonts.heading },
+  apuntarHint: { ...typography.small, color: 'rgba(10,10,10,0.72)', fontFamily: fonts.medium, marginTop: 2 },
 });

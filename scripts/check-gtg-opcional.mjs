@@ -126,9 +126,10 @@ console.log('\nEn las pantallas');
   ok('el entrenador pone las opcionales', /seriesOpcionales: seriesDeTexto\(t\)/.test(editor) && />opcionales<\/Text>/.test(editor));
   ok('y marca un ejercicio entero como opcional', /alternarOpcional\(e\.id\)/.test(editor) && /opcional: e\.opcional \? undefined : true/.test(editor));
   ok('pasar a tiempo quita las opcionales', /series: undefined, seriesOpcionales: undefined/.test(editor));
-  const progreso = lee('components/SeriesDelGtg.tsx');
-  ok('Progreso y la ficha: lo de tiempo, en minutos y por ejercicio', /minutosDiariosPorDia\(diasDiaria, e, DIAS\)/.test(progreso) && /unidad="minutos"/.test(progreso));
-  ok('"min en los últimos 7 días"', /'min en los últimos 7 días'/.test(progreso));
+  // El historial de series día a día (SeriesDelGtg) ya no se enseña en
+  // ninguna parte: Luis quitó todo lo de apuntar cada serie.
+  const { existsSync } = await import('node:fs');
+  ok('sin historial de series día a día', !existsSync('components/SeriesDelGtg.tsx'));
 }
 
 console.log(fallos === 0 ? '\n✔ GTG: opcionales y minutos' : `\n${fallos} fallo(s)`);

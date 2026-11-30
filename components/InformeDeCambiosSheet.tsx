@@ -26,6 +26,7 @@ import type { Routine, TrainingCycle, UserProfile, WorkoutLog } from '../lib/typ
 type Periodo = 'todo' | '3m' | '1m' | 'fechas';
 
 const QUE_ENTRA: { clave: keyof OpcionesDelInforme; texto: string; pista: string }[] = [
+  { clave: 'realizadas', texto: 'Entrenos realizados', pista: 'Cada entreno que ha hecho, con su fecha y lo que apuntó.' },
   { clave: 'planes', texto: 'Planes y tipos de entreno', pista: 'Cada plan que ha tenido, sus días y cuántas veces entrenó cada uno.' },
   { clave: 'rutina', texto: 'Cambios de rutina', pista: 'Planes nuevos, días añadidos o quitados y ajustes del plan.' },
   { clave: 'ejercicios', texto: 'Ejercicios', pista: 'Los que entran, los que salen y los cambiados por otro.' },
@@ -142,8 +143,8 @@ export function InformeDeCambiosSheet({
     <Sheet
       visible={visible}
       onClose={onClose}
-      titulo="Informe de cambios"
-      descripcion="Todo lo que has ido cambiando de su entrenamiento, ordenado por el día del cambio, en un PDF."
+      titulo="Rutinas realizadas y cambios"
+      descripcion="Lo que ha entrenado y todo lo que le has ido cambiando, día a día, en un PDF."
     >
       <Text style={styles.rotulo}>Periodo</Text>
       <Opciones

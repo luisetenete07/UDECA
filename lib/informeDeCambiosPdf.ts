@@ -123,6 +123,18 @@ export function informeDeCambiosHtml(
     )
     .join('');
 
+  // Los entrenos hechos, uno por fila: la fecha, el día y lo que apuntó.
+  const realizadas = inf.realizadas
+    .map(
+      (r) => `<tr>
+        <td class="d">${escapeHtml(diaLargo(r.fecha, true))}</td>
+        <td><b>${escapeHtml(r.titulo)}</b>${r.ejercicios
+          .map((e) => `<div class="hecho">${escapeHtml(e.nombre)} <span class="cuanto">${escapeHtml(e.hecho)}</span></div>`)
+          .join('')}${r.nota ? `<div class="nota-ev">${escapeHtml(r.nota)}</div>` : ''}</td>
+      </tr>`
+    )
+    .join('');
+
   const cronologia = inf.dias
     .map(
       (d) => `<div class="fecha">
@@ -205,6 +217,7 @@ export function informeDeCambiosHtml(
       .linea.detalle .tag { color: ${MUTED}; }
       .linea.contenido .txt { color: ${INK}; }
       .vacio { color: ${MUTED}; font-size: 10.5px; }
+      .hecho { margin-top: 2px; }
       .foot { margin-top: 24px; padding-top: 9px; border-top: 1px solid ${HAIRLINE};
               display: flex; justify-content: space-between; color: ${MUTED}; font-size: 8.5px;
               letter-spacing: 1px; text-transform: uppercase; }
@@ -217,7 +230,7 @@ export function informeDeCambiosHtml(
         <div class="who">
           <div class="brand">${escapeHtml(firma())}</div>
           <h1>${escapeHtml(quien.alumno)}</h1>
-          <div class="sub">${escapeHtml(t('Cambios del entrenamiento, día a día'))}${
+          <div class="sub">${escapeHtml(t('Rutinas realizadas y cambios, día a día'))}${
             quien.nivel ? ` · ${escapeHtml(quien.nivel)}` : ''
           }${quien.objetivo ? ` · ${escapeHtml(frase`Objetivo: ${quien.objetivo}`)}` : ''}</div>
         </div>
@@ -238,6 +251,18 @@ export function informeDeCambiosHtml(
           <div class="tile"><b>${inf.cambios}</b><span>${escapeHtml(t('Cambios'))}</span></div>
         </div>
       </section>
+
+      ${
+        inf.realizadas.length > 0
+          ? `<section>
+              <h2>${escapeHtml(t('Entrenos realizados'))}</h2>
+              <table>
+                <thead><tr><th class="d">${escapeHtml(t('Fecha'))}</th><th>${escapeHtml(t('Lo que hizo'))}</th></tr></thead>
+                <tbody>${realizadas}</tbody>
+              </table>
+             </section>`
+          : ''
+      }
 
       ${
         inf.planes.length > 0

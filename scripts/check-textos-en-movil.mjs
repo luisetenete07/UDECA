@@ -47,10 +47,7 @@ console.log('\nLas piezas que se repiten en toda la app');
 
 console.log('\nLas pantallas donde se cortaba algo');
 {
-  const social = lee('app/(client)/social.tsx');
-  // "Marcos Ruiz" se quedaba en "Marc…" con la insignia de TÚ al lado.
-  ok('el nombre del ranking, a dos líneas', /\{member\.name\}[\s\S]{0,80}/.test(social) && /styles\.name, \{ flexShrink: 1 \}\][\s\S]{0,40}numberOfLines=\{2\}/.test(social));
-  ok('y la foto deja sitio al nombre', /size=\{38\}/.test(social));
+  // El ranking (app/(client)/social.tsx) ya no existe: Luis quitó la clasificación.
 
   const bloque = lee('components/BlockOverview.tsx');
   ok('"Últimas 4 semanas" cabe en dos líneas', /styles\.title\}[\s\S]{0,60}numberOfLines=\{2\}/.test(bloque));
@@ -109,15 +106,13 @@ console.log('\nLa ficha de nutrición del alumno');
 
   const peso = lee('components/BloqueDePeso.tsx');
   /*
-   * "Peso en kg (ej. 66,4)" no cabía en el hueco que deja el botón de al lado y
-   * se leía sin cerrar el paréntesis. Y sobraba: la tarjeta ya se llama "Mi
-   * peso" y el botón dice "Apuntar".
+   * El peso ya no lleva campo y botón en la misma fila: primero "Subir foto",
+   * y con la foto elegida, el peso y el comentario cada uno en su línea. El
+   * ejemplo, corto, para que quepa al lado de la foto en 320 px.
    */
-  ok('el ejemplo del peso es corto', /placeholder="Ej\. 66,4 kg"/.test(peso));
-  // Acortarlo no bastaba: con el botón fijo de 104 px al lado, en 320 px ni el
-  // corto entraba. La fila se parte y el campo ocupa el ancho.
-  ok('y su fila se parte si no cabe', /apuntar: \{[\s\S]{0,600}?flexWrap: 'wrap'/.test(peso));
-  ok('con ancho mínimo en el campo', /containerStyle=\{styles\.campo\}/.test(peso) && /campo: \{ flexGrow: 1, flexBasis: \d+, minWidth: \d+ \}/.test(peso));
+  ok('el ejemplo del peso es corto', /placeholder="Ej\. 66,4"/.test(peso));
+  ok('primero la foto: un botón ancho', /accessibilityLabel=\{t\('Subir foto'\)\}/.test(peso) && /subir: \{[\s\S]{0,200}?flexDirection: 'row'/.test(peso));
+  ok('el campo del peso ocupa lo que deja la foto', /<View style=\{\{ flex: 1, gap: spacing\.xs \}\}>/.test(peso));
 
   /*
    * Y el título de una libreta de comidas: "Título (Ej. Recetas de desayuno)"

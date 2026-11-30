@@ -15,7 +15,6 @@ import { datosDelCarne } from '../lib/carne';
 import { showToast } from './Toast';
 import { getCourseProgress } from '../lib/firestore/courseProgress';
 import { getActiveRoutineForClient } from '../lib/firestore/routines';
-import { comunidadAbierta, getSocialLeaderboard } from '../lib/firestore/social';
 import { getClientsForTrainer } from '../lib/firestore/users';
 import { getWorkoutLogsForClient, getWorkoutLogsForTrainer } from '../lib/firestore/workoutLogs';
 import { currentStreak } from '../lib/stats';
@@ -96,34 +95,12 @@ export function MemberCard() {
            */
           setSoloCursos(!rutina && logs.length === 0 && Object.keys(vistas).length > 0);
 
-          // El puesto solo tiene sentido dentro de un grupo. El atleta que se
-          // autoentrena es su propio entrenador: ahí no hay clasificación.
-          let puesto: number | undefined;
-          let deCuantos: number | undefined;
-          // Ni si su entrenador no enseña la comunidad: un puesto de una
-          // clasificación que no puede ver no le dice nada.
-          if (
-            profile.trainerId &&
-            profile.trainerId !== profile.uid &&
-            (await comunidadAbierta(profile.trainerId))
-          ) {
-            const tabla = await getSocialLeaderboard(profile.trainerId).catch(() => []);
-            if (!vivo) return;
-            const n = tabla.findIndex((x) => x.uid === profile.uid);
-            if (n >= 0) {
-              puesto = n + 1;
-              deCuantos = tabla.length;
-            }
-          }
-
           setDatos(
             tarjetaDeAtleta(
               {
                 createdAt: profile.createdAt,
                 entrenos: logs.length,
                 racha: currentStreak(logs),
-                puesto,
-                deCuantos,
               },
               Date.now()
             )

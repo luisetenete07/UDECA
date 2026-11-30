@@ -12,7 +12,7 @@ import { EmptyState } from '../../../../components/EmptyState';
 import { DashboardSkeleton } from '../../../../components/Skeleton';
 import { confirmar } from '../../../../lib/confirmar';
 import { hayObjetivos, objetivosDe, objetivosVisibles } from '../../../../lib/objetivos';
-import { conMiles, unido } from '../../../../lib/texto';
+import { unido } from '../../../../lib/texto';
 import { textoDeRango } from '../../../../lib/macrosPorKg';
 import { getCoursesForTrainer } from '../../../../lib/firestore/courses';
 import { getCourseProgress } from '../../../../lib/firestore/courseProgress';
@@ -24,11 +24,8 @@ import {
 import { ScreenContainer } from '../../../../components/ScreenContainer';
 import { TextField } from '../../../../components/TextField';
 import { showToast } from '../../../../components/Toast';
-import { ConsistencyMap } from '../../../../components/ConsistencyMap';
-import { LineChart } from '../../../../components/LineChart';
-import { WeightChart } from '../../../../components/WeightChart';
+import { ProgressMatrix } from '../../../../components/ProgressMatrix';
 import { RegistrosDePeso } from '../../../../components/RegistrosDePeso';
-import { kgCorto } from '../../../../lib/peso';
 import { getExerciseLibrary } from '../../../../lib/firestore/exercises';
 import { alargar, ALARGAR_MESES, coachingDe, DIAS_DE_MARGEN, fechaEscrita } from '../../../../lib/coaching';
 import { colorDelPeriodo, PeriodoDeCoaching, textoDelPeriodo } from '../../../../components/PeriodoDeCoaching';
@@ -46,14 +43,6 @@ import { getWorkoutLogsForClient } from '../../../../lib/firestore/workoutLogs';
 import { getCoachNote, saveCoachNote } from '../../../../lib/firestore/coachNotes';
 import { notifyUser } from '../../../../lib/notifications';
 import {
-  exerciseProgression,
-  listExercisesInLogs,
-  sessionTotals,
-  trainingDays,
-  trendPerMonth,
-  weeklyVolume,
-} from '../../../../lib/stats';
-import {
   getUserProfile,
   removeClientFromTrainer,
   setClientPlanPauses,
@@ -64,13 +53,11 @@ import {
 import { useAuth } from '../../../../lib/auth-context';
 import { CollapsibleCard } from '../../../../components/CollapsibleCard';
 import { PlanDelAlumno } from '../../../../components/PlanDelAlumno';
-import { SeriesDelGtg } from '../../../../components/SeriesDelGtg';
 import { PausaPlanSheet } from '../../../../components/PausaPlanSheet';
 import { InformeDeCambiosSheet } from '../../../../components/InformeDeCambiosSheet';
 import { pausaActiva, textoRango, type PausaPlan } from '../../../../lib/pausa';
 import { Segmented } from '../../../../components/Segmented';
-import { diaMes, diasEntre, fechaCorta, fechaNumerica } from '../../../../lib/fechas';
-import { haceCuanto } from '../../../../lib/ultimoEntreno';
+import { diaMes, fechaCorta } from '../../../../lib/fechas';
 import { fonts, colors, radius, spacing, tabularNums, typography } from '../../../../lib/theme';
 import {
   CLIENT_STATUSES,
@@ -115,7 +102,6 @@ export default function ClientDetailScreen() {
   const [routines, setRoutines] = useState<Routine[]>([]);
   const [weightLogs, setWeightLogs] = useState<WeightLog[]>([]);
   const [workoutLogs, setWorkoutLogs] = useState<WorkoutLog[]>([]);
-  const [muscleByExercise, setMuscleByExercise] = useState<Record<string, string>>({});
   const [measureByExercise, setMeasureByExercise] = useState<Record<string, string>>({});
   const [nutritionPlan, setNutritionPlan] = useState<NutritionPlan | null>(null);
   const [habits, setHabits] = useState<Habit[]>([]);
@@ -147,7 +133,6 @@ export default function ClientDetailScreen() {
   // El coaching, en una línea; alargar o cambiar la fecha, en su hoja.
   const [coachingAbierto, setCoachingAbierto] = useState(false);
   // El historial, los 3 últimos hasta que se piden más.
-  const [historialEntero, setHistorialEntero] = useState(false);
   // Hábitos: sin ninguno, la tarjeta no sale hasta que se va a poner uno.
   const [ponerHabitos, setPonerHabitos] = useState(false);
   const [guardandoPausa, setGuardandoPausa] = useState(false);
@@ -173,9 +158,6 @@ export default function ClientDetailScreen() {
           ]);
         if (cancelled) return;
         setClient(clientData);
-        setMuscleByExercise(
-          Object.fromEntries(exerciseData.map((e) => [e.id, e.muscleGroup]))
-        );
         setMeasureByExercise(
           Object.fromEntries(exerciseData.map((e) => [e.id, e.measure ?? 'reps']))
         );
@@ -367,17 +349,15 @@ export default function ClientDetailScreen() {
   const currentStatus: ClientStatus = client.status ?? 'active';
   const pausaDelCliente = pausaActiva(client.planPauses);
 
-  const weekly = weeklyVolume(workoutLogs, muscleByExercise);
   const metas = objetivosDe(client);
-  const isoTotals = weekly.reduce(
-    (acc, w) => ({
-      push: acc.push + w.isoPushSeconds,
-      pull: acc.pull + w.isoPullSeconds,
-      total: acc.total + w.isoSeconds,
-    }),
-    { push: 0, pull: 0, total: 0 }
-  );
-  const isoOther = Math.max(0, isoTotals.total - isoTotals.push - isoTotals.pull);
+  // Los ejercicios de su plan, para elegir cuáles salen en su tabla de progreso.
+  const ejerciciosDelPlan = (() => {
+    const vistos = new Map<string, string>();
+    for (const d of activeRoutine?.days ?? []) {
+      for (const e of d.exercises) if (!vistos.has(e.exerciseId)) vistos.set(e.exerciseId, e.name);
+    }
+    return [...vistos.entries()].map(([exId, name]) => ({ id: exId, name }));
+  })();
 
   const coaching = coachingDe(client);
 
@@ -707,14 +687,14 @@ export default function ClientDetailScreen() {
               <Ionicons name="chevron-forward" size={16} color={colors.textFaint} />
             </Pressable>
 
-            {/* Todo lo que se le ha ido cambiando, por día de cambio, en PDF:
-                para enseñar el trabajo hecho (a él, en un vídeo…). */}
+            {/* Lo que ha entrenado y todo lo que se le ha ido cambiando, en
+                PDF. El historial de entrenos ya no está en la ficha: vive aquí. */}
             <Pressable style={styles.pausaFila} onPress={() => setInformeAbierto(true)}>
               <Ionicons name="document-text-outline" size={18} color={colors.primary} />
               <View style={{ flex: 1 }}>
-                <Text style={styles.navTitle}>Informe de cambios (PDF)</Text>
+                <Text style={styles.navTitle}>Rutinas realizadas y cambios (PDF)</Text>
                 <Text style={styles.navHint}>
-                  Planes, ejercicios y series que le has cambiado, día a día.
+                  Lo que ha entrenado y lo que le has cambiado, día a día.
                 </Text>
               </View>
               <Ionicons name="chevron-forward" size={16} color={colors.textFaint} />
@@ -753,175 +733,33 @@ export default function ClientDetailScreen() {
             ) : null}
           </Card>
 
-          {/* Las series de su grease the groove, día a día: lo mismo que ve él
-              en su Progreso. */}
-          {profile && id ? (
-            <SeriesDelGtg
-              clientId={id}
-              trainerId={profile.uid}
-              workoutLogs={workoutLogs}
-              routine={routines.find((r) => r.active) ?? null}
-            />
-          ) : null}
-
-          <CollapsibleCard
-            id="alumno-historial"
-            icon="time-outline"
-            title="Historial de entrenamientos"
-            hint={
-              workoutLogs.length > 0
-                ? frase`${workoutLogs.length} entrenos · último ${haceCuanto(diasEntre(workoutLogs[0].date, Date.now()))}`
-                : 'Vacío'
-            }
-            // Abierto: en la pestaña Entreno, lo primero que se viene a ver es
-            // qué ha hecho últimamente.
-            defaultOpen
-          >
-            {workoutLogs.length === 0 ? (
-              <Text style={styles.mutedText}>Todavía no ha registrado entrenamientos.</Text>
-            ) : (
-              // Los 3 últimos: lo que se viene a ver es qué ha hecho estos días.
-              (historialEntero ? workoutLogs.slice(0, 30) : workoutLogs.slice(0, 3)).map((log) => (
-                <Pressable
-                  key={log.id}
-                  onPress={() => router.push(`/(trainer)/clients/${id}/session?logId=${log.id}`)}
-                >
-                  <View style={styles.logRow}>
-                    <View style={{ flex: 1 }}>
-                      <Text style={styles.logTitle}>{log.dayName}</Text>
-                      {/* Cuándo en palabras, con la fecha al lado para quien
-                          la busque; y a la derecha lo que se hizo. */}
-                      <Text style={styles.logDate}>
-                        {haceCuanto(diasEntre(log.date, Date.now()))} · {fechaNumerica(log.date)}
-                      </Text>
-                    </View>
-                    <Text style={styles.logExercises}>
-                      {frase`${sessionTotals(log.exercises).sets} series`}
-                    </Text>
-                    <Ionicons name="chevron-forward" size={18} color={colors.textFaint} />
-                  </View>
-                </Pressable>
-              ))
-            )}
-            {workoutLogs.length > 3 ? (
-              <Pressable onPress={() => setHistorialEntero((v) => !v)} style={styles.verMasFila} hitSlop={6}>
-                <Text style={styles.verMasTexto}>
-                  {historialEntero
-                    ? 'Ver menos'
-                    : frase`Ver más (${Math.min(workoutLogs.length, 30)})`}
-                </Text>
-              </Pressable>
-            ) : null}
-          </CollapsibleCard>
-
           {/*
-            SU PROGRESO, CON LO QUE DICE ALGO. Primero el ritmo de cada ejercicio
-            (si sube, se estanca o baja), que es lo que se viene a mirar; luego
-            la constancia. El volumen en kg solo si entrena con lastre, y los
-            segundos de isométricos solo si hace isométricos: a un alumno sin
-            lastre le salían dos gráficas vacías.
+            SU PROGRESO COMPLETO: la tabla de marcas, semana a semana, la misma
+            que ve él en su Progreso. Es lo que queda en la ficha de lo que
+            apunta: el historial de entrenos (está en el PDF de arriba), las
+            series del grease the groove, el volumen, la constancia y los
+            segundos de isométricos salieron con Luis, que no quiere que se
+            apunte cada serie.
           */}
-          <CollapsibleCard
-            id="alumno-actividad"
-            icon="pulse-outline"
-            title="Progreso (12 semanas)"
-            hint={frase`Ritmo, constancia y volumen`}
-            defaultOpen={false}
-          >
-            {(() => {
-              // Ritmo de progreso proyectado de sus ejercicios más recientes.
-              const trends = listExercisesInLogs(workoutLogs)
-                .slice(0, 4)
-                .map((e) => exerciseProgression(workoutLogs, e.exerciseId))
-                .filter((prog): prog is NonNullable<typeof prog> => prog !== null)
-                .map((prog) => ({
-                  name: prog.name,
-                  unit: prog.measure === 'seconds' ? 's' : prog.hasWeight ? 'kg' : 'reps',
-                  slope: trendPerMonth(
-                    prog.points.map((p) => ({
-                      date: p.date,
-                      value: prog.hasWeight ? p.weight : p.reps,
-                    }))
-                  ),
-                }))
-                .filter((t) => t.slope !== null);
-              if (trends.length === 0) return null;
-              return (
-                <>
-                  <Text style={styles.sectionTitle}>Ritmo de progreso</Text>
-                  <Text style={styles.mutedText}>Tendencia al mes según sus últimas sesiones.</Text>
-                  {trends.map((t) => {
-                    const v = t.slope as number;
-                    const flat = Math.abs(v) < 0.3;
-                    const color = flat ? colors.textMuted : v > 0 ? colors.success : colors.danger;
-                    const label = flat
-                      ? 'estable'
-                      : `${v > 0 ? '+' : ''}${v.toFixed(1).replace('.', ',')} ${t.unit}/mes`;
-                    return (
-                      <View key={t.name} style={styles.trendRow}>
-                        <Text style={styles.trendName} numberOfLines={1}>
-                          {t.name}
-                        </Text>
-                        <Ionicons
-                          name={flat ? 'remove' : v > 0 ? 'trending-up' : 'trending-down'}
-                          size={14}
-                          color={color}
-                        />
-                        <Text style={[styles.trendValue, { color }]}>{label}</Text>
-                      </View>
-                    );
-                  })}
-                </>
-              );
-            })()}
-            <Text style={[styles.sectionTitle, { marginTop: spacing.md }]}>Constancia</Text>
-            <Text style={styles.mutedText}>Cada punto azul es un día entrenado.</Text>
-            <View style={{ marginTop: spacing.sm }}>
-              <ConsistencyMap days={trainingDays(workoutLogs)} />
-            </View>
-            {weekly.some((w) => w.volumeKg > 0) ? (
-              <>
-            <Text style={[styles.sectionTitle, { marginTop: spacing.md }]}>Volumen semanal (kg)</Text>
-            <LineChart
-              points={weekly.map((w) => ({ date: w.weekStart, value: w.volumeKg }))}
-              unit="kg"
-              emptyMessage="Sin entrenamientos con peso registrados todavía."
-            />
-
-              </>
-            ) : null}
-            {weekly.some((w) => w.isoSeconds > 0) ? (
-              <>
-            <Text style={[styles.sectionTitle, { marginTop: spacing.md }]}>
-              Isométricos: segundos por semana
-            </Text>
-            <Text style={styles.mutedText}>
-              Segundos totales de aguante (ejercicios por tiempo), separados por
-              empuje y tirón.
-            </Text>
-            <View style={styles.isoTotalsRow}>
-              <View style={styles.isoStat}>
-                <Text style={styles.isoStatValue}>{isoTotals.push.toLocaleString('es-ES')}s</Text>
-                <Text style={styles.isoStatLabel}>Empuje</Text>
+          {profile && id ? (
+            <Card style={styles.section}>
+              <View style={styles.titleRow}>
+                <Ionicons name="grid-outline" size={16} color={colors.primary} />
+                <Text style={styles.sectionTitle}>Su progreso completo</Text>
               </View>
-              <View style={styles.isoStat}>
-                <Text style={styles.isoStatValue}>{isoTotals.pull.toLocaleString('es-ES')}s</Text>
-                <Text style={styles.isoStatLabel}>Tirón</Text>
-              </View>
-              <View style={styles.isoStat}>
-                <Text style={styles.isoStatValue}>{isoOther.toLocaleString('es-ES')}s</Text>
-                <Text style={styles.isoStatLabel}>Otros</Text>
-              </View>
-            </View>
-            <LineChart
-              points={weekly.map((w) => ({ date: w.weekStart, value: w.isoSeconds }))}
-              unit="s"
-              emptyMessage="Sin ejercicios isométricos (por segundos) registrados todavía."
-            />
-
-              </>
-            ) : null}
-          </CollapsibleCard>
+              {workoutLogs.length === 0 ? (
+                <Text style={styles.mutedText}>Aún no ha apuntado ninguna marca.</Text>
+              ) : (
+                <ProgressMatrix
+                  logs={workoutLogs}
+                  clientId={id}
+                  ownerId={profile.uid}
+                  editable
+                  planExercises={ejerciciosDelPlan}
+                />
+              )}
+            </Card>
+          ) : null}
 
           {habits.length > 0 || ponerHabitos ? (
           <CollapsibleCard
@@ -1065,15 +903,15 @@ export default function ClientDetailScreen() {
             />
           </CollapsibleCard>
 
+          {/* El peso, como lo sube el alumno: foto, peso y comentario, con su
+              fecha. Sin gráfica de evolución: Luis la quitó. */}
           <CollapsibleCard
             id="alumno-peso"
-            icon="trending-down-outline"
-            title="Evolución del peso"
-            hint={weightLogs.length > 0 ? `${kgCorto(weightLogs[weightLogs.length - 1].weightKg)} kg` : 'Sin registros'}
+            icon="camera-outline"
+            title="Peso y fotos"
+            hint={weightLogs.length > 0 ? frase`${weightLogs.length} registros` : 'Sin registros'}
             defaultOpen={false}
           >
-            <WeightChart logs={weightLogs} />
-            {/* Cada registro con su fecha, su nota y su foto si la subió. */}
             <RegistrosDePeso logs={weightLogs} />
           </CollapsibleCard>
         </>
@@ -1119,8 +957,6 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   coachingBotonTexto: { ...typography.small, color: colors.primaryBright, fontFamily: fonts.semiBold },
-  verMasFila: { alignSelf: 'center', paddingVertical: spacing.sm },
-  verMasTexto: { ...typography.small, color: colors.primary, fontFamily: fonts.semiBold },
   // La última tarjeta se pegaba al borde de abajo: el botón de sacar del grupo
   // quedaba a ras del final de la pantalla, sin aire para pulsarlo tranquilo.
   ultimaTarjeta: { marginBottom: spacing.xl },
@@ -1249,27 +1085,6 @@ const styles = StyleSheet.create({
   routineName: { ...typography.body, color: colors.text, fontFamily: fonts.heading, },
   routineMeta: { ...typography.small, color: colors.textMuted },
   mutedText: { ...typography.small, color: colors.textFaint },
-  trendRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.sm,
-    paddingVertical: spacing.xs,
-    marginTop: spacing.xs,
-  },
-  trendName: { ...typography.small, color: colors.text, flex: 1, fontFamily: fonts.medium },
-  trendValue: { ...typography.small, fontFamily: fonts.semiBold, fontSize: 12 },
-  isoTotalsRow: { flexDirection: 'row', gap: spacing.sm, marginTop: spacing.sm, marginBottom: spacing.sm },
-  isoStat: {
-    flex: 1,
-    alignItems: 'center',
-    paddingVertical: spacing.sm,
-    borderRadius: radius.sm,
-    backgroundColor: colors.surfaceAlt,
-    borderWidth: 1,
-    borderColor: colors.border,
-  },
-  isoStatValue: { ...typography.h3, color: colors.primaryBright },
-  isoStatLabel: { fontSize: 10, color: colors.textMuted, fontFamily: fonts.medium, marginTop: 2 },
   habitManageRow: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -1285,16 +1100,6 @@ const styles = StyleSheet.create({
     gap: spacing.sm,
     marginTop: spacing.md,
   },
-  logRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    gap: spacing.sm,
-    paddingVertical: spacing.sm,
-    borderTopWidth: 1,
-    borderTopColor: colors.border,
-  },
   logTitle: { ...typography.body, color: colors.text, fontFamily: fonts.semiBold, },
   logDate: { ...typography.small, color: colors.textFaint },
-  logExercises: { ...typography.small, color: colors.textMuted },
 });

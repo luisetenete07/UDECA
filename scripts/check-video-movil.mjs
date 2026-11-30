@@ -198,7 +198,7 @@ console.log('\nQué va blindado y qué no');
    */
   ok('sin subtítulos: se descarga su módulo',
     /unloadModule\('captions'\)/.test(blindaje) && /onApiChange: function\(\)\{ sinSubtitulos\(\); \}/.test(blindaje));
-  ok('y al darle al play, otra vez', /e\.data === 1 \|\| e\.data === 3\) \{ sinSubtitulos\(\);/.test(blindaje));
+  ok('y al darle al play, otra vez', /e\.data === 1 \|\| e\.data === 3\) \{\s*sinSubtitulos\(\);/.test(blindaje));
   ok('en Vimeo, igual', /vp\.disableTextTrack\(\)/.test(blindaje));
   ok('y el embed normal tampoco los pide', /cc_load_policy=0/.test(lee('lib/video.ts')));
   ok('el paracaídas no destapa compartir ni el logo',

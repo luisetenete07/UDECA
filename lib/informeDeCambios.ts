@@ -10,6 +10,7 @@ import {
   type AvisoDelPlan,
 } from './avisosDelPlan';
 import {
+  setMarks,
   WEEKDAY_NAMES,
   type ExerciseMeasure,
   type Routine,
@@ -45,6 +46,11 @@ import {
 export const INICIO_DEL_REGISTRO = new Date(2026, 10, 1).getTime();
 
 export interface OpcionesDelInforme {
+  /**
+   * Cada entreno que ha hecho, con su fecha y lo que apuntó. Es el historial
+   * que antes se veía en la ficha: ahora vive aquí, en el PDF.
+   */
+  realizadas: boolean;
   /** Los planes que ha tenido y los tipos de entreno que hizo con cada uno. */
   planes: boolean;
   /** Planes nuevos, días añadidos, quitados o renombrados y ajustes del plan. */
@@ -60,6 +66,7 @@ export interface OpcionesDelInforme {
 }
 
 export const TODO_EL_INFORME: OpcionesDelInforme = {
+  realizadas: true,
   planes: true,
   rutina: true,
   ejercicios: true,
@@ -110,10 +117,20 @@ export interface PlanDelInforme {
   sesiones: number;
 }
 
+/** Un entreno hecho, como sale en el PDF: cuándo, qué día y lo que apuntó. */
+export interface EntrenoRealizado {
+  fecha: number;
+  titulo: string;
+  ejercicios: { nombre: string; hecho: string }[];
+  nota?: string;
+}
+
 export interface InformeDeCambios {
   desde: number;
   hasta: number;
   sesiones: number;
+  /** Los entrenos hechos en el periodo, del más reciente al más antiguo. */
+  realizadas: EntrenoRealizado[];
   planes: PlanDelInforme[];
   dias: DiaConCambios[];
   /** Cambios contados de uno en uno (cada línea que no es contenido). */
@@ -424,6 +441,47 @@ export function cambiosVistosEnLosEntrenos(
 }
 
 /* ------------------------------------------------------------------ */
+/* Los entrenos hechos                                                 */
+/* ------------------------------------------------------------------ */
+
+/**
+ * Lo que apuntó de un ejercicio: cada serie con sus repeticiones o segundos y
+ * el lastre si lo hubo ("8 · 8 · 7", "30 s · 25 s", "5 × 10 kg"). Sin series
+ * apuntadas, "Hecho".
+ */
+export function loQueHizo(
+  ex: WorkoutLog['exercises'][number],
+  medida: ExerciseMeasure | undefined
+): string {
+  const segundos = medida === 'seconds';
+  const series = ex.sets
+    .filter((s) => s.completed && setMarks(s).length > 0)
+    .map((s) => {
+      const kg = Number(String(s.weight ?? '').replace(',', '.'));
+      return `${setMarks(s).join('+')}${segundos ? ' s' : ''}${kg > 0 ? ` × ${String(kg).replace('.', ',')} kg` : ''}`;
+    });
+  return series.length > 0 ? series.join(' · ') : t('Hecho');
+}
+
+/** Los entrenos del periodo (sin el grease the groove, que va serie a serie). */
+export function entrenosRealizados(
+  logs: WorkoutLog[],
+  desde: number,
+  hasta: number,
+  medidaDe: (exerciseId: string) => ExerciseMeasure | undefined
+): EntrenoRealizado[] {
+  return logs
+    .filter((l) => !l.gtg && l.date >= desde && l.date <= hasta)
+    .sort((a, b) => b.date - a.date)
+    .map((l) => ({
+      fecha: l.date,
+      titulo: [l.dayName, l.routineName].filter(Boolean).join(' · ') || t('Entreno'),
+      ejercicios: l.exercises.map((e) => ({ nombre: e.name, hecho: loQueHizo(e, medidaDe(e.exerciseId)) })),
+      nota: l.feedback?.trim() || undefined,
+    }));
+}
+
+/* ------------------------------------------------------------------ */
 /* Todo junto                                                          */
 /* ------------------------------------------------------------------ */
 
@@ -478,6 +536,7 @@ export function informeDeCambios(d: DatosDelInforme): InformeDeCambios {
     desde,
     hasta,
     sesiones: d.logs.filter((l) => enPeriodo(l.date)).length,
+    realizadas: o.realizadas ? entrenosRealizados(d.logs, desde, hasta, medidaDe) : [],
     planes: o.planes ? planesDelPeriodo(d.routines, d.logs, desde, hasta, medidaDe) : [],
     dias,
     cambios,

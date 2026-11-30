@@ -33,7 +33,7 @@ export function parseVimeoUrl(url: string): VimeoRef | null {
   }
 }
 
-/** URL de embed del reproductor de Vimeo, con descarga y PiP desactivados. */
+/** URL de embed del reproductor de Vimeo, con descarga y PiP desactivados, a la máxima calidad. */
 export function vimeoEmbedUrl(ref: VimeoRef): string {
   const params = new URLSearchParams({
     dnt: '1', // sin cookies de seguimiento
@@ -41,6 +41,10 @@ export function vimeoEmbedUrl(ref: VimeoRef): string {
     byline: '0',
     title: '0',
     portrait: '0',
+    // Siempre a la máxima calidad (lo pidió Luis). Vimeo coge la más alta que
+    // tenga el vídeo hasta esa; el reproductor blindado además la fija con su
+    // API (lib/reproductorBlindado.ts).
+    quality: CALIDAD_VIMEO,
   });
   if (ref.hash) params.set('h', ref.hash);
   return `https://player.vimeo.com/video/${ref.id}?${params.toString()}`;
@@ -108,7 +112,9 @@ export function esVertical(url: string): boolean {
  */
 export function youTubeEmbedUrl(id: string): string {
   // Sin subtítulos ni anotaciones (lo pidió Luis): `cc_load_policy=0` e `iv_load_policy=3`.
-  return `https://www.youtube-nocookie.com/embed/${id}?rel=0&modestbranding=1&playsinline=1&cc_load_policy=0&iv_load_policy=3`;
+  // Y a la máxima calidad: `vq=hd1080` (el reproductor blindado la vuelve a
+  // pedir con la API al arrancar, ver lib/reproductorBlindado.ts).
+  return `https://www.youtube-nocookie.com/embed/${id}?rel=0&modestbranding=1&playsinline=1&cc_load_policy=0&iv_load_policy=3&vq=hd1080`;
 }
 
 /**
@@ -121,13 +127,15 @@ export function youTubeEmbedUrl(id: string): string {
  *
  * LA CALIDAD, SIN PROMETER LO QUE NO SE PUEDE
  *
- * - VIMEO sí deja pedirla (`quality`), en las cuentas de pago. Se pide 1080p:
- *   es la más alta que tiene sentido en un móvil, y pedir 4K a quien está con
- *   datos es pedirle que se quede cargando. Si el vídeo no la tiene o la cuenta
- *   es gratuita, Vimeo se queda con la mejor que pueda.
- * - YOUTUBE no. Quitó el parámetro y elige él según el tamaño del reproductor y
- *   la conexión. Lo que sube la calidad ahí es que el reproductor ocupe la
- *   pantalla entera, y eso lo hace el visor (lib/visorDeVideo.ts).
+ * - VIMEO sí deja pedirla (`quality`), en las cuentas de pago, y va SIEMPRE,
+ *   no solo a pantalla completa (Luis quiere todos los vídeos a la máxima). En
+ *   la dirección se pide 1080p, que es lo que tienen casi todos, y el
+ *   reproductor blindado fija con su API la más alta que tenga ese vídeo (2K o
+ *   4K si los hay).
+ * - YOUTUBE no tiene un parámetro oficial. Se le pide igual (`vq=hd1080` en la
+ *   dirección y la API al arrancar, en lib/reproductorBlindado.ts), y lo que
+ *   más ayuda es que el reproductor ocupe la pantalla entera, que es lo que
+ *   hace el visor (lib/visorDeVideo.ts).
  * - Un archivo suelto (.mp4) tiene la calidad con la que se subió.
  *
  * Los demás enlaces (Drive, Dropbox) se dejan como están: cada sitio entiende

@@ -22,7 +22,6 @@ import {
   createWorkoutLog,
   getWorkoutLogsForClient,
 } from '../../lib/firestore/workoutLogs';
-import { syncMySocialStats } from '../../lib/firestore/social';
 import { notifyUser } from '../../lib/notifications';
 import { aLog, catalogoParaLaIA, diaMasProbable, type Dictado } from '../../lib/dictado';
 import {
@@ -197,7 +196,6 @@ export default function RegistrarScreen() {
       });
       const frescos = await getWorkoutLogsForClient(profile.uid);
       setLogs(frescos);
-      syncMySocialStats(profile, frescos).catch(() => {});
       // Al entrenador le interesa igual, y más sabiendo que es de otro día:
       // si no, ve aparecer un entreno con fecha vieja sin explicación.
       if (routine.trainerId !== profile.uid) {
