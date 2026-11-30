@@ -311,7 +311,10 @@ export default function ProgressScreen() {
                 <Text style={styles.completoPista}>Aún no hay marcas por ejercicio.</Text>
               ) : (
                 <>
-                  <ChipRow scroll>
+                  {/* Todos a la vista, en varias líneas: en una fila que se
+                      deslizaba de lado solo se veían los primeros y parecía
+                      que faltaban (igual que al apuntar una marca). */}
+                  <ChipRow>
                     {exercisesInLogs.map((ex) => (
                       <Chip
                         key={ex.exerciseId}

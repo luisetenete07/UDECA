@@ -129,7 +129,6 @@ export const EN: Record<string, string> = {
   // --- Nutrición ---
   'Mi nutrición': 'My nutrition',
   'Apuntar a mano': 'Enter manually',
-  'Comidas de hoy': "Today's meals",
   'Calcular mis macros': 'Calculate my macros',
   Calorías: 'Calories',
   Proteína: 'Protein',
@@ -1022,7 +1021,6 @@ export const EN: Record<string, string> = {
   'Después de {0}': 'After {0}',
   'En clúster: {0} bloques, {1} s entre bloques': 'Cluster: {0} blocks, {1} s between blocks',
   'Empezar el descanso de {0}: {1}': 'Start the rest for {0}: {1}',
-  'Toca el descanso de un ejercicio y empieza la cuenta atrás.': 'Tap an exercise\'s rest to start the countdown.',
   'EMOM · {0}': 'EMOM · {0}',
   'Luis todavía no te ha asignado una rutina en la app. Mientras, tienes el temporizador para tus descansos.': 'Luis hasn\'t assigned you a routine in the app yet. Meanwhile, you have the timer for your rests.',
   'Verá {0}. Cada ejercicio hace tantas rondas como series le pongas y, si hay varios, se turnan; una superserie va entera en la misma ronda.': 'They\'ll see {0}. Each exercise does as many rounds as the sets you give it and, if there are several, they take turns; a superset goes entirely in the same round.',
@@ -1145,6 +1143,14 @@ export const EN: Record<string, string> = {
   'Rutinas realizadas y cambios, día a día': 'Workouts done and changes, day by day',
   'Lo que hizo': 'What they did',
   'Fecha': 'Date',
+  // Series al tocar el descanso (components/TablaDeEntreno.tsx) y macros (components/PanelDeNutricion.tsx).
+  '{0} de {1} series': '{0} of {1} sets',
+  'Quitar una serie de {0}': 'Remove a set of {0}',
+  'Marcar una serie de {0}': 'Mark a set of {0}',
+  'Marcar una serie': 'Mark a set',
+  'Toca el descanso al acabar cada serie: empieza la cuenta atrás y se apunta la serie.': 'Tap the rest after each set: the countdown starts and the set is counted.',
+  'Tus macros': 'Your macros',
+  'kcal al día': 'kcal a day',
   // La puerta de las cuentas antiguas de atleta (components/CuentaRetiradaScreen.tsx).
   'Este tipo de cuenta ya no existe': 'This type of account no longer exists',
   'Si quieres, puedes eliminar esta cuenta y todos sus datos.':
@@ -2058,7 +2064,6 @@ export const EN: Record<string, string> = {
   'Récord personal': 'Personal record',
   'Mientras Luis tenga un plan activo, manda el suyo.':
     "While Luis has an active plan, theirs is the one that counts.",
-  'Todavía no has registrado comidas hoy.': "You haven't logged any meals today.",
   'Libretas de Luis': "Luis's books",
   'Recetas y ejemplos de platos que ha preparado Luis.':
     'Recipes and example meals Luis has put together.',
@@ -2069,12 +2074,7 @@ export const EN: Record<string, string> = {
   'Aún no tienes objetivos': 'No targets yet',
   'Calcula tus calorías y macros en 30 segundos, o espera a que Luis te asigne un plan.':
     'Work out your calories and macros in 30 seconds, or wait for Luis to assign you a plan.',
-  '+ Añadir comida': '+ Add meal',
-  'Registrar comida': 'Log meal',
-  'Ej. Desayuno': 'e.g. Breakfast',
   Kcal: 'Kcal',
-  'Carbos (g)': 'Carbs (g)',
-  'Añadir comida': 'Add meal',
   'Macros actualizados': 'Macros updated',
   'No se pudieron guardar los macros': "Couldn't save the macros",
   'Foto subida': 'Photo uploaded',
@@ -3030,8 +3030,6 @@ export const EN: Record<string, string> = {
   'Defínelo para que Luis lo tenga presente. Podrás cambiarlo cuando quieras desde tu perfil.':
     'Set it so Luis has it in mind. You can change it whenever you like from your profile.',
   'Definir mi objetivo': 'Set my goal',
-  'Indica un nombre y las calorías de la comida.': 'Give it a name and the calories of the meal.',
-  'kcal de más': 'kcal over',
   'Unos días sin entrenar que no rompen nada. Al terminar, el plan sigue donde se quedó.':
     'A few days off that break nothing. When it ends, the plan carries on where it stopped.',
   'Ej. Lesión de hombro': 'e.g. Shoulder injury',

@@ -1,11 +1,13 @@
-import React, { useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Ionicons } from '@expo/vector-icons';
 import { Text } from './Texto';
 import { textoDeDescanso } from '../lib/combinarRutinas';
 import { frase, t } from '../lib/idioma';
 import { bloqueDe, esSuperserie, type Bloque } from '../lib/superserie';
 import { cuantoDe } from '../lib/emom';
+import { inicioDelDia } from '../lib/fechas';
 import { getRest, startRest, useActiveRest } from '../lib/restTimerStore';
 import {
   clusterBlocks,
@@ -49,6 +51,14 @@ const ANCHO_DE_TABLA = 560;
  * (lib/restTimerStore.ts): flota abajo, sigue al cambiar de pantalla y suena
  * al acabar. En un día EMOM o de grease the groove no hay descanso
  * (`sinDescansos`): allí lo marca el reloj del EMOM o el propio día.
+ *
+ * Y TOCAR EL DESCANSO CUENTA UNA SERIE (lo pidió Luis): se toca al acabar cada
+ * serie, así que cada toque es una serie hecha de ese ejercicio, y la columna
+ * "Series" pasa a decir cuántas lleva ("2/5", en verde al completarlas). En una
+ * superserie el descanso va al final del bloque, y cuenta una vuelta para todos
+ * los del bloque. Debajo, "2 de 5 series" con su "Deshacer" para un toque sin
+ * querer. Se guarda en el móvil por día y por día del plan: salir de la
+ * pantalla no lo borra, y al día siguiente empieza de cero.
  */
 export function TablaDeEntreno({
   day,
@@ -86,7 +96,43 @@ export function TablaDeEntreno({
   const filaEnCurso = enCurso && lanzado?.rest === enCurso.id ? lanzado.fila : -1;
   const hayDescansos = conCuentaAtras && conDescanso && ejercicios.some((ex) => (ex.restSeconds ?? 0) > 0);
 
+  // Las series hechas hoy de cada ejercicio, si se cuentan (solo con descansos).
+  const cuenta = conCuentaAtras && conDescanso;
+  const claveDelDia = `mastery-series-${day.id}-${inicioDelDia(Date.now())}`;
+  const [hechas, setHechas] = useState<Record<string, number>>({});
+  useEffect(() => {
+    if (!cuenta) return;
+    let vivo = true;
+    setHechas({});
+    AsyncStorage.getItem(claveDelDia)
+      .then((v) => {
+        if (vivo && v) setHechas(JSON.parse(v) as Record<string, number>);
+      })
+      .catch(() => {});
+    return () => {
+      vivo = false;
+    };
+  }, [cuenta, claveDelDia]);
+  /** Suma (o resta) una serie a todos los ejercicios del bloque de la fila `i`. */
+  const contar = useCallback(
+    (i: number, delta: 1 | -1) => {
+      const b = bloqueDe(ejercicios, i);
+      setHechas((prev) => {
+        const n = { ...prev };
+        for (let k = b.inicio; k <= b.fin; k++) {
+          const clave = claveDeSerie(ejercicios[k], k);
+          n[clave] = Math.max(0, (n[clave] ?? 0) + delta);
+        }
+        AsyncStorage.setItem(claveDelDia, JSON.stringify(n)).catch(() => {});
+        return n;
+      });
+    },
+    [ejercicios, claveDelDia]
+  );
+
   const descansar = (segundos: number, fila: number, nombre: string) => {
+    // Se toca al acabar la serie: cuenta una.
+    if (cuenta) contar(fila, 1);
     startRest(segundos, frase`Después de ${nombre}`);
     const r = getRest();
     if (r) setLanzado({ rest: r.id, fila });
@@ -109,8 +155,13 @@ export function TablaDeEntreno({
     const ultimoDelBloque = !enSuperserie || i === b.fin;
     const segundosDeDescanso = ultimoDelBloque ? ex.restSeconds ?? 0 : 0;
     const cambio = ejercicios[i + 1]?.transicionSegundos ?? 0;
+    const total = ex.sets || 1;
+    const llevadas = cuenta ? hechas[claveDeSerie(ex, i)] ?? 0 : 0;
+    const completas = llevadas >= total;
     const datos: Dato[] = [
-      { rotulo: t('Series'), valor: String(ex.sets || 1) },
+      llevadas > 0
+        ? { rotulo: t('Series'), valor: `${llevadas}/${total}`, tono: completas ? colors.success : colors.primaryBright }
+        : { rotulo: t('Series'), valor: String(total) },
       { rotulo: isHoldMeasure(medida) ? t('Tiempo') : t('Reps'), valor: cifra(ex, medida) },
     ];
     if (conDescanso) {
@@ -163,6 +214,48 @@ export function TablaDeEntreno({
         </Text>
       );
 
+    // El contador, en el último ejercicio del bloque (en una superserie las
+    // vueltas son las mismas para todos). Sin botón de descanso en el bloque,
+    // la serie se marca a mano.
+    const sinBoton = !(segundosDeDescanso > 0);
+    const contador =
+      cuenta && ultimoDelBloque && (llevadas > 0 || sinBoton) ? (
+        <View style={styles.contador}>
+          {llevadas > 0 ? (
+            <>
+              <Ionicons
+                name={completas ? 'checkmark-circle' : 'ellipse-outline'}
+                size={15}
+                color={completas ? colors.success : colors.primaryBright}
+              />
+              <Text style={[styles.contadorTexto, completas && { color: colors.success }]}>
+                {frase`${llevadas} de ${total} series`}
+              </Text>
+              <Pressable
+                onPress={() => contar(i, -1)}
+                hitSlop={8}
+                accessibilityRole="button"
+                accessibilityLabel={frase`Quitar una serie de ${ex.name}`}
+              >
+                <Text style={styles.contadorAccion}>Deshacer</Text>
+              </Pressable>
+            </>
+          ) : null}
+          {sinBoton ? (
+            <Pressable
+              onPress={() => contar(i, 1)}
+              hitSlop={8}
+              style={styles.contadorMas}
+              accessibilityRole="button"
+              accessibilityLabel={frase`Marcar una serie de ${ex.name}`}
+            >
+              <Ionicons name="add-circle-outline" size={15} color={colors.primary} />
+              <Text style={styles.contadorAccion}>Marcar una serie</Text>
+            </Pressable>
+          ) : null}
+        </View>
+      ) : null;
+
     const cabeza = (
       <View style={styles.cabeza}>
         {letra ? (
@@ -209,11 +302,12 @@ export function TablaDeEntreno({
           <View style={styles.colNombre}>
             {cabeza}
             {extras}
+            {contador}
           </View>
           {datos.map((d) => (
             <View key={d.rotulo} style={[styles.colDato, d.columnaDeDescanso && styles.colDescanso]}>
               {d.descanso ? celdaDeDescanso(d) : (
-                <Text style={[styles.valor, styles.valorEnTabla]} numberOfLines={2}>
+                <Text style={[styles.valor, styles.valorEnTabla, d.tono ? { color: d.tono } : null]} numberOfLines={2}>
                   {d.valor}
                 </Text>
               )}
@@ -238,13 +332,17 @@ export function TablaDeEntreno({
                 {d.rotulo}
               </Text>
               {d.descanso ? celdaDeDescanso(d) : (
-                <Text style={[styles.valor, estrecho && styles.valorEstrecho]} numberOfLines={estrecho ? 1 : 2}>
+                <Text
+                  style={[styles.valor, estrecho && styles.valorEstrecho, d.tono ? { color: d.tono } : null]}
+                  numberOfLines={estrecho ? 1 : 2}
+                >
                   {d.valor}
                 </Text>
               )}
             </View>
           ))}
         </View>
+        {contador}
         {extras}
       </View>
     );
@@ -295,7 +393,9 @@ export function TablaDeEntreno({
       {hayDescansos ? (
         <View style={[styles.pie, enTabla && styles.pieEnTabla]}>
           <Ionicons name="timer-outline" size={14} color={colors.textMuted} />
-          <Text style={styles.pieTexto}>Toca el descanso de un ejercicio y empieza la cuenta atrás.</Text>
+          <Text style={styles.pieTexto}>
+            Toca el descanso al acabar cada serie: empieza la cuenta atrás y se apunta la serie.
+          </Text>
         </View>
       ) : null}
     </View>
@@ -314,6 +414,13 @@ interface Dato {
    * de los demás ejercicios.
    */
   columnaDeDescanso?: boolean;
+  /** Color de la cifra: las series que lleva hoy (dorado) o ya completas (verde). */
+  tono?: string;
+}
+
+/** Con qué se guardan las series de un ejercicio del día. */
+function claveDeSerie(ex: RoutineExercise, i: number): string {
+  return ex.id ?? `${i}-${ex.exerciseId}`;
 }
 
 function BotonDeTecnica({ onPress, nombre }: { onPress: () => void; nombre: string }) {
@@ -491,6 +598,10 @@ const styles = StyleSheet.create({
   // La superserie, con una raya a la izquierda: se ve que va junta.
   filaEnlazada: { position: 'absolute', left: 0, top: 0, bottom: 0, width: 3, backgroundColor: colors.primary, zIndex: 1 },
   pie: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 2 },
+  contador: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: 6, marginTop: spacing.sm + 2 },
+  contadorTexto: { ...typography.small, color: colors.primaryBright, fontFamily: fonts.semiBold },
+  contadorAccion: { ...typography.small, color: colors.primary, fontFamily: fonts.semiBold, textDecorationLine: 'underline' },
+  contadorMas: { flexDirection: 'row', alignItems: 'center', gap: 4 },
   pieTexto: { ...typography.small, color: colors.textMuted, flex: 1 },
 
   /* ---- En pantalla ancha: la tabla clásica ---- */

@@ -1,10 +1,9 @@
 import { addDoc, collection, deleteField, doc, getDocs, query, updateDoc, where } from 'firebase/firestore';
 import { stripUndefined } from './clean';
 import { db } from '../firebase';
-import type { MealLog, NutritionPlan } from '../types';
+import type { NutritionPlan } from '../types';
 
 const plansRef = () => collection(db, 'nutritionPlans');
-const mealsRef = () => collection(db, 'mealLogs');
 
 export async function getNutritionPlansForClient(
   clientId: string,
@@ -64,15 +63,4 @@ export async function setActiveNutritionPlan(
   );
 }
 
-export async function getMealLogsForClient(clientId: string): Promise<MealLog[]> {
-  const q = query(mealsRef(), where('clientId', '==', clientId));
-  const snap = await getDocs(q);
-  return snap.docs
-    .map((d) => ({ id: d.id, ...d.data() }) as MealLog)
-    .sort((a, b) => b.date - a.date);
-}
 
-export async function createMealLog(data: Omit<MealLog, 'id' | 'createdAt'>): Promise<string> {
-  const ref = await addDoc(mealsRef(), stripUndefined({ ...data, createdAt: Date.now() }));
-  return ref.id;
-}

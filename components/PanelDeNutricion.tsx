@@ -1,4 +1,4 @@
-import React, { useCallback, useMemo, useState } from 'react';
+import React, { useCallback, useState } from 'react';
 import { useFocusEffect } from 'expo-router';
 import { Image, Modal, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { Text } from './Texto';
@@ -7,15 +7,10 @@ import { Button } from './Button';
 import { Card } from './Card';
 import { EmptyState } from './EmptyState';
 import { CardsSkeleton } from './Skeleton';
-import { TextField } from './TextField';
 import { showToast } from './Toast';
 import { useAuth } from '../lib/auth-context';
 import { frase } from '../lib/idioma';
-import {
-  createMealLog,
-  getActiveNutritionPlanForClient,
-  getMealLogsForClient,
-} from '../lib/firestore/nutrition';
+import { getActiveNutritionPlanForClient } from '../lib/firestore/nutrition';
 import { getMealBooksForTrainer } from '../lib/firestore/mealBooks';
 import { seCorta } from '../lib/libretaDeComidas';
 import { objetivosDelDia } from '../lib/macrosDelDia';
@@ -24,18 +19,22 @@ import { updateUserProfile } from '../lib/firestore/users';
 import { MacroCalculator } from './MacroCalculator';
 import { BloqueDePeso } from './BloqueDePeso';
 import { getWeightLogsForClient } from '../lib/firestore/weightLogs';
-import { balanceDelDia, textoDelBalance } from '../lib/caloriasDelDia';
 import { conMiles } from '../lib/texto';
 import type { WeightLog } from '../lib/types';
 import { Sheet } from './Sheet';
 import { LectorAPantallaCompleta } from './LectorDePdf';
-import { esHoy } from '../lib/fechas';
 import { fonts, colors, radius, spacing, tabularNums, typography } from '../lib/theme';
-import { type MealBook, type MealLog, type NutritionPlan } from '../lib/types';
+import { type MealBook, type NutritionPlan } from '../lib/types';
 
 /**
- * Toda la nutrición: el peso, los macros, las comidas y las libretas del
- * coach. Las fotos de progreso se quitaron: fotos y vídeos van por
+ * Toda la nutrición: el peso, los macros y las libretas del coach.
+ *
+ * SIN APUNTAR COMIDAS. Luis lo quitó: de la nutrición solo quedan los macros
+ * que tiene ahora (los suyos o los del plan de Luis) y el botón para
+ * recalcularlos. Ni comidas de hoy, ni "kcal restantes", ni barras de lo
+ * consumido: sin comidas apuntadas, todo eso estaba siempre a cero.
+ *
+ * Las fotos de progreso de antes se quitaron: Las fotos de progreso se quitaron: fotos y vídeos van por
  * WhatsApp o Telegram, y CALICO se centra en lo que solo hace ella.
  *
  * Era una pestaña propia de la app y ahora vive dentro de Progreso, en la
@@ -50,18 +49,8 @@ import { type MealBook, type MealLog, type NutritionPlan } from '../lib/types';
 export function PanelDeNutricion() {
   const { profile, refreshProfile } = useAuth();
   const [plan, setPlan] = useState<NutritionPlan | null>(null);
-  const [meals, setMeals] = useState<MealLog[]>([]);
   const [books, setBooks] = useState<MealBook[]>([]);
   const [loading, setLoading] = useState(true);
-
-  const [formOpen, setFormOpen] = useState(false);
-  const [mealName, setMealName] = useState('');
-  const [calories, setCalories] = useState('');
-  const [protein, setProtein] = useState('');
-  const [carbs, setCarbs] = useState('');
-  const [fat, setFat] = useState('');
-  const [error, setError] = useState<string | null>(null);
-  const [saving, setSaving] = useState(false);
   /*
    * El visor guarda la foto Y lo que el entrenador escribió en ella.
    *
@@ -103,14 +92,12 @@ export function PanelDeNutricion() {
 
   const load = useCallback(async () => {
     if (!uid) return;
-    const [planData, mealData, bookData, pesoData] = await Promise.all([
+    const [planData, bookData, pesoData] = await Promise.all([
       getActiveNutritionPlanForClient(uid),
-      getMealLogsForClient(uid),
       trainerId ? getMealBooksForTrainer(trainerId).catch(() => []) : Promise.resolve([]),
       getWeightLogsForClient(uid).catch(() => []),
     ]);
     setPlan(planData);
-    setMeals(mealData);
     setBooks(bookData);
     setPesos(pesoData);
     setLoading(false);
@@ -122,27 +109,10 @@ export function PanelDeNutricion() {
     }, [load])
   );
 
-  const todayMeals = useMemo(() => meals.filter((m) => esHoy(m.date)), [meals]);
-  const totals = todayMeals.reduce(
-    (acc, m) => ({
-      calories: acc.calories + m.calories,
-      proteinG: acc.proteinG + m.proteinG,
-      carbsG: acc.carbsG + m.carbsG,
-      fatG: acc.fatG + m.fatG,
-    }),
-    { calories: 0, proteinG: 0, carbsG: 0, fatG: 0 }
-  );
-
   // Objetivos del día: manda el último que habló, y en empate el alumno. El
   // porqué, con todo el detalle, en lib/macrosDelDia.ts.
   const nt = profile?.nutritionTargets;
   const targets = objetivosDelDia(plan, nt);
-  const mealTrainerId = plan?.trainerId ?? profile?.trainerId ?? '';
-
-  // El presupuesto de hoy (lib/caloriasDelDia.ts). Se calcula aquí y no
-  // dentro de la tarjeta porque la cifra grande y la rejilla de macros tienen
-  // que contar lo mismo.
-  const balance = balanceDelDia(targets?.dailyCalories ?? 0, totals.calories);
 
   const handleSaveMacros = async (result: {
     dailyCalories: number;
@@ -165,40 +135,6 @@ export function PanelDeNutricion() {
     }
   };
 
-  const handleAddMeal = async () => {
-    if (!profile) return;
-    const cal = Number(calories) || 0;
-    if (!mealName.trim() || cal <= 0) {
-      setError('Indica un nombre y las calorías de la comida.');
-      return;
-    }
-    setError(null);
-    setSaving(true);
-    try {
-      await createMealLog({
-        trainerId: mealTrainerId,
-        clientId: profile.uid,
-        date: Date.now(),
-        name: mealName.trim(),
-        calories: cal,
-        proteinG: Number(protein) || 0,
-        carbsG: Number(carbs) || 0,
-        fatG: Number(fat) || 0,
-      });
-      setMealName('');
-      setCalories('');
-      setProtein('');
-      setCarbs('');
-      setFat('');
-      // Guardada: el panel se cierra solo. Quien registra una comida quiere
-      // ver el anillo bajar, no volver a mirar un formulario vacío.
-      setFormOpen(false);
-      await load();
-    } finally {
-      setSaving(false);
-    }
-  };
-
   if (loading) return <CardsSkeleton tarjetas={4} />;
 
   return (
@@ -209,12 +145,12 @@ export function PanelDeNutricion() {
           ejercicios, que es justo lo que no la explica. */}
       <BloqueDePeso profile={profile} logs={pesos} onCambio={load} />
 
-      {/* La tarjeta de HOY se pinta SIEMPRE, con macros o sin ellos.
-          Sin objetivos, invita a calcularlos. */}
+      {/* TUS MACROS: los de ahora y el botón para recalcularlos. Sin
+          objetivos, invita a calcularlos. */}
       <Card accent style={styles.section}>
         {!targets ? (
           <>
-            <Text style={styles.sectionTitle}>Hoy</Text>
+            <Text style={styles.sectionTitle}>Tus macros</Text>
             <EmptyState
               icon="restaurant-outline"
               title="Aún no tienes objetivos"
@@ -225,41 +161,33 @@ export function PanelDeNutricion() {
         ) : (
           <>
             <View style={styles.hoyHeader}>
-              <Text style={styles.sectionTitle}>Hoy</Text>
-              <Text style={styles.planName}>{targets.name}</Text>
+              <Text style={styles.sectionTitle}>Tus macros</Text>
+              {/* El nombre solo si es el plan de Luis: "Tus macros · Mis macros" repetía lo mismo. */}
+              {targets.fromCoach ? <Text style={styles.planName}>{targets.name}</Text> : null}
             </View>
 
-            {/* Lo que queda por comer HOY. */}
+            {/* Las calorías del día, grandes; debajo, los tres macros. */}
             <View style={styles.calSummary}>
-              <Text style={[styles.calBig, balance.pasado && { color: colors.danger }]}>
-                {conMiles(Math.abs(balance.restantes))}
-              </Text>
-              <Text style={styles.calUnit}>
-                {balance.pasado ? 'kcal de más' : 'kcal restantes'}
-              </Text>
-              <Text style={styles.calSub}>{textoDelBalance(balance)}</Text>
+              <Text style={styles.calBig}>{conMiles(Math.round(targets.dailyCalories))}</Text>
+              <Text style={styles.calUnit}>kcal al día</Text>
             </View>
-
-            {/* Macros en rejilla 2x2: nunca se recortan en móvil. */}
             <View style={styles.macroGrid}>
-              <MacroTile label="Calorías" consumed={totals.calories} target={balance.disponibles} unit="kcal" />
-              <MacroTile label="Proteína" consumed={totals.proteinG} target={targets.proteinG} unit="g" />
-              <MacroTile label="Carbohidratos" consumed={totals.carbsG} target={targets.carbsG} unit="g" />
-              <MacroTile label="Grasas" consumed={totals.fatG} target={targets.fatG} unit="g" />
+              <MacroTile label="Proteína" value={targets.proteinG} unit="g" />
+              <MacroTile label="Carbohidratos" value={targets.carbsG} unit="g" />
+              <MacroTile label="Grasas" value={targets.fatG} unit="g" />
             </View>
 
             {/* Rehacer el cálculo, siempre y sin pedirle permiso a nadie: lo
                 que salga de aquí es lo que manda a partir de ese momento. Un
                 cuerpo de hace seis meses y diez kilos no es el mismo. */}
-            <Pressable onPress={() => setCalcOpen(true)} style={styles.recalcBtn} hitSlop={6}>
-              <Ionicons name="calculator-outline" size={14} color={colors.primary} />
-              <Text style={styles.recalcText}>
-                {targets.fromCoach ? 'Calcular los míos' : 'Recalcular mis macros'}
-              </Text>
-            </Pressable>
+            <Button
+              title={targets.fromCoach ? 'Calcular los míos' : 'Recalcular mis macros'}
+              variant="secondary"
+              onPress={() => setCalcOpen(true)}
+              style={{ marginTop: spacing.md }}
+            />
             {/* Con plan del entrenador hay que decir DE QUIÉN son los números
-                de hoy y cómo cambiarlos. Sin esa línea, quien vea unas cifras
-                que no reconoce no tiene forma de saber de dónde salen. */}
+                y cómo cambiarlos. */}
             {targets.fromCoach ? (
               <Text style={styles.recalcPista}>
                 Los ha puesto Luis. Si calculas los tuyos, mandan los tuyos.
@@ -270,96 +198,7 @@ export function PanelDeNutricion() {
             {targets.fromCoach && plan?.porKg ? <CriterioPorKg porKg={plan.porKg} /> : null}
           </>
         )}
-
-        {targets ? (
-          <>
-            {/* Las comidas, DENTRO del conteo y no en una tarjeta debajo. Eran
-                dos tarjetas para una sola cosa: cuánto llevas hoy y de qué.
-                Apuntar una comida cambia la cifra de arriba, así que estar
-                separadas obligaba a mirar en dos sitios el mismo número. */}
-            <View style={styles.bloqueComidas}>
-              <View style={styles.hoyHeader}>
-                <Text style={styles.subtitulo}>Comidas de hoy</Text>
-                {todayMeals.length > 0 ? (
-                  <Text style={styles.mealCount}>
-                    {todayMeals.length} · {conMiles(totals.calories)} kcal
-                  </Text>
-                ) : null}
-              </View>
-              {todayMeals.length === 0 ? (
-                <Text style={styles.mutedText}>Todavía no has registrado comidas hoy.</Text>
-              ) : (
-                todayMeals.map((meal) => (
-                  <View key={meal.id} style={styles.mealRow}>
-                    <View style={{ flex: 1 }}>
-                      <Text style={styles.mealName}>{meal.name}</Text>
-                      <Text style={styles.mealMacros}>
-                        P{meal.proteinG} · C{meal.carbsG} · G{meal.fatG}
-                      </Text>
-                    </View>
-                    <Text style={styles.mealKcal}>{meal.calories} kcal</Text>
-                  </View>
-                ))
-              )}
-              <Button
-                title="+ Añadir comida"
-                variant="secondary"
-                onPress={() => setFormOpen(true)}
-                style={{ marginTop: spacing.md }}
-              />
-            </View>
-
-          </>
-        ) : null}
-
-
       </Card>
-
-          {/* El formulario vivía siempre abierto: cinco campos vacíos ocupando
-              media pantalla cada vez que entrabas, y las comidas del día
-              —lo que se viene a mirar— empujadas por debajo. Ahora se pide
-              cuando se va a usar. */}
-          <Sheet
-            visible={formOpen}
-            onClose={() => setFormOpen(false)}
-            titulo="Registrar comida"
-          >
-            <TextField placeholder="Ej. Desayuno" value={mealName} onChangeText={setMealName} />
-            <View style={styles.row}>
-              <TextField
-                placeholder="Kcal"
-                keyboardType="numeric"
-                value={calories}
-                onChangeText={setCalories}
-                containerStyle={styles.smallField}
-              />
-              <TextField
-                placeholder="Proteína (g)"
-                keyboardType="numeric"
-                value={protein}
-                onChangeText={setProtein}
-                containerStyle={styles.smallField}
-              />
-            </View>
-            <View style={styles.row}>
-              <TextField
-                placeholder="Carbos (g)"
-                keyboardType="numeric"
-                value={carbs}
-                onChangeText={setCarbs}
-                containerStyle={styles.smallField}
-              />
-              <TextField
-                placeholder="Grasas (g)"
-                keyboardType="numeric"
-                value={fat}
-                onChangeText={setFat}
-                containerStyle={styles.smallField}
-              />
-            </View>
-            {error ? <Text style={styles.error}>{error}</Text> : null}
-            <Button title="Añadir comida" onPress={handleAddMeal} loading={saving} />
-          </Sheet>
 
       {/* Libretas de comida del coach: recetas y platos por foto, dentro de la app. */}
       {books.length > 0 ? (
@@ -496,41 +335,17 @@ export function PanelDeNutricion() {
   );
 }
 
-/** Casilla de macro para la rejilla 2x2, con mini barra de progreso. */
-function MacroTile({
-  label,
-  consumed,
-  target,
-  unit,
-}: {
-  label: string;
-  consumed: number;
-  target: number;
-  unit: string;
-}) {
-  const ratio = target > 0 ? Math.min(consumed / target, 1) : 0;
-  const over = target > 0 && consumed > target;
+/** Un macro del día, en su fila: el nombre a la izquierda y lo que le toca a la derecha. */
+function MacroTile({ label, value, unit }: { label: string; value: number; unit: string }) {
   return (
     <View style={styles.macroTile}>
       <Text style={styles.macroLabel} numberOfLines={1}>
         {label}
       </Text>
       <Text style={styles.macroValue}>
-        <Text style={[styles.macroConsumed, over && { color: colors.danger }]}>
-          {conMiles(Math.round(consumed))}
-        </Text>
-        <Text style={styles.macroTarget}>
-          {' '}/ {conMiles(Math.round(target))} {unit}
-        </Text>
+        <Text style={styles.macroConsumed}>{conMiles(Math.round(value))}</Text>
+        <Text style={styles.macroTarget}> {unit}</Text>
       </Text>
-      <View style={styles.macroTrack}>
-        <View
-          style={[
-            styles.macroFill,
-            { width: `${ratio * 100}%`, backgroundColor: over ? colors.danger : colors.primary },
-          ]}
-        />
-      </View>
     </View>
   );
 }
@@ -576,17 +391,10 @@ const styles = StyleSheet.create({
   porKgGramos: { ...typography.small, color: colors.primaryBright, fontFamily: fonts.semiBold, minWidth: 78, textAlign: 'right' },
   section: { marginBottom: spacing.md },
   sectionTitle: { ...typography.h3, color: colors.text, marginBottom: spacing.sm },
-  subtitulo: { ...typography.h3, color: colors.text, marginBottom: spacing.sm },
   recalcPista: { ...typography.small, color: colors.textFaint, fontSize: 11, marginTop: 2 },
   // Las secciones de dentro de la tarjeta de hoy se separan con una línea, no
   // con hueco: así se lee como una sola tarjeta con partes y no como tres
   // tarjetas metidas a la fuerza en una.
-  bloqueComidas: {
-    marginTop: spacing.lg,
-    paddingTop: spacing.lg,
-    borderTopWidth: 1,
-    borderTopColor: colors.border,
-  },
   hint: { ...typography.small, color: colors.textFaint, marginBottom: spacing.sm, lineHeight: 18 },
   hoyHeader: {
     flexDirection: 'row',
@@ -605,15 +413,6 @@ const styles = StyleSheet.create({
     lineHeight: 48,
   },
   calUnit: { ...typography.label, color: colors.textMuted, textTransform: 'uppercase', letterSpacing: 0.5 },
-  calSub: { ...typography.small, color: colors.textFaint, marginTop: 4 },
-  recalcBtn: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 5,
-    marginTop: spacing.md,
-  },
-  recalcText: { ...typography.small, color: colors.primary, fontFamily: fonts.semiBold },
   zoomBackdrop: {
     flex: 1,
     backgroundColor: 'rgba(0,0,0,0.92)',
@@ -637,15 +436,15 @@ const styles = StyleSheet.create({
   },
   zoomComentarioTexto: { ...typography.body, color: '#fff', lineHeight: 21 },
   zoomClose: { position: 'absolute', top: 44, right: 20 },
-  // Rejilla 2x2 fiable en móvil: dos columnas al 48% con hueco entre ellas.
+  // Los tres macros en filas: en tres columnas, en un móvil estrecho
+  // "Carbohidratos" no cabía y uno se quedaba solo en otra línea.
   macroGrid: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    justifyContent: 'space-between',
-    rowGap: spacing.sm,
+    gap: spacing.xs + 2,
   },
   macroTile: {
-    width: '48%',
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
     backgroundColor: colors.surfaceAlt,
     borderWidth: 1,
     borderColor: colors.border,
@@ -653,35 +452,10 @@ const styles = StyleSheet.create({
     padding: spacing.sm,
   },
   macroLabel: { ...typography.small, color: colors.textMuted, fontFamily: fonts.semiBold },
-  macroValue: { marginTop: 2, marginBottom: spacing.xs },
+  macroValue: {},
   macroConsumed: { ...typography.body, color: colors.text, fontFamily: fonts.semiBold },
   macroTarget: { ...typography.small, color: colors.textFaint },
-  macroTrack: {
-    height: 6,
-    borderRadius: radius.full,
-    backgroundColor: colors.surface,
-    borderWidth: 1,
-    borderColor: colors.border,
-    overflow: 'hidden',
-  },
-  macroFill: { height: '100%', borderRadius: radius.full },
-  row: { flexDirection: 'row', gap: spacing.sm },
-  smallField: { flex: 1, minWidth: 0 },
-  error: { ...typography.small, color: colors.danger, marginBottom: spacing.sm },
   mutedText: { ...typography.small, color: colors.textFaint },
-  mealCount: { ...typography.small, color: colors.primaryBright, fontFamily: fonts.semiBold },
-  mealRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    gap: spacing.sm,
-    paddingVertical: spacing.sm,
-    borderTopWidth: 1,
-    borderTopColor: colors.border,
-  },
-  mealName: { ...typography.body, color: colors.text, fontFamily: fonts.semiBold },
-  mealMacros: { ...typography.small, color: colors.textMuted, marginTop: 2 },
-  mealKcal: { ...typography.body, color: colors.primary, fontFamily: fonts.semiBold },
   bookBlock: {
     paddingTop: spacing.sm,
     borderTopWidth: 1,

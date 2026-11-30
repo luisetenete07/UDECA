@@ -51,6 +51,10 @@ console.log('\n1 · Sin pasos');
 // El conteo de pasos —la causa 1 de arriba— se quitó de la app entera.
 ok('el panel ya no cuenta pasos', !/ContadorDePasos|pasos/i.test(panel));
 
+// Sin apuntar comidas (Luis lo quitó): los macros de ahora y recalcular.
+ok('sin apuntar comidas', !/createMealLog|getMealLogsForClient|Añadir comida|Comidas de hoy|kcal restantes/.test(panel));
+ok('los macros de ahora y el botón de recalcular', /Tus macros/.test(panel) && /'Recalcular mis macros'/.test(panel));
+
 // =========================================================================
 console.log('\n2 · Guardar la ficha no recarga media app');
 // =========================================================================
@@ -82,10 +86,8 @@ ok(
   !/ScreenContainer/.test(panel),
   'traía otra área segura, otro teclado y otro scroll dentro de la ventana del Modal'
 );
-ok(
-  'y el formulario de comidas sigue en su Sheet',
-  /<Sheet\s+visible=\{formOpen\}/.test(panel)
-);
+// (El formulario de comidas, que también iba en su Sheet, se quitó: ya no se
+// apuntan comidas.)
 
 // =========================================================================
 console.log('\n4 · Manda el alumno, y se aplica al momento');

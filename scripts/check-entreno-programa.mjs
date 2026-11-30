@@ -136,6 +136,13 @@ console.log('\nLa pantalla de Entreno');
   ok('en una superserie, al final del bloque', /const ultimoDelBloque = !enSuperserie \|\| i === b\.fin;/.test(tabla));
   ok('la superserie se ve como bloque, con su letra', /Superserie ·/.test(tabla) && /String\.fromCharCode\(65 \+ bloqueIndice/.test(tabla));
   ok('y el clúster, que cambia cómo se hace la serie', /En clúster: \$\{clusterBlocks\(ex\.cluster\)\} bloques/.test(tabla));
+  // Tocar el descanso cuenta una serie (lo pidió Luis), con su deshacer.
+  ok('tocar el descanso apunta una serie', /if \(cuenta\) contar\(fila, 1\);/.test(tabla));
+  ok('en una superserie, una vuelta para todo el bloque', /for \(let k = b\.inicio; k <= b\.fin; k\+\+\)/.test(tabla));
+  ok('la columna dice cuántas lleva ("2/5")', /valor: `\$\{llevadas\}\/\$\{total\}`/.test(tabla));
+  ok('y se puede deshacer', /onPress=\{\(\) => contar\(i, -1\)\}/.test(tabla));
+  ok('se guarda por día y por día del plan', /mastery-series-\$\{day\.id\}-\$\{inicioDelDia\(Date\.now\(\)\)\}/.test(tabla));
+  ok('sin descanso en el bloque, la serie se marca a mano', /Marcar una serie/.test(tabla));
   const flotante = lee('components/GlobalRestTimer.tsx');
   ok('la cuenta atrás flota también en Entreno', /SE_APUNTA_EL_ENTRENO && enLaPantallaDeEntreno\(ruta\)/.test(flotante));
 }
