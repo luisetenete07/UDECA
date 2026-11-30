@@ -11,7 +11,7 @@ import { conMarca, ejercicioDeLaMarca, marcaValida, queSePide, registroDeHoy, ty
 import { createWorkoutLog, updateWorkoutLog } from '../lib/firestore/workoutLogs';
 import { lastPerformanceByExercise } from '../lib/stats';
 import { resolveLoad, type ExerciseMeasure, type Routine, type RoutineExercise, type UserProfile, type WorkoutLog } from '../lib/types';
-import { colors, spacing, typography } from '../lib/theme';
+import { colors, fieldLabel, spacing, typography } from '../lib/theme';
 
 /**
  * APUNTAR UNA MARCA, cuando el alumno quiera (lib/apuntarMarca.ts).
@@ -123,7 +123,14 @@ export function ApuntarMarca({
       titulo={t('Apuntar una marca')}
       descripcion={t('Lo que quieras guardar para ver tu progreso. No hace falta apuntarlo todo.')}
     >
-      <ChipRow scroll>
+      {/*
+        TODOS LOS EJERCICIOS DEL DÍA, A LA VISTA. Iban en una fila que se
+        deslizaba de lado y, en el móvil, solo se veían los dos o tres primeros:
+        el resto quedaba fuera de la pantalla sin nada que dijera que estaban
+        ahí, y parecía que faltaban. Ahora bajan a la línea siguiente.
+      */}
+      <Text style={styles.rotulo}>Ejercicio</Text>
+      <ChipRow>
         {unicos.map((e) => (
           <Chip key={e.exerciseId} texto={e.name} activo={e.exerciseId === elegido} onPress={() => setElegido(e.exerciseId)} />
         ))}
@@ -177,6 +184,7 @@ export function ApuntarMarca({
 }
 
 const styles = StyleSheet.create({
+  rotulo: { ...fieldLabel },
   fila: { flexDirection: 'row', gap: spacing.sm, marginTop: spacing.sm },
   ultima: { ...typography.small, color: colors.textMuted, marginTop: spacing.sm },
 });

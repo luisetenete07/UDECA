@@ -112,6 +112,9 @@ console.log('\nApuntar una marca');
   ok('las marcas de hoy van juntas en el registro de hoy', registroDeHoy(logs, 'r', 'Empuje', ahora)?.id === 'a');
   ok('ni en el de ayer, ni en uno de grease the groove', registroDeHoy(logs.slice(1), 'r', 'Empuje', ahora) === undefined);
   const hoja = lee('components/ApuntarMarca.tsx');
+  // Todos los ejercicios del día a la vista: en una fila deslizable solo se
+  // veían los primeros y parecía que faltaban.
+  ok('todos los ejercicios del día, a la vista (sin fila deslizable)', /<ChipRow>\s*\{unicos\.map/.test(hoja) && !/<ChipRow scroll>/.test(hoja));
   ok('si ya hay registro hoy, se añade a él; si no, se crea', /if \(hoy\) \{[\s\S]*updateWorkoutLog\(hoy\.id, \{ exercises \}\)[\s\S]*\} else \{[\s\S]*createWorkoutLog\(datos\)/.test(hoja));
 }
 
