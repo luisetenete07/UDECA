@@ -741,6 +741,42 @@ service cloud.firestore {
         && resource.data.trainerId == request.auth.uid;
     }
 
+    // Los PDF que el entrenador sube como ARCHIVO para una clase (material
+    // complementario, lib/firestore/materiales.ts), guardados en partes. Los
+    // escribe y borra él; los leen él y sus alumnos. Cada parte lleva su
+    // trainerId para decidir sin otra lectura. No se editan: se reemplazan.
+    match /materiales/{materialId} {
+      allow read: if request.auth != null
+        && (
+          resource.data.trainerId == request.auth.uid
+          || get(/databases/$(database)/documents/users/$(request.auth.uid)).data.trainerId
+            == resource.data.trainerId
+        );
+      allow create: if request.auth != null
+        && request.resource.data.trainerId == request.auth.uid
+        && request.resource.data.keys().hasOnly(['trainerId', 'nombre', 'bytes', 'partes', 'tipo', 'createdAt'])
+        && request.resource.data.partes is int
+        && request.resource.data.partes <= 40;
+      allow delete: if request.auth != null
+        && resource.data.trainerId == request.auth.uid;
+
+      match /partes/{parte} {
+        allow read: if request.auth != null
+          && (
+            resource.data.trainerId == request.auth.uid
+            || get(/databases/$(database)/documents/users/$(request.auth.uid)).data.trainerId
+              == resource.data.trainerId
+          );
+        allow create: if request.auth != null
+          && request.resource.data.trainerId == request.auth.uid
+          && request.resource.data.keys().hasOnly(['trainerId', 'n', 'datos'])
+          && request.resource.data.datos is string
+          && request.resource.data.datos.size() <= 800000;
+        allow delete: if request.auth != null
+          && resource.data.trainerId == request.auth.uid;
+      }
+    }
+
     // Ciclos de planificación (macro/meso/microciclos). Los gestiona el
     // entrenador para cada alumno; el alumno solo puede leer los suyos.
     match /trainingCycles/{cycleId} {

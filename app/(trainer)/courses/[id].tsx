@@ -31,6 +31,7 @@ import {
 import { pickCoverPhoto } from '../../../lib/image';
 import { showToast } from '../../../components/Toast';
 import { nuevoId } from '../../../lib/ids';
+import { archivosDelCurso, borrarPdf } from '../../../lib/firestore/materiales';
 import { t } from '../../../lib/idioma';
 import { Dialogo } from '../../../components/Dialogo';
 import { colors, fonts, radius, spacing, typography } from '../../../lib/theme';
@@ -53,6 +54,9 @@ export default function CourseEditorScreen() {
   const [coverURL, setCoverURL] = useState<string | undefined>(undefined);
   const [sections, setSections] = useState<CourseSection[]>([]);
   const [error, setError] = useState<string | null>(null);
+  // Los PDF subidos como archivo que tenía el curso al abrirlo: al guardar, los
+  // que ya no use ninguna clase se borran (lib/firestore/materiales.ts).
+  const [archivosAlAbrir, setArchivosAlAbrir] = useState<string[]>([]);
 
   useEffect(() => {
     if (isNew || !id) return;
@@ -64,6 +68,7 @@ export default function CourseEditorScreen() {
         setPublished(course.published);
         setCoverURL(course.coverURL);
         setSections(course.sections);
+        setArchivosAlAbrir(archivosDelCurso(course.sections));
       }
       setLoading(false);
     })();
@@ -148,6 +153,9 @@ export default function CourseEditorScreen() {
         await createCourse(data);
       } else if (id) {
         await updateCourse(id, data);
+        // Fuera los archivos que ya no usa ninguna clase (quitados o cambiados).
+        const siguen = new Set(archivosDelCurso(sections));
+        archivosAlAbrir.filter((a) => !siguen.has(a)).forEach((a) => borrarPdf(a).catch(() => {}));
       }
       router.back();
     } finally {
@@ -161,6 +169,8 @@ export default function CourseEditorScreen() {
     setSaving(true);
     try {
       await deleteCourse(id);
+      // Y sus PDF subidos como archivo, que sin el curso no los usa nadie.
+      archivosDelCurso(sections).forEach((a) => borrarPdf(a).catch(() => {}));
       router.back();
     } finally {
       setSaving(false);

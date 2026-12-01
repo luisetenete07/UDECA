@@ -26,6 +26,7 @@ import {
 } from '../../../components/MarcaDeAgua';
 import { avisoDeCaptura, avisoDeProteccion } from '../../../lib/marcaDeAgua';
 import { showToast } from '../../../components/Toast';
+import { guardarPdf, tamanoLegible } from '../../../lib/firestore/materiales';
 import { useAuth } from '../../../lib/auth-context';
 import { getCourse } from '../../../lib/firestore/courses';
 import { getCourseProgress, setLessonsSeen } from '../../../lib/firestore/courseProgress';
@@ -405,6 +406,20 @@ function ReproductorLeccion({
   const notas = contenido?.description?.trim() || leccion?.description?.trim() || '';
   // El PDF complementario de una clase de vídeo (en un e-book, el PDF es la clase).
   const pdfComplementario = conVideo ? contenido?.pdfUrl : undefined;
+  // O subido como archivo: ese no se protege, se descarga (lo eligió Luis).
+  const archivo = conVideo ? contenido?.pdfArchivo : undefined;
+  const [descargando, setDescargando] = useState(false);
+  const descargar = async () => {
+    if (!archivo) return;
+    setDescargando(true);
+    try {
+      await guardarPdf(archivo.id, archivo.nombre);
+    } catch (e) {
+      showToast(e instanceof Error ? e.message : 'No se pudo descargar');
+    } finally {
+      setDescargando(false);
+    }
+  };
   // La portada, del ancho de la columna de texto: es una foto con un play,
   // no el vídeo, y a lo ancho de un monitor sería un cartel.
   const { width: ancho } = useWindowDimensions();
@@ -588,7 +603,7 @@ function ReproductorLeccion({
             sea la clase entera. El botón va ENCIMA de la muestra: debajo, el
             dedo que cruza un documento que se desplaza se queda dentro de él.
           */}
-          {notas || pdfComplementario ? (
+          {notas || pdfComplementario || archivo ? (
             <View style={styles.material}>
               <View style={styles.materialCab}>
                 <Ionicons name="attach-outline" size={16} color={colors.primary} />
@@ -598,6 +613,24 @@ function ReproductorLeccion({
                 <View style={styles.notas}>
                   <Text style={styles.notasRotulo}>Notas</Text>
                   <Text style={styles.lessonDesc}>{notas}</Text>
+                </View>
+              ) : null}
+              {/* El PDF subido como archivo: se descarga tal cual. */}
+              {archivo ? (
+                <View style={styles.archivo}>
+                  <Ionicons name="document-attach-outline" size={22} color={colors.primary} />
+                  <View style={{ flex: 1, minWidth: 0 }}>
+                    <Text style={styles.archivoNombre} numberOfLines={2}>
+                      {archivo.nombre}
+                    </Text>
+                    <Text style={styles.lessonMeta}>{frase`PDF · ${tamanoLegible(archivo.bytes)}`}</Text>
+                  </View>
+                  <Button
+                    title={descargando ? 'Descargando…' : 'Descargar PDF'}
+                    variant="secondary"
+                    onPress={descargar}
+                    disabled={descargando}
+                  />
                 </View>
               ) : null}
               {pdfComplementario ? (
@@ -726,13 +759,13 @@ function FilaDeContenido({
             <Text style={styles.lessonMeta}>E-book</Text>
           ) : null}
           {/* Lleva material complementario: se dice ya en la lista. */}
-          {!bloqueada && !esPdf && (contenido.pdfUrl || contenido.description) ? (
+          {!bloqueada && !esPdf && (contenido.pdfUrl || contenido.pdfArchivo || contenido.description) ? (
             <View style={styles.vipFila}>
               <Ionicons name="attach-outline" size={12} color={colors.textMuted} />
               <Text style={styles.lessonMeta}>
-                {contenido.pdfUrl && contenido.description
+                {(contenido.pdfUrl || contenido.pdfArchivo) && contenido.description
                   ? t('Con notas y PDF')
-                  : contenido.pdfUrl
+                  : contenido.pdfUrl || contenido.pdfArchivo
                     ? t('Con PDF')
                     : t('Con notas')}
               </Text>
@@ -855,6 +888,19 @@ const styles = StyleSheet.create({
     borderTopColor: colors.border,
   },
   materialCab: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+  archivo: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    flexWrap: 'wrap',
+    gap: spacing.sm,
+    marginTop: spacing.md,
+    padding: spacing.md,
+    borderRadius: radius.md,
+    borderWidth: 1,
+    borderColor: colors.hairline,
+    backgroundColor: colors.surfaceAlt,
+  },
+  archivoNombre: { ...typography.body, color: colors.text, fontFamily: fonts.semiBold },
   materialTitulo: { ...typography.h3, color: colors.text },
   notas: { marginTop: spacing.sm },
   notasRotulo: {

@@ -1163,6 +1163,22 @@ export const EN: Record<string, string> = {
   'Con notas y PDF': 'With notes and PDF',
   'Con PDF': 'With PDF',
   'Con notas': 'With notes',
+  // PDF complementario por enlace o archivo (lib/firestore/materiales.ts).
+  'Enlace · protegido': 'Link · protected',
+  'Archivo · descargable': 'File · downloadable',
+  'Subir PDF': 'Upload PDF',
+  'Subiendo… {0} %': 'Uploading… {0} %',
+  'Enlace del PDF complementario': 'Supporting PDF link',
+  'Tus alumnos lo descargan tal cual: no va protegido. Hasta {0}.': 'Your students download it as is: it isn\'t protected. Up to {0}.',
+  'No se pudo subir. Inténtalo otra vez.': 'Couldn\'t upload. Try again.',
+  'Tiene que ser un PDF.': 'It has to be a PDF.',
+  'Pesa {0} y el máximo es {1}. Para uno más grande, ponlo por enlace.': 'It weighs {0} and the maximum is {1}. For a bigger one, use a link.',
+  'Este PDF ya no está disponible.': 'This PDF is no longer available.',
+  'La descarga solo está disponible en la web.': 'Downloading is only available on the web.',
+  'Descargar PDF': 'Download PDF',
+  'Descargando…': 'Downloading…',
+  'PDF · {0}': 'PDF · {0}',
+  'No se pudo descargar': 'Couldn\'t download',
   // La puerta de las cuentas antiguas de atleta (components/CuentaRetiradaScreen.tsx).
   'Este tipo de cuenta ya no existe': 'This type of account no longer exists',
   'Si quieres, puedes eliminar esta cuenta y todos sus datos.':

@@ -9,10 +9,13 @@ import { Opciones } from './Opciones';
 import { TextField } from './TextField';
 import { colors, fieldLabel, fonts, radius, spacing, typography } from '../lib/theme';
 import { LARGO_DEL_NUMERO, numeroDeMini } from '../lib/curso';
+import { useAuth } from '../lib/auth-context';
+import { elegirPdf, motivoParaNoSubir, subirPdf, tamanoLegible } from '../lib/firestore/materiales';
+import { frase, t } from '../lib/idioma';
+import type { ContenidoDeCurso, Lesson, MiniClase } from '../lib/types';
 
 /** Hasta dónde llegan las notas de una clase: el curso entero vive en un documento. */
 const MAX_NOTAS = 2000;
-import type { ContenidoDeCurso, Lesson, MiniClase } from '../lib/types';
 
 /**
  * El número de la lección, a mano.
@@ -85,8 +88,40 @@ function CamposDeContenido({
 }) {
   const esPdf = (contenido.kind ?? 'video') === 'pdf';
   // El material complementario empieza plegado, salvo que ya tenga algo.
-  const conMaterial = !!contenido.description || (!esPdf && !!contenido.pdfUrl);
+  const conMaterial = !!contenido.description || (!esPdf && (!!contenido.pdfUrl || !!contenido.pdfArchivo));
   const [material, setMaterial] = useState(conMaterial);
+  /*
+   * EL PDF, POR ENLACE O COMO ARCHIVO (lo eligió Luis):
+   *  - Enlace: se lee dentro de la app y no se puede descargar. Protegido.
+   *  - Archivo: se sube desde aquí y el alumno lo descarga. Desprotegido.
+   * Una clase lleva uno u otro: elegir uno quita el otro.
+   */
+  const { profile } = useAuth();
+  const [modoPdf, setModoPdf] = useState<'enlace' | 'archivo'>(contenido.pdfArchivo ? 'archivo' : 'enlace');
+  const [subiendo, setSubiendo] = useState<string | null>(null);
+  const [errorPdf, setErrorPdf] = useState<string | null>(null);
+  const subir = async () => {
+    if (!profile) return;
+    setErrorPdf(null);
+    const archivo = await elegirPdf();
+    if (!archivo) return;
+    const motivo = motivoParaNoSubir(archivo);
+    if (motivo) {
+      setErrorPdf(motivo);
+      return;
+    }
+    setSubiendo(frase`Subiendo… 0 %`);
+    try {
+      const subido = await subirPdf(archivo, profile.uid, (hechas, total) =>
+        setSubiendo(frase`Subiendo… ${Math.round((hechas / total) * 100)} %`)
+      );
+      onCambiar({ pdfArchivo: subido, pdfUrl: undefined });
+    } catch {
+      setErrorPdf('No se pudo subir. Inténtalo otra vez.');
+    } finally {
+      setSubiendo(null);
+    }
+  };
   return (
     <>
       {/* Quién la ve. Va aquí arriba, junto al tipo de contenido, porque es
@@ -212,7 +247,9 @@ function CamposDeContenido({
         {!material ? (
           <Text style={styles.pistaMinis}>
             {conMaterial
-              ? [contenido.description ? 'notas' : null, !esPdf && contenido.pdfUrl ? 'PDF' : null].filter(Boolean).join(' y ')
+              ? [contenido.description ? 'notas' : null, !esPdf && (contenido.pdfUrl || contenido.pdfArchivo) ? 'PDF' : null]
+                  .filter(Boolean)
+                  .join(' y ')
               : esPdf
                 ? 'notas'
                 : 'notas o PDF'}
@@ -232,18 +269,70 @@ function CamposDeContenido({
           />
           {!esPdf ? (
             <>
-              <TextField
-                label="PDF complementario"
-                value={contenido.pdfUrl ?? ''}
-                onChangeText={(v) => onCambiar({ pdfUrl: v.trim() ? v : undefined })}
-                placeholder="Enlace de Drive, Dropbox o URL .pdf"
-                autoCapitalize="none"
-                containerStyle={{ marginBottom: spacing.xs }}
+              <Text style={styles.rotuloPdf}>PDF complementario</Text>
+              <Opciones
+                opciones={[
+                  { valor: 'enlace', texto: 'Enlace · protegido' },
+                  { valor: 'archivo', texto: 'Archivo · descargable' },
+                ]}
+                valor={modoPdf}
+                onChange={(m) => {
+                  if (!m || m === modoPdf) return;
+                  setModoPdf(m as 'enlace' | 'archivo');
+                  setErrorPdf(null);
+                  // Uno u otro: el que se deja se quita de la clase.
+                  onCambiar(m === 'archivo' ? { pdfUrl: undefined } : { pdfArchivo: undefined });
+                }}
               />
-              <Text style={styles.pista}>
-                Sube el PDF a Google Drive, compártelo como «Cualquier persona con el enlace» y pega
-                aquí el enlace. Tus alumnos lo leen dentro de la app, sin poder descargarlo.
-              </Text>
+              {modoPdf === 'enlace' ? (
+                <>
+                  <TextField
+                    value={contenido.pdfUrl ?? ''}
+                    onChangeText={(v) => onCambiar({ pdfUrl: v.trim() ? v : undefined })}
+                    placeholder="Enlace de Drive, Dropbox o URL .pdf"
+                    autoCapitalize="none"
+                    accessibilityLabel={t('Enlace del PDF complementario')}
+                    containerStyle={{ marginTop: spacing.sm, marginBottom: spacing.xs }}
+                  />
+                  <Text style={styles.pista}>
+                    Sube el PDF a Google Drive, compártelo como «Cualquier persona con el enlace» y pega
+                    aquí el enlace. Tus alumnos lo leen dentro de la app, sin poder descargarlo.
+                  </Text>
+                </>
+              ) : (
+                <View style={styles.zonaArchivo}>
+                  {contenido.pdfArchivo ? (
+                    <View style={styles.archivo}>
+                      <Ionicons name="document-attach-outline" size={20} color={colors.primary} />
+                      <View style={{ flex: 1, minWidth: 0 }}>
+                        <Text style={styles.archivoNombre} numberOfLines={1}>
+                          {contenido.pdfArchivo.nombre}
+                        </Text>
+                        <Text style={styles.pistaMiniatura}>{tamanoLegible(contenido.pdfArchivo.bytes)}</Text>
+                      </View>
+                      <Pressable onPress={subir} hitSlop={6} disabled={!!subiendo}>
+                        <Text style={styles.enlaceMiniatura}>Cambiar</Text>
+                      </Pressable>
+                      <Pressable onPress={() => onCambiar({ pdfArchivo: undefined })} hitSlop={6} disabled={!!subiendo}>
+                        <Text style={[styles.enlaceMiniatura, styles.enlaceQuitar]}>Quitar</Text>
+                      </Pressable>
+                    </View>
+                  ) : (
+                    <Button
+                      title={subiendo ?? 'Subir PDF'}
+                      variant="secondary"
+                      onPress={subir}
+                      loading={false}
+                      disabled={!!subiendo}
+                    />
+                  )}
+                  {subiendo && contenido.pdfArchivo ? <Text style={styles.pista}>{subiendo}</Text> : null}
+                  {errorPdf ? <Text style={styles.errorPdf}>{errorPdf}</Text> : null}
+                  <Text style={styles.pista}>
+                    {frase`Tus alumnos lo descargan tal cual: no va protegido. Hasta ${tamanoLegible(10 * 1024 * 1024)}.`}
+                  </Text>
+                </View>
+              )}
             </>
           ) : null}
         </View>
@@ -489,6 +578,20 @@ const styles = StyleSheet.create({
   },
   tituloMaterial: { ...typography.small, color: colors.text, fontFamily: fonts.semiBold },
   zonaMaterial: { paddingTop: spacing.xs },
+  rotuloPdf: { ...fieldLabel },
+  zonaArchivo: { marginTop: spacing.sm, gap: spacing.xs },
+  archivo: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.sm,
+    padding: spacing.sm,
+    borderRadius: radius.sm,
+    borderWidth: 1,
+    borderColor: colors.hairline,
+    backgroundColor: colors.surface,
+  },
+  archivoNombre: { ...typography.small, color: colors.text, fontFamily: fonts.semiBold },
+  errorPdf: { ...typography.small, color: colors.danger },
   pistaMinis: { ...typography.small, color: colors.textFaint, flex: 1 },
   zonaMinis: { paddingLeft: spacing.sm, borderLeftWidth: 1, borderLeftColor: colors.border },
   mini: {

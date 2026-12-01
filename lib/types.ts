@@ -1550,6 +1550,13 @@ export interface HabitLog {
  * de escribir y imposible de recorrer para el alumno, que acaba sin saber
  * dónde está. Un nivel, y que lo imponga el tipo en vez de una costumbre.
  */
+/** Un PDF subido como archivo, tal como lo guarda la clase. */
+export interface ArchivoDeClase {
+  id: string;
+  nombre: string;
+  bytes: number;
+}
+
 export interface ContenidoDeCurso {
   id: string;
   title: string;
@@ -1563,6 +1570,13 @@ export interface ContenidoDeCurso {
    * alumno ve debajo de la clase.
    */
   pdfUrl?: string;
+  /**
+   * El PDF complementario subido como ARCHIVO (lib/firestore/materiales.ts):
+   * el alumno lo descarga. Es la alternativa desprotegida al enlace de
+   * `pdfUrl`, que se lee dentro de la app sin poder descargarse. Una clase
+   * lleva uno u otro, no los dos.
+   */
+  pdfArchivo?: ArchivoDeClase;
   /**
    * Las notas de la clase: material complementario que el alumno lee debajo
    * (puntos clave, errores típicos…). En una mini clase sin notas propias se

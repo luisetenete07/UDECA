@@ -245,7 +245,14 @@ console.log('\nEn la pantalla: el documento ES la pantalla');
   // Luis lo pone desde el editor debajo de cada clase.
   ok('material complementario debajo de la clase: notas y PDF', /Material complementario/.test(curso) && /const pdfComplementario = conVideo \? contenido\?\.pdfUrl : undefined;/.test(curso));
   const editor = lee('components/EditorDeLeccion.tsx');
-  ok('el editor deja poner notas y, en un vídeo, el PDF', /label="Notas"/.test(editor) && /label="PDF complementario"/.test(editor) && /\{!esPdf \? \(/.test(editor));
+  ok('el editor deja poner notas y, en un vídeo, el PDF', /label="Notas"/.test(editor) && />PDF complementario<\/Text>/.test(editor) && /\{!esPdf \? \(/.test(editor));
+
+  // El PDF, por enlace (protegido) o como archivo (se descarga), a elegir.
+  ok('el editor deja elegir enlace protegido o archivo descargable', /'Enlace · protegido'/.test(editor) && /'Archivo · descargable'/.test(editor) && /subirPdf\(archivo, profile\.uid/.test(editor));
+  ok('uno u otro: elegir uno quita el otro', /m === 'archivo' \? \{ pdfUrl: undefined \} : \{ pdfArchivo: undefined \}/.test(editor));
+  ok('el alumno descarga el archivo', /guardarPdf\(archivo\.id, archivo\.nombre\)/.test(curso) && /Descargar PDF/.test(curso));
+  const cursoCoach = lee('app/(trainer)/courses/[id].tsx');
+  ok('los archivos que ya no usa ninguna clase se borran al guardar', /archivosAlAbrir\.filter\(\(a\) => !siguen\.has\(a\)\)\.forEach\(\(a\) => borrarPdf\(a\)/.test(cursoCoach));
 
   // La dirección la compone el módulo. Si la pantalla se la vuelve a inventar,
   // Android se queda sin puente sin que nadie lo note.

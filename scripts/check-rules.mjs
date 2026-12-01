@@ -952,6 +952,40 @@ await comprobar('el correo de Luis sin verificar no puede apuntarse como coach',
   setDoc(doc(db, 'config', 'coach'), { trainerId: auth.currentUser.uid, updatedAt: Date.now() })
 );
 
+// ─── Los PDF subidos como archivo (lib/firestore/materiales.ts) ───
+console.log('\nPDF subidos como archivo (materiales)');
+{
+  const yo = await signInWithEmailAndPassword(auth, 'coach@demo.test', PW);
+  const coachUid = yo.user.uid;
+  const mid = `prueba-${Date.now()}`;
+  await comprobar('el coach sube una parte de su PDF', true, () =>
+    setDoc(doc(db, 'materiales', mid, 'partes', '0'), { trainerId: coachUid, n: 0, datos: 'JVBERi0xLjQK' })
+  );
+  await comprobar('y sus datos', true, () =>
+    setDoc(doc(db, 'materiales', mid), { trainerId: coachUid, nombre: 'guia.pdf', bytes: 9, partes: 1, tipo: 'application/pdf', createdAt: Date.now() })
+  );
+  await comprobar('no a nombre de otro entrenador', false, () =>
+    setDoc(doc(db, 'materiales', `${mid}-b`), { trainerId: 'otro', nombre: 'x.pdf', bytes: 1, partes: 1, tipo: 'application/pdf', createdAt: Date.now() })
+  );
+  await comprobar('ni una parte de más de 800 KB', false, () =>
+    setDoc(doc(db, 'materiales', `${mid}-c`, 'partes', '0'), { trainerId: coachUid, n: 0, datos: 'x'.repeat(800_001) })
+  );
+  await signInWithEmailAndPassword(auth, 'alumno@demo.test', PW);
+  await comprobar('su alumno lo lee', true, () => getDoc(doc(db, 'materiales', mid)));
+  await comprobar('y sus partes', true, () => getDoc(doc(db, 'materiales', mid, 'partes', '0')));
+  await comprobar('pero no lo borra', false, () => deleteDoc(doc(db, 'materiales', mid)));
+  await comprobar('ni sube uno', false, () =>
+    setDoc(doc(db, 'materiales', `${mid}-d`, 'partes', '0'), { trainerId: coachUid, n: 0, datos: 'x' })
+  );
+  await signInWithEmailAndPassword(auth, 'luistenaf@gmail.com', PW);
+  await comprobar('alguien que no es su alumno no lo lee', false, () => getDoc(doc(db, 'materiales', mid, 'partes', '0')));
+  await signInWithEmailAndPassword(auth, 'coach@demo.test', PW);
+  await comprobar('el coach lo borra', true, async () => {
+    await deleteDoc(doc(db, 'materiales', mid, 'partes', '0'));
+    await deleteDoc(doc(db, 'materiales', mid));
+  });
+}
+
 console.log(
   fallos === 0
     ? '\n✔ Todas las comprobaciones de reglas pasan.\n'
