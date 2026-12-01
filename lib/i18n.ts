@@ -1151,6 +1151,18 @@ export const EN: Record<string, string> = {
   'Toca el descanso al acabar cada serie: empieza la cuenta atrás y se apunta la serie.': 'Tap the rest after each set: the countdown starts and the set is counted.',
   'Tus macros': 'Your macros',
   'kcal al día': 'kcal a day',
+  // Material complementario de cada clase (components/EditorDeLeccion.tsx, app/(client)/courses/[id].tsx).
+  'Material complementario': 'Supporting material',
+  'notas': 'notes',
+  'notas o PDF': 'notes or PDF',
+  'notas y PDF': 'notes and PDF',
+  'PDF complementario': 'Supporting PDF',
+  'Lo que quieras que lea debajo de la clase: puntos clave, errores típicos…': 'Anything you want them to read under the class: key points, common mistakes…',
+  'Sube el PDF a Google Drive, compártelo como «Cualquier persona con el enlace» y pega aquí el enlace. Tus alumnos lo leen dentro de la app, sin poder descargarlo.': 'Upload the PDF to Google Drive, share it as “Anyone with the link” and paste the link here. Your students read it inside the app, without downloading it.',
+  'PDF de la clase': 'Class PDF',
+  'Con notas y PDF': 'With notes and PDF',
+  'Con PDF': 'With PDF',
+  'Con notas': 'With notes',
   // La puerta de las cuentas antiguas de atleta (components/CuentaRetiradaScreen.tsx).
   'Este tipo de cuenta ya no existe': 'This type of account no longer exists',
   'Si quieres, puedes eliminar esta cuenta y todos sus datos.':

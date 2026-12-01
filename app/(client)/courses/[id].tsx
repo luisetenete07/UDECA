@@ -400,6 +400,11 @@ function ReproductorLeccion({
    */
   const [mostrada, setMostrada] = useState(false);
   const conVideo = !!contenido?.videoUrl && !esPdf;
+  // Las notas de la clase (su material complementario). Una mini clase sin
+  // notas propias enseña las de su lección, que le dan el contexto.
+  const notas = contenido?.description?.trim() || leccion?.description?.trim() || '';
+  // El PDF complementario de una clase de vídeo (en un e-book, el PDF es la clase).
+  const pdfComplementario = conVideo ? contenido?.pdfUrl : undefined;
   // La portada, del ancho de la columna de texto: es una foto con un play,
   // no el vídeo, y a lo ancho de un monitor sería un cartel.
   const { width: ancho } = useWindowDimensions();
@@ -485,9 +490,9 @@ function ReproductorLeccion({
               </View>
             )}
             <View style={styles.ebookPie}>
-              {leccion?.description ? (
+              {notas ? (
                 <Text style={styles.ebookPieTexto} numberOfLines={2}>
-                  {leccion.description}
+                  {notas}
                 </Text>
               ) : null}
               {tieneContenido(contenido) ? (
@@ -564,12 +569,6 @@ function ReproductorLeccion({
               <Text style={styles.metaText}>{contenido.durationLabel}</Text>
             </View>
           ) : null}
-          {/* La descripción es de la LECCIÓN: una mini clase no tiene texto
-              propio, y enseñar el de su lección da el contexto de dónde está. */}
-          {leccion?.description ? (
-            <Text style={styles.lessonDesc}>{leccion.description}</Text>
-          ) : null}
-
           {tieneContenido(contenido) ? (
             <Button
               title={vista ? 'Quitar de vistas' : haySiguiente ? 'Vista · ir a la siguiente' : 'Marcar como vista'}
@@ -579,30 +578,44 @@ function ReproductorLeccion({
             />
           ) : null}
 
-          {/* El e-book de apoyo de una lección de vídeo, dentro de la propia
-              lección: es material de ESA lección y fuera se perdía.
-              Aquí es una MUESTRA —debajo sigue habiendo página—, y para leerlo
-              está el botón: se abre a pantalla completa, igual que un e-book
-              que sea la clase entera. */}
-          {contenido.videoUrl && contenido.pdfUrl ? (
-            <View style={styles.pdfBlock}>
-              <View style={styles.pdfHead}>
-                <Ionicons name="document-text-outline" size={15} color={colors.primary} />
-                <Text style={styles.pdfTitle}>E-book de la lección</Text>
+          {/*
+            MATERIAL COMPLEMENTARIO, DEBAJO DE LA CLASE: las notas de Luis y, en
+            una clase de vídeo, su PDF. Es material de ESA clase, y fuera de
+            ella se perdía.
+
+            El PDF es una MUESTRA —debajo sigue habiendo página— y para leerlo
+            está el botón: se abre a pantalla completa, igual que un e-book que
+            sea la clase entera. El botón va ENCIMA de la muestra: debajo, el
+            dedo que cruza un documento que se desplaza se queda dentro de él.
+          */}
+          {notas || pdfComplementario ? (
+            <View style={styles.material}>
+              <View style={styles.materialCab}>
+                <Ionicons name="attach-outline" size={16} color={colors.primary} />
+                <Text style={styles.materialTitulo}>Material complementario</Text>
               </View>
-              {/* El botón va ENCIMA de la muestra, no debajo. Debajo hay que
-                  pasar por encima del documento para llegar, y el dedo que
-                  cruza un documento que se desplaza se queda dentro de él:
-                  quien quería abrirlo entero acaba pasando páginas de la
-                  muestra sin querer. */}
-              <BotonLeerEntero onPress={() => setLeyendo(true)} />
-              <EmbeddedDoc url={contenido.pdfUrl} />
-              <LectorAPantallaCompleta
-                visible={leyendo}
-                url={contenido.pdfUrl}
-                titulo={contenido.title}
-                onCerrar={() => setLeyendo(false)}
-              />
+              {notas ? (
+                <View style={styles.notas}>
+                  <Text style={styles.notasRotulo}>Notas</Text>
+                  <Text style={styles.lessonDesc}>{notas}</Text>
+                </View>
+              ) : null}
+              {pdfComplementario ? (
+                <View style={styles.pdfBlock}>
+                  <View style={styles.pdfHead}>
+                    <Ionicons name="document-text-outline" size={15} color={colors.primary} />
+                    <Text style={styles.pdfTitle}>PDF de la clase</Text>
+                  </View>
+                  <BotonLeerEntero onPress={() => setLeyendo(true)} />
+                  <EmbeddedDoc url={pdfComplementario} />
+                  <LectorAPantallaCompleta
+                    visible={leyendo}
+                    url={pdfComplementario}
+                    titulo={contenido.title}
+                    onCerrar={() => setLeyendo(false)}
+                  />
+                </View>
+              ) : null}
             </View>
           ) : null}
           </View>
@@ -711,6 +724,19 @@ function FilaDeContenido({
             <Text style={styles.lessonMeta}>{sub}</Text>
           ) : esPdf ? (
             <Text style={styles.lessonMeta}>E-book</Text>
+          ) : null}
+          {/* Lleva material complementario: se dice ya en la lista. */}
+          {!bloqueada && !esPdf && (contenido.pdfUrl || contenido.description) ? (
+            <View style={styles.vipFila}>
+              <Ionicons name="attach-outline" size={12} color={colors.textMuted} />
+              <Text style={styles.lessonMeta}>
+                {contenido.pdfUrl && contenido.description
+                  ? t('Con notas y PDF')
+                  : contenido.pdfUrl
+                    ? t('Con PDF')
+                    : t('Con notas')}
+              </Text>
+            </View>
           ) : null}
         </View>
         {/* El check cierra la fila, no la abre: delante del vídeo competiría
@@ -822,6 +848,22 @@ const styles = StyleSheet.create({
   },
   docPlaceholderLleno: { flex: 1, aspectRatio: undefined, borderRadius: 0, borderWidth: 0 },
   pdfBlock: { marginTop: spacing.md },
+  material: {
+    marginTop: spacing.lg,
+    paddingTop: spacing.md,
+    borderTopWidth: 1,
+    borderTopColor: colors.border,
+  },
+  materialCab: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+  materialTitulo: { ...typography.h3, color: colors.text },
+  notas: { marginTop: spacing.sm },
+  notasRotulo: {
+    ...typography.label,
+    color: colors.textMuted,
+    textTransform: 'uppercase',
+    letterSpacing: 0.8,
+    fontSize: 11,
+  },
   pdfHead: { flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: spacing.sm },
   pdfTitle: { ...typography.small, color: colors.text, fontFamily: fonts.semiBold },
   ebookPie: {

@@ -9,6 +9,9 @@ import { Opciones } from './Opciones';
 import { TextField } from './TextField';
 import { colors, fieldLabel, fonts, radius, spacing, typography } from '../lib/theme';
 import { LARGO_DEL_NUMERO, numeroDeMini } from '../lib/curso';
+
+/** Hasta dónde llegan las notas de una clase: el curso entero vive en un documento. */
+const MAX_NOTAS = 2000;
 import type { ContenidoDeCurso, Lesson, MiniClase } from '../lib/types';
 
 /**
@@ -81,6 +84,9 @@ function CamposDeContenido({
   compacto?: boolean;
 }) {
   const esPdf = (contenido.kind ?? 'video') === 'pdf';
+  // El material complementario empieza plegado, salvo que ya tenga algo.
+  const conMaterial = !!contenido.description || (!esPdf && !!contenido.pdfUrl);
+  const [material, setMaterial] = useState(conMaterial);
   return (
     <>
       {/* Quién la ve. Va aquí arriba, junto al tipo de contenido, porque es
@@ -183,6 +189,65 @@ function CamposDeContenido({
           ) : null}
         </View>
       </View>
+
+      {/*
+        MATERIAL COMPLEMENTARIO, DEBAJO DE CADA CLASE: unas notas y, si la
+        clase es un vídeo, un PDF. El alumno lo ve debajo de la clase.
+
+        El PDF va por ENLACE, como los e-books: la app no tiene dónde guardar
+        archivos (el curso entero vive en un documento de Firestore, de un
+        mega como mucho), y un enlace de Drive se lee dentro de la app sin
+        poder descargarlo.
+      */}
+      <Pressable
+        onPress={() => setMaterial((v) => !v)}
+        style={styles.filaMaterial}
+        hitSlop={6}
+        accessibilityRole="button"
+        accessibilityState={{ expanded: material }}
+      >
+        <Ionicons name={material ? 'chevron-down' : 'chevron-forward'} size={16} color={colors.textMuted} />
+        <Ionicons name="attach-outline" size={15} color={colors.primary} />
+        <Text style={styles.tituloMaterial}>Material complementario</Text>
+        {!material ? (
+          <Text style={styles.pistaMinis}>
+            {conMaterial
+              ? [contenido.description ? 'notas' : null, !esPdf && contenido.pdfUrl ? 'PDF' : null].filter(Boolean).join(' y ')
+              : esPdf
+                ? 'notas'
+                : 'notas o PDF'}
+          </Text>
+        ) : null}
+      </Pressable>
+      {material ? (
+        <View style={styles.zonaMaterial}>
+          <TextField
+            label="Notas"
+            value={contenido.description ?? ''}
+            onChangeText={(v) => onCambiar({ description: v.slice(0, MAX_NOTAS) || undefined })}
+            placeholder="Lo que quieras que lea debajo de la clase: puntos clave, errores típicos…"
+            multiline
+            numberOfLines={3}
+            maxLength={MAX_NOTAS}
+          />
+          {!esPdf ? (
+            <>
+              <TextField
+                label="PDF complementario"
+                value={contenido.pdfUrl ?? ''}
+                onChangeText={(v) => onCambiar({ pdfUrl: v.trim() ? v : undefined })}
+                placeholder="Enlace de Drive, Dropbox o URL .pdf"
+                autoCapitalize="none"
+                containerStyle={{ marginBottom: spacing.xs }}
+              />
+              <Text style={styles.pista}>
+                Sube el PDF a Google Drive, compártelo como «Cualquier persona con el enlace» y pega
+                aquí el enlace. Tus alumnos lo leen dentro de la app, sin poder descargarlo.
+              </Text>
+            </>
+          ) : null}
+        </View>
+      ) : null}
     </>
   );
 }
@@ -414,6 +479,16 @@ const styles = StyleSheet.create({
     borderTopColor: colors.border,
   },
   tituloMinis: { ...typography.small, color: colors.text, fontFamily: fonts.semiBold },
+  filaMaterial: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.xs,
+    paddingVertical: spacing.sm,
+    borderTopWidth: 1,
+    borderTopColor: colors.border,
+  },
+  tituloMaterial: { ...typography.small, color: colors.text, fontFamily: fonts.semiBold },
+  zonaMaterial: { paddingTop: spacing.xs },
   pistaMinis: { ...typography.small, color: colors.textFaint, flex: 1 },
   zonaMinis: { paddingLeft: spacing.sm, borderLeftWidth: 1, borderLeftColor: colors.border },
   mini: {

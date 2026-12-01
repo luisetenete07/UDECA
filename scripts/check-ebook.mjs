@@ -236,9 +236,16 @@ console.log('\nEn la pantalla: el documento ES la pantalla');
    */
   ok(
     'y el botón va antes que la muestra',
-    curso.indexOf('<BotonLeerEntero') < curso.indexOf('<EmbeddedDoc url={contenido.pdfUrl} />'),
+    curso.indexOf('<BotonLeerEntero') > 0 &&
+      curso.indexOf('<BotonLeerEntero') < curso.indexOf('<EmbeddedDoc url={pdfComplementario} />'),
     'el botón ha vuelto debajo del documento'
   );
+
+  // El PDF de apoyo es el MATERIAL COMPLEMENTARIO de la clase, con sus notas, y
+  // Luis lo pone desde el editor debajo de cada clase.
+  ok('material complementario debajo de la clase: notas y PDF', /Material complementario/.test(curso) && /const pdfComplementario = conVideo \? contenido\?\.pdfUrl : undefined;/.test(curso));
+  const editor = lee('components/EditorDeLeccion.tsx');
+  ok('el editor deja poner notas y, en un vídeo, el PDF', /label="Notas"/.test(editor) && /label="PDF complementario"/.test(editor) && /\{!esPdf \? \(/.test(editor));
 
   // La dirección la compone el módulo. Si la pantalla se la vuelve a inventar,
   // Android se queda sin puente sin que nadie lo note.

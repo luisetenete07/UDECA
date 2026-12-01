@@ -1557,8 +1557,18 @@ export interface ContenidoDeCurso {
   kind?: 'video' | 'pdf';
   /** URL del vídeo (Firebase Storage, Vimeo privado, etc.). Puede estar vacío. */
   videoUrl?: string;
-  /** E-book/PDF de apoyo (enlace a Drive, Dropbox...); se ve dentro de la app. */
+  /**
+   * El PDF (enlace a Drive, Dropbox...); se ve dentro de la app. En una clase
+   * de e-book es la clase; en una de vídeo, su PDF COMPLEMENTARIO, que el
+   * alumno ve debajo de la clase.
+   */
   pdfUrl?: string;
+  /**
+   * Las notas de la clase: material complementario que el alumno lee debajo
+   * (puntos clave, errores típicos…). En una mini clase sin notas propias se
+   * enseñan las de su lección.
+   */
+  description?: string;
   /**
    * Duración tal y como la escribe el entrenador ("12 min", "1 h 05").
    *
@@ -1602,7 +1612,6 @@ export interface MiniClase extends ContenidoDeCurso {}
 export interface Lesson extends ContenidoDeCurso {
   /** Portada de la lección. Sin ella se usa la de la plataforma del vídeo. */
   thumbURL?: string;
-  description?: string;
   /**
    * Candado por antigüedad: días que el alumno debe llevar en el grupo para
    * desbloquear esta lección. Vacío/0 = disponible desde el primer día.
