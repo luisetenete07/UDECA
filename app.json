@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "MASTERY",
+    "name": "SENSE",
     "slug": "udeca",
     "scheme": [
       "udeca",
@@ -67,7 +67,7 @@
           "widgets": [
             {
               "name": "Hoy",
-              "label": "MASTERY · Hoy",
+              "label": "SENSE · Hoy",
               "description": "Tu entreno de hoy y tus pasos",
               "minWidth": "180dp",
               "minHeight": "110dp",

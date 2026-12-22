@@ -21,8 +21,8 @@ export default function Root({ children }: PropsWithChildren) {
         <meta name="mobile-web-app-capable" content="yes" />
         <meta name="apple-mobile-web-app-capable" content="yes" />
         <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-        <meta name="apple-mobile-web-app-title" content="MASTERY" />
-        <title>Mastery</title>
+        <meta name="apple-mobile-web-app-title" content="SENSE" />
+        <title>SENSE</title>
         <link rel="manifest" href={`${base}/manifest.json`} />
         <link rel="apple-touch-icon" href={`${base}/tridente-180.png`} />
 

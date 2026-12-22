@@ -1,7 +1,7 @@
 /*
  * Que la app se pueda instalar desde el navegador.
  *
- * Mastery ya no está en App Store ni en Google Play: la única
+ * SENSE ya no está en App Store ni en Google Play: la única
  * forma de tenerla es app.udeca.app, instalada desde el navegador. Si el
  * manifiesto se rompe, instalarla pasa a ser un acceso directo a una página, y
  * eso no lo nota nadie hasta que un alumno nuevo pregunta dónde está la app.
@@ -56,7 +56,7 @@ console.log('\nQue la app se pueda instalar en el ordenador');
   for (const i of m.icons ?? []) {
     ok(`${i.src} existe`, existsSync(new URL(`../public/${i.src}`, import.meta.url)));
   }
-  ok('con el nombre de la app', m.name === 'Mastery' && m.short_name === 'MASTERY');
+  ok('con el nombre de la app', m.name === 'SENSE' && m.short_name === 'SENSE');
 }
 
 console.log('\nQue se instale con el icono de ahora, no con uno guardado');

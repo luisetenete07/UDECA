@@ -234,7 +234,7 @@ export default function ClientProfileScreen() {
         ) : null}
       </View>
 
-      {/* El carné: quién es dentro de Mastery. */}
+      {/* El carné: quién es dentro de SENSE. */}
       <MemberCard />
 
       <SelectorDeIdioma />

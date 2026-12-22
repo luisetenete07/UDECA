@@ -1,5 +1,5 @@
 /**
- * Tarjetas de marca de Mastery como imagen PNG (1080×1350):
+ * Tarjetas de marca de SENSE como imagen PNG (1080×1350):
  *  - Resumen de sesión (al terminar de entrenar).
  *  - Récord personal.
  *  - Informe del alumno (lo genera el coach desde su ficha).
@@ -185,18 +185,18 @@ async function shareCard(
 // ---------- API pública ----------
 
 export function shareSessionImage(data: SessionCardData): Promise<ShareResult> {
-  return shareCard('session', data, 'sesion-maestria.png', 'Sesión Mastery');
+  return shareCard('session', data, 'sesion-sense.png', 'Sesión SENSE');
 }
 
 export function shareRecordImage(data: RecordCardData): Promise<ShareResult> {
-  return shareCard('record', data, 'record-maestria.png', 'Récord Mastery');
+  return shareCard('record', data, 'record-sense.png', 'Récord SENSE');
 }
 
 export function shareReportImage(data: ReportCardData): Promise<ShareResult> {
-  return shareCard('report', data, 'informe-maestria.png', 'Informe Mastery');
+  return shareCard('report', data, 'informe-sense.png', 'Informe SENSE');
 }
 
 /** Carné de miembro (con número de fundador si lo tiene encendido). */
 export function shareMemberImage(data: MemberCardData): Promise<ShareResult> {
-  return shareCard('member', data, 'carne-maestria.png', 'Mi carné Mastery');
+  return shareCard('member', data, 'carne-sense.png', 'Mi carné SENSE');
 }

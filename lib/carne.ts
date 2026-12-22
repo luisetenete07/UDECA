@@ -44,7 +44,7 @@ export interface Carne {
 const TIPOS: Record<TipoDeCarne, Omit<Carne, 'nombre' | 'desde' | 'tipo'>> = {
   coach: {
     titulo: 'ENTRENADOR',
-    lema: 'Dirige Mastery',
+    lema: 'Dirige SENSE',
     monograma: 'EN',
     acento: '#C9BDB0',
   },
@@ -56,7 +56,7 @@ const TIPOS: Record<TipoDeCarne, Omit<Carne, 'nombre' | 'desde' | 'tipo'>> = {
   },
   formacion: {
     titulo: 'FORMACIÓN',
-    lema: 'Se forma con los cursos de Mastery',
+    lema: 'Se forma con los cursos de SENSE',
     monograma: 'FO',
     acento: '#B9A98F',
   },

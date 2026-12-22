@@ -93,7 +93,7 @@ export default function RegisterScreen() {
         ) : null}
 
         <Text style={styles.legal}>
-          Al crear tu cuenta aceptas los términos y la política de privacidad de Mastery.
+          Al crear tu cuenta aceptas los términos y la política de privacidad de SENSE.
         </Text>
       </Card>
 

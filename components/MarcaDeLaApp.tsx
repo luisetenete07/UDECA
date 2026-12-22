@@ -9,7 +9,7 @@ import { colors, fonts, spacing } from '../lib/theme';
 const PROPORCION = 504 / 512;
 
 /**
- * La firma de la app arriba a la izquierda: el tridente, MASTERY y, debajo,
+ * La firma de la app arriba a la izquierda: el tridente, SENSE y, debajo,
  * @luistenafit.
  *
  * Lo pidió Luis tal cual: es su app, y lo primero que se lee al abrirla tiene
@@ -20,7 +20,7 @@ const PROPORCION = 504 / 512;
  * `tamano`: 'barra' para la columna lateral del ordenador, 'movil' para la
  * cabecera del inicio en el teléfono.
  */
-export function MarcaMastery({ tamano = 'barra' }: { tamano?: 'barra' | 'movil' }) {
+export function MarcaDeLaApp({ tamano = 'barra' }: { tamano?: 'barra' | 'movil' }) {
   const movil = tamano === 'movil';
   const alto = movil ? 30 : 34;
   return (
@@ -49,12 +49,12 @@ export function MarcaMastery({ tamano = 'barra' }: { tamano?: 'barra' | 'movil' 
  * y la tableta ya está en la barra lateral, justo a la izquierda: repetirla en
  * la pantalla sería ponerla dos veces una al lado de la otra.
  */
-export function MarcaMasteryEnMovil() {
+export function MarcaDeLaAppEnMovil() {
   const { sidebar } = useLayout();
   if (sidebar) return null;
   return (
     <View style={styles.enMovil}>
-      <MarcaMastery tamano="movil" />
+      <MarcaDeLaApp tamano="movil" />
     </View>
   );
 }

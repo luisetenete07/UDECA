@@ -69,7 +69,7 @@ export function Onboarding({
     const base: Slide[] = [
       {
         icon: 'flame',
-        title: name ? frase`Bienvenido a Mastery, ${name.split(' ')[0]}` : t('Bienvenido a Mastery'),
+        title: name ? frase`Bienvenido a SENSE, ${name.split(' ')[0]}` : t('Bienvenido a SENSE'),
         lines: [
           'Luis te acompaña desde aquí: rutina, progreso y comunicación en un solo sitio.',
           'Este es tu campo base. Vamos a verlo en 20 segundos.',

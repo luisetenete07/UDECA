@@ -1,5 +1,5 @@
 /*
- * Service worker de Mastery.
+ * Service worker de SENSE.
  *
  * Estrategia:
  *  - Bundles de /_expo/ (llevan hash en el nombre): cache-first, la app

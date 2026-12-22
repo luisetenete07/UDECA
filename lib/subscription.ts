@@ -14,5 +14,5 @@ export {
   isAdmin,
 } from './planBase';
 
-/** Correo de contacto de Mastery. */
+/** Correo de contacto de SENSE. */
 export const CONTACT_EMAIL = 'luistenaf@gmail.com';

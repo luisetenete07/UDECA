@@ -1,5 +1,5 @@
 /**
- * Motor de las tarjetas de marca de Mastery (1080×1350 PNG).
+ * Motor de las tarjetas de marca de SENSE (1080×1350 PNG).
  *
  * El dibujo vive UNA sola vez, en CARD_SCRIPT, porque tiene que ejecutarse en
  * dos sitios distintos:
@@ -25,7 +25,7 @@ export type CardKind = 'session' | 'record' | 'report' | 'member';
  * no la decisión.
  */
 export interface CardTextos {
-  /** La palabra grande de arriba: "MASTERY". */
+  /** La palabra grande de arriba: "SENSE". */
   marca?: string;
   /** Debajo, más pequeño: "@luistenafit". */
   abajo?: string;
@@ -87,7 +87,7 @@ export interface ReportCardData {
 }
 
 /**
- * Carné de miembro: quién eres dentro de Mastery.
+ * Carné de miembro: quién eres dentro de SENSE.
  *
  * Es la tarjeta que se enseña, no la que se consulta: por eso lleva pocos
  * datos y grandes. El número de fundador, cuando lo hay, es el protagonista.
@@ -117,7 +117,7 @@ export const CARD_SCRIPT = `
 var W = 1080, H = 1350;
 var BG = '#000000';
 var ORO = '#A2968B';
-// MASTERY va en el color del tridente (lib/marca.ts, COLOR_DEL_TRIDENTE).
+// SENSE va en el color del tridente (lib/marca.ts, COLOR_DEL_TRIDENTE).
 var TRIDENTE = '#E2DCD6';
 var ORO_CLARO = '#C9BDB0';
 var TEXT = '#FFFFFF';
@@ -524,9 +524,9 @@ function hexA(hex, a) {
   return 'rgba(' + ((n >> 16) & 255) + ', ' + ((n >> 8) & 255) + ', ' + (n & 255) + ', ' + a + ')';
 }
 
-/** La marca grande y espaciada: "MASTERY". */
+/** La marca grande y espaciada: "SENSE". */
 function marcaGrande(ctx) {
-  return fit(ctx, espaciado(String(T.marca || 'MASTERY').toUpperCase()), W - 200);
+  return fit(ctx, espaciado(String(T.marca || 'SENSE').toUpperCase()), W - 200);
 }
 
 /** Debajo, el usuario de Luis: "@luistenafit". Sin espaciar: es un usuario, se lee junto. */

@@ -5,7 +5,7 @@ import { COLOR_DEL_TRIDENTE, FIRMA, MARCA, MARCA_ABAJO, MARCA_ARRIBA } from '../
 import { colors, fonts, spacing } from '../lib/theme';
 
 /**
- * El logo: el tridente y, debajo, MASTERY grande, en el color del tridente, y
+ * El logo: el tridente y, debajo, SENSE grande, en el color del tridente, y
  * @luistenafit más pequeño. Lo mismo que se lee arriba a la izquierda dentro
  * de la app.
  */

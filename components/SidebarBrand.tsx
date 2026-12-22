@@ -1,6 +1,6 @@
 import React from 'react';
 import { StyleSheet, View } from 'react-native';
-import { MarcaMastery } from './MarcaMastery';
+import { MarcaDeLaApp } from './MarcaDeLaApp';
 import { colors, spacing } from '../lib/theme';
 
 /** Alto reservado para la marca en la cabecera de la barra lateral. */
@@ -8,7 +8,7 @@ export const BRAND_HEIGHT = 96;
 
 /**
  * La marca en la cabecera de la barra lateral de escritorio: el tridente,
- * MASTERY y @luistenafit (components/MarcaMastery.tsx).
+ * SENSE y @luistenafit (components/MarcaDeLaApp.tsx).
  *
  * Va como fondo de la barra (`tabBarBackground`) porque la navegación no ofrece
  * ninguna ranura para meter contenido propio encima de los destinos. Por eso la
@@ -22,7 +22,7 @@ export function SidebarBrand() {
   return (
     <View style={styles.fill} pointerEvents="none">
       <View style={styles.row}>
-        <MarcaMastery />
+        <MarcaDeLaApp />
       </View>
       <View style={styles.rule} />
     </View>

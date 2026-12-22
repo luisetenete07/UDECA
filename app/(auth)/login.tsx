@@ -356,7 +356,7 @@ export default function LoginScreen() {
         ) : null}
 
         <Text style={styles.legal}>
-          Al entrar aceptas los términos y la política de privacidad de Mastery.
+          Al entrar aceptas los términos y la política de privacidad de SENSE.
         </Text>
       </Card>
 

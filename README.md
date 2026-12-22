@@ -1,10 +1,10 @@
-# Mastery — la app de Luis Tena
+# SENSE — la app de Luis Tena
 
 App multiplataforma (iOS, Android y Web) con la que Luis Tena lleva a sus
 alumnos: el plan de entrenamiento, el registro de lo que hacen, su progreso, la
-nutrición y los cursos. En el móvil se llama **MASTERY** (el nombre entero no
-cabe bajo el icono); dentro de la app, en la web y en todo lo que se comparte,
-**Mastery**. El nombre vive en `lib/marca.ts`.
+nutrición y los cursos. El nombre vive en `lib/marca.ts` (antes se llamó
+Mastery y, antes, CALICO; las claves internas `mastery-…` siguen así para no
+perder lo que cada móvil tiene guardado).
 
 **Es de un solo entrenador.** Antes fue CALICO, una plataforma para muchos
 entrenadores, con su alta, su plan de pago, su marca propia y su código de

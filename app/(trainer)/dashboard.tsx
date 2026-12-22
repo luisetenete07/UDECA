@@ -9,7 +9,7 @@ import { Avatar } from '../../components/Avatar';
 import { Card } from '../../components/Card';
 import { EmptyState } from '../../components/EmptyState';
 import { ScreenContainer } from '../../components/ScreenContainer';
-import { MarcaMasteryEnMovil } from '../../components/MarcaMastery';
+import { MarcaDeLaAppEnMovil } from '../../components/MarcaDeLaApp';
 import { ScreenHeader } from '../../components/ScreenHeader';
 import { DashboardSkeleton } from '../../components/Skeleton';
 import { createCoachTask, deleteCoachTask, getCoachTasks, updateCoachTask } from '../../lib/firestore/coachTasks';
@@ -174,7 +174,7 @@ export default function TrainerDashboard() {
   if (loading) {
     return (
       <ScreenContainer>
-        <MarcaMasteryEnMovil />
+        <MarcaDeLaAppEnMovil />
         <ScreenHeader
           title={`Hola, ${profile?.name?.split(' ')[0] ?? ''}`}
         />
@@ -401,7 +401,7 @@ export default function TrainerDashboard() {
 
   return (
     <ScreenContainer>
-      <MarcaMasteryEnMovil />
+      <MarcaDeLaAppEnMovil />
       <ScreenHeader
         title={`Hola, ${profile?.name?.split(' ')[0] ?? ''}`}
         actions={

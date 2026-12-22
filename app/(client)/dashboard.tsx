@@ -3,7 +3,7 @@ import { t, frase  } from '../../lib/idioma';
 import { diaLargo, diaMes, diaYMes, esHoy, inicioDelDia } from '../../lib/fechas';
 import { datosDelWidget, guardarDatosDelWidget } from '../../lib/widgetHoy';
 import { TarjetaDeLlamada } from '../../components/TarjetaDeLlamada';
-import { MarcaMasteryEnMovil } from '../../components/MarcaMastery';
+import { MarcaDeLaAppEnMovil } from '../../components/MarcaDeLaApp';
 import { getAjustesLlamadas, getLlamadasDelAlumno } from '../../lib/firestore/llamadas';
 import { getAvisosDelAlumno } from '../../lib/firestore/avisos';
 import { avisosSinVer } from '../../lib/avisosDelPlan';
@@ -468,7 +468,7 @@ export default function ClientDashboard() {
         load();
       }}
     >
-      <MarcaMasteryEnMovil />
+      <MarcaDeLaAppEnMovil />
       <View style={styles.header}>
         <View style={{ flex: 1 }}>
           <Text style={styles.greetingLabel}>Bienvenido de nuevo</Text>
