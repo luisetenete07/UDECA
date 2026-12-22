@@ -7,7 +7,6 @@ import { Avatar } from '../../components/Avatar';
 import { Button } from '../../components/Button';
 import { Card } from '../../components/Card';
 import { CollapsibleCard } from '../../components/CollapsibleCard';
-import { MemberCard } from '../../components/MemberCard';
 import { SelectorDeIdioma } from '../../components/SelectorDeIdioma';
 import { ScreenContainer } from '../../components/ScreenContainer';
 import { showToast } from '../../components/Toast';
@@ -112,16 +111,15 @@ export default function TrainerProfileScreen() {
             />
           </View>
         </Pressable>
-        {/* Ni el nombre ni el distintivo de "Entrenador" salen aquí: los dos
-            van impresos dentro de la tarjeta, dos centímetros más abajo. El
-            nombre estaba escrito dos veces en la misma pantalla y a la misma
-            altura de un dedo. Queda el correo, que es lo único que esto
-            responde de verdad: en qué cuenta estoy. */}
+        {/* El nombre, bajo la foto. Iba impreso en la tarjeta de miembro que
+            había debajo; Luis la quitó. */}
+        {profile?.name ? (
+          <Text style={styles.nombre} numberOfLines={2}>
+            {profile.name}
+          </Text>
+        ) : null}
         <Text style={styles.email}>{profile?.email}</Text>
       </View>
-
-      {/* El carné: quién es dentro de SENSE. */}
-      <MemberCard />
 
       <SelectorDeIdioma />
 
@@ -226,6 +224,7 @@ const styles = StyleSheet.create({
     borderWidth: 3,
     borderColor: colors.background,
   },
+  nombre: { ...typography.h2, color: colors.text, textAlign: 'center' },
   email: { ...typography.small, color: colors.textMuted, marginTop: 2 },
   section: { marginBottom: spacing.md },
   sectionTitle: { ...typography.h3, color: colors.text, marginBottom: spacing.xs },

@@ -86,9 +86,9 @@ console.log('\nLas pantallas donde se cortaba algo');
   const cursosAlumno = lee('app/(client)/courses/index.tsx');
   ok('la descripción del curso, a tres líneas', /styles\.courseDesc\}[\s\S]{0,40}numberOfLines=\{3\}/.test(cursosAlumno));
 
-  const carne = lee('components/ProgressCard.tsx');
-  // Es un carné: el nombre es lo que acredita.
-  ok('el nombre del carné, a dos líneas', /styles\.nombre\}[\s\S]{0,40}numberOfLines=\{2\}/.test(carne));
+  for (const f of ['app/(client)/profile.tsx', 'app/(trainer)/profile.tsx']) {
+    ok(`el nombre del perfil, a dos líneas (${f})`, /styles\.nombre\}[\s\S]{0,40}numberOfLines=\{2\}/.test(lee(f)));
+  }
 
   const registrar = lee('app/(client)/registrar.tsx');
   // La etiqueta lleva una fecha dentro y no se puede acortar sin perderla.

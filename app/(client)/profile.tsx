@@ -10,7 +10,6 @@ import { Button } from '../../components/Button';
 import { Card } from '../../components/Card';
 import { LoadingScreen } from '../../components/LoadingScreen';
 import { CollapsibleCard } from '../../components/CollapsibleCard';
-import { MemberCard } from '../../components/MemberCard';
 import { ScreenContainer } from '../../components/ScreenContainer';
 import { StatTile } from '../../components/StatTile';
 import { TextField } from '../../components/TextField';
@@ -222,10 +221,13 @@ export default function ClientProfileScreen() {
             />
           </View>
         </Pressable>
-        {/* El nombre no se repite aquí: va impreso dentro de la tarjeta, justo
-            debajo. Estaba escrito dos veces en la misma pantalla, con la
-            segunda a un dedo de la primera. "Miembro desde" lo mismo. Queda el
-            correo —en qué cuenta estoy— y el nivel, que la tarjeta no dice. */}
+        {/* El nombre, bajo la foto. Iba impreso en la tarjeta de miembro que
+            había debajo; Luis la quitó. */}
+        {profile?.name ? (
+          <Text style={styles.nombre} numberOfLines={2}>
+            {profile.name}
+          </Text>
+        ) : null}
         <Text style={styles.email}>{profile?.email}</Text>
         {profile?.level ? (
           <View style={styles.levelBadge}>
@@ -234,16 +236,7 @@ export default function ClientProfileScreen() {
         ) : null}
       </View>
 
-      {/* El carné: quién es dentro de SENSE. */}
-      <MemberCard />
-
       <SelectorDeIdioma />
-
-      {/* Aquí había tres cifras enormes —entrenos, racha, semanas— justo
-          debajo de la tarjeta... que rota exactamente esas mismas tres. Las
-          mismas cifras dos veces y a diez píxeles: la de arriba grande y
-          animada, la de abajo repitiéndola. Se queda la tarjeta, que además
-          las cuenta solas y no ocupa el doble. */}
 
       {/* Tarjeta de cambio de nombre: solo visible si NO se ha consumido el
           límite de una vez cada 90 días. Al gastarlo, desaparece hasta que
@@ -446,6 +439,7 @@ const styles = StyleSheet.create({
     borderWidth: 3,
     borderColor: colors.background,
   },
+  nombre: { ...typography.h2, color: colors.text, textAlign: 'center' },
   email: { ...typography.small, color: colors.textMuted, marginTop: 2 },
   levelBadge: {
     marginTop: spacing.sm,

@@ -31,7 +31,6 @@ const PERMITIDOS = {
   'app/(trainer)/clients/index.tsx': 'cuotas de la lista de alumnos',
   'app/(client)/dashboard.tsx': 'lo que el alumno le debe a su entrenador',
   'app/(client)/profile.tsx': 'su cuota con el entrenador',
-  'components/ProgressCard.tsx': 'tarjeta de marca, sin precios de plataforma',
 };
 
 const PATRONES = [

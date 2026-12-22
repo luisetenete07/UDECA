@@ -50,7 +50,8 @@ console.log('\nSin clasificación');
   ok('Clientes ya no la enseña', !/ClasificacionDelGrupo/.test(lee('app/(trainer)/clients/index.tsx')));
   ok('ni el perfil del coach', !/subscribeSocialLeaderboard|coach-clasificacion/.test(lee('app/(trainer)/profile.tsx')));
   ok('ni hay pantalla de ranking', !existsSync('app/(client)/social.tsx') && !existsSync('components/ClasificacionDelGrupo.tsx'));
-  ok('ni puesto en el carné', !/getSocialLeaderboard|puesto,/.test(lee('components/MemberCard.tsx')));
+  // Ni la tarjeta de miembro del perfil, que decía el puesto: Luis la quitó.
+  ok('ni tarjeta de miembro en el perfil', !existsSync('components/MemberCard.tsx') && ['app/(client)/profile.tsx', 'app/(trainer)/profile.tsx'].every((f) => !/<MemberCard/.test(lee(f))));
 }
 
 console.log(fallos === 0 ? '\n✔ Cada cosa en su sitio' : `\n${fallos} fallo(s)`);

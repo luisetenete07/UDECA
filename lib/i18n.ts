@@ -59,9 +59,7 @@ export const EN: Record<string, string> = {
   'Nombre completo': 'Full name',
   'Ya tengo cuenta': 'I already have an account',
   Alumno: 'Student',
-  Atleta: 'Athlete',
   Entrenador: 'Coach',
-  Formación: 'Course',
   'Código de invitación': 'Invite code',
 
   // --- Barra de pestañas ---
@@ -1022,7 +1020,6 @@ export const EN: Record<string, string> = {
   'Día EMOM: el alumno tiene un contador por rondas': 'EMOM day: the student gets a round counter',
   'Una ronda cada': 'One round every',
   // SENSE: la app de un solo entrenador (lib/marca.ts, lib/coachUnico.ts).
-  'Con Luis Tena': 'With Luis Tena',
   'Te prepara el plan, lo sigues desde el móvil y ve cómo avanzas. Creas tu cuenta y te acepta en el grupo.': 'He builds your plan, you follow it on your phone and he sees how you progress. Create your account and he lets you into the group.',
   'Es privada: creas tu cuenta y entras cuando Luis te acepta.': 'It\'s private: create your account and you\'re in once Luis accepts you.',
   'Al crear tu cuenta aceptas los términos y la política de privacidad de SENSE.': 'By creating your account you accept the SENSE terms and privacy policy.',
@@ -1042,9 +1039,6 @@ export const EN: Record<string, string> = {
   'Añadir los ejercicios base ({0})': 'Add the base exercises ({0})',
   'Ya tienes todos los ejercicios base': 'You already have all the base exercises',
   'Empieza con los ejercicios base o crea el primero con «+ Nuevo».': 'Start with the base exercises or create the first one with "+ New".',
-  'Dirige SENSE': 'Runs SENSE',
-  'Entrena con Luis Tena': 'Trains with Luis Tena',
-  'Se forma con los cursos de SENSE': 'Learns with the SENSE courses',
   'SENSE es ahora la app de Luis Tena para sus alumnos. Si quieres entrenar con él, entra con una cuenta de alumno y pide tu plaza.': 'SENSE is now Luis Tena\'s app for his students. If you want to train with him, sign in with a student account and ask for a spot.',
   'Bienvenido a SENSE': 'Welcome to SENSE',
   'Bienvenido a SENSE, {0}': 'Welcome to SENSE, {0}',
@@ -2108,7 +2102,6 @@ export const EN: Record<string, string> = {
   'Ej. 72,5': 'e.g. 72.5',
   Carbos: 'Carbs',
   Suman: 'Total',
-  'Mantén el dedo encima y gírala': 'Hold your finger on it and turn it',
   Delante: 'Front',
   Detrás: 'Back',
   Menos: 'Less',
@@ -2535,7 +2528,6 @@ export const EN: Record<string, string> = {
   'Lo que cambia': 'What changes',
   'Ahora': 'Now',
   'Con el plan': 'With the plan',
-  'Sin tope': 'No cap',
   'Sin plazas': 'No places',
   '{0} alumnos': '{0} students',
   'Ya lo tienes con tu alta': 'Already yours with your sign-up',
@@ -2700,7 +2692,6 @@ export const EN: Record<string, string> = {
   'Método, no improvisación': 'Method, not improvisation',
   'Planes con progresión medida. Cada serie, cada segundo de isométrico y cada récord quedan registrados.':
     'Plans with measured progression. Every set, every second of a hold and every PR is logged.',
-  'Con Luis': 'With Luis',
   'Entrena con Luis y tu grupo: te manda el plan y lo sigues desde el móvil.':
     'Train with Luis and your group: you get the plan and follow it on your phone.',
 
@@ -3332,10 +3323,7 @@ export const EN: Record<string, string> = {
   'Aún sin marcas registradas': 'No PRs logged yet',
   'Miembro fundador · el número no se reasigna':
     'Founding member · the number is never reassigned',
-  'Alumno a tu cargo': 'Student in your care',
-  'Alumnos a tu cargo': 'Students in your care',
   'Días seguidos': 'Days in a row',
-  'Tu primer entreno': 'Your first workout',
   'Se entrena a sí mismo': 'Trains themselves',
   Borrar: 'Delete',
   'Aún no has entrenado en este bloque.': "You haven't trained in this block yet.",
@@ -3452,8 +3440,6 @@ export const EN: Record<string, string> = {
   meses: 'months',
   Entrenamiento: 'Workout',
   Entrenamientos: 'Workouts',
-  'Empieza hoy': 'Start today',
-  'Entrenos dirigidos': 'Sessions coached',
   'La IA no está disponible ahora mismo. Escríbelo y lo apunto igual.':
     "The AI isn't available right now. Type it out and I'll log it all the same.",
 };
