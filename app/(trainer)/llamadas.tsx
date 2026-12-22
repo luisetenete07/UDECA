@@ -43,7 +43,9 @@ import {
   setPlanDelAlumno,
 } from '../../lib/firestore/llamadas';
 import {
+  cabenALaSemana,
   DURACIONES,
+  DURACIONES_DE_ENTRENO,
   franjaValida,
   huecosLibres,
   INICIAL_DEL_DIA,
@@ -321,11 +323,8 @@ export default function LlamadasDelCoach() {
   const cuantosConPlan = (id: string) => alumnos.filter((x) => x.planId === id).length;
   const lasProximas = proximas(llamadas).slice(0, 8);
   // Cuántas llamadas caben a la semana con este horario (para que se vea al momento).
-  const porSemana = a.franjas.reduce((n, f) => {
-    const d = minutosDe(f.desde);
-    const h = minutosDe(f.hasta);
-    return d === null || h === null ? n : n + Math.floor((h - d) / a.duracionMin);
-  }, 0);
+  const porSemana = cabenALaSemana(a.franjas, a.duracionMin);
+  const entrenosPorSemana = cabenALaSemana(a.franjas, a.duracionEntrenoMin);
   // La agenda que verá el de mejor plan, para avisar si está vacía.
   const huecosAhora = huecosLibres(a, Math.max(a.sinPlan.antelacionDias, ...a.planes.map((p) => p.antelacionDias)), llamadas).reduce(
     (n, d) => n + d.huecos.length,
@@ -462,7 +461,9 @@ export default function LlamadasDelCoach() {
         </View>
         <Text style={styles.ayuda}>
           {porSemana > 0
-            ? frase`${porSemana} llamadas de ${a.duracionMin} min a la semana.`
+            ? entrenosPorSemana > 0
+              ? frase`Caben ${porSemana} llamadas de ${a.duracionMin} min o ${entrenosPorSemana} entrenos de ${a.duracionEntrenoMin} min a la semana.`
+              : frase`Caben ${porSemana} llamadas de ${a.duracionMin} min a la semana. Ningún entreno en directo: duran ${a.duracionEntrenoMin} min y tus franjas son más cortas.`
             : 'Añade tus franjas: los huecos se crean solos.'}
         </Text>
         {NOMBRE_DEL_DIA.map((nombre, dia) => {
@@ -537,16 +538,27 @@ export default function LlamadasDelCoach() {
         </Pressable>
       </Card>
 
-      {/* CADA LLAMADA: duración, margen y hasta cuándo se cancela. */}
+      {/* CADA RESERVA: cuánto dura cada cosa, el margen y hasta cuándo se cancela. */}
       <Card style={styles.seccion}>
         <View style={styles.cab}>
           <Ionicons name="hourglass-outline" size={16} color={colors.primary} />
-          <Text style={styles.seccionTitulo}>Cada llamada</Text>
+          <Text style={styles.seccionTitulo}>Cada reserva</Text>
         </View>
-        <Text style={styles.etiqueta}>Duración</Text>
+        <Text style={styles.etiqueta}>Una llamada dura</Text>
         <ChipRow>
           {DURACIONES.map((m) => (
             <Chip key={m} texto={`${m} min`} activo={a.duracionMin === m} onPress={() => cambia({ duracionMin: m })} />
+          ))}
+        </ChipRow>
+        <Text style={styles.etiqueta}>Un entrenamiento en directo dura</Text>
+        <ChipRow>
+          {DURACIONES_DE_ENTRENO.map((m) => (
+            <Chip
+              key={m}
+              texto={`${m} min`}
+              activo={a.duracionEntrenoMin === m}
+              onPress={() => cambia({ duracionEntrenoMin: m })}
+            />
           ))}
         </ChipRow>
         <Text style={styles.etiqueta}>Se reserva con al menos</Text>

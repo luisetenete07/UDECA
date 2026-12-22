@@ -18,6 +18,7 @@ import {
   AJUSTES_POR_DEFECTO,
   idDeLlamada,
   modoDe,
+  sePisan,
   type ActividadDeLlamada,
   type AjustesLlamadas,
   type Llamada,
@@ -31,7 +32,9 @@ import {
  *  - `llamadas/{trainerId}_{inicio}`: cada llamada reservada. El id ES la hora:
  *    dos alumnos que reservan el mismo hueco a la vez escriben el mismo
  *    documento, y las reglas solo dejan crearlo, no pisarlo. El segundo recibe
- *    un "esa hora acaba de cogerse" en vez de una llamada doble.
+ *    un "esa hora acaba de cogerse" en vez de una llamada doble. Y como un
+ *    entrenamiento en directo dura distinto que una llamada, al reservar se
+ *    mira además que no pise a otra que empiece a otra hora (`reservarLlamada`).
  *  - El plan de cada alumno, en su perfil (`planId`), que solo pone el
  *    entrenador.
  *
@@ -95,9 +98,27 @@ export async function getLlamadasDelAlumno(clientId: string, trainerId: string):
   return snap.docs.map((x) => deLlamada(x.id, x.data())).sort((a, b) => a.inicio - b.inicio);
 }
 
+/** Lo más que puede durar una reserva (el tope de las reglas). */
+const MAX_RESERVA_MS = 4 * 60 * 60 * 1000;
+
+/** ¿Hay ya otra reserva del entrenador que pise este rato? */
+async function hayOtraEnmedio(l: Pick<Llamada, 'trainerId' | 'inicio' | 'fin'>, menosId?: string): Promise<boolean> {
+  const cerca = await getLlamadasEntre(l.trainerId, l.inicio - MAX_RESERVA_MS, l.fin);
+  return cerca.some((o) => o.id !== menosId && sePisan(l, o));
+}
+
 /**
  * Reserva. Si el hueco lo acaba de coger otro, Firestore lo rechaza (las
  * reglas no dejan pisar una llamada) y se lanza 'ocupada'.
+ *
+ * Eso cubre dos reservas a la MISMA hora. Las que empiezan a horas distintas y
+ * se pisan (un entreno de 9 a 10, una llamada a las 9:30) se miran aquí contra
+ * el servidor, no contra lo que tenía la pantalla:
+ *  - antes de reservar, por si la pantalla llevaba un rato abierta;
+ *  - y después, por si otro ha reservado en ese mismo instante. Si se pisa con
+ *    alguna, se suelta la propia: como cada uno escribe antes de mirar, al
+ *    menos uno de los dos ve al otro. En el peor caso la sueltan los dos y
+ *    eligen otra vez, que es mejor que dos alumnos a la misma hora.
  */
 export async function reservarLlamada(l: Omit<Llamada, 'id' | 'createdAt'>): Promise<Llamada> {
   const id = idDeLlamada(l.trainerId, l.inicio);
@@ -105,11 +126,16 @@ export async function reservarLlamada(l: Omit<Llamada, 'id' | 'createdAt'>): Pro
   // El modo solo se escribe si es un entrenamiento en directo: una llamada se
   // guarda igual que siempre.
   const datos = { ...resto, ...(modo === 'entreno' ? { modo } : {}), createdAt: Date.now() };
+  if (await hayOtraEnmedio(l)) throw new Error('ocupada');
   try {
     await setDoc(doc(db, 'llamadas', id), datos);
   } catch (e) {
     const code = (e as { code?: string })?.code;
     throw new Error(code === 'permission-denied' ? 'ocupada' : 'error');
+  }
+  if (await hayOtraEnmedio(l, id).catch(() => false)) {
+    await deleteDoc(doc(db, 'llamadas', id)).catch(() => {});
+    throw new Error('ocupada');
   }
   // Solo reserva el alumno (las reglas no dejan a nadie más), así que esto es
   // siempre actividad suya.

@@ -24,6 +24,7 @@ import {
 import {
   comoSeHace,
   delMes,
+  duracionDe,
   huecosLibres,
   loQueTiene,
   loReservado,
@@ -47,8 +48,8 @@ import { colors, fonts, radius, spacing, tabularNums, typography } from '../../l
  * Una hora, un toque, confirmar: sin mensajes para cuadrar agendas.
  *
  * Antes de la hora, QUÉ quiere: una llamada o un entrenamiento en directo (dos
- * casillas, y siempre una marcada). Es el mismo hueco y el mismo cupo; lo que
- * cambia es cómo se prepara cada uno, y por eso Luis lo ve desde la reserva.
+ * casillas, y siempre una marcada). Gastan del mismo cupo, pero cada uno dura lo
+ * suyo, así que al cambiar de casilla cambian también las horas libres.
  *
  * Lo que puede reservar lo decide su plan (cuántas al mes y con cuánta
  * antelación, ver lib/llamadas.ts), y se le dice arriba con cuántas le quedan.
@@ -93,9 +94,9 @@ export default function ReservarLlamada() {
 
   const suyo = ajustes ? loQueTiene(ajustes, profile?.planId) : null;
   const dias = useMemo(
-    () => (ajustes && suyo ? huecosLibres(ajustes, suyo.antelacionDias, ocupadas) : []),
+    () => (ajustes && suyo ? huecosLibres(ajustes, suyo.antelacionDias, ocupadas, Date.now(), modo) : []),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [ajustes, ocupadas, suyo?.antelacionDias]
+    [ajustes, ocupadas, suyo?.antelacionDias, modo]
   );
   const diaElegido = dias.find((d) => d.dia === dia) ?? dias[0] ?? null;
 
@@ -129,7 +130,7 @@ export default function ReservarLlamada() {
 
   const reservar = async () => {
     if (!profile || elegida === null) return;
-    const check = puedeReservar({ ajustes, planId: profile.planId, mias, ocupadas, inicio: elegida });
+    const check = puedeReservar({ ajustes, planId: profile.planId, mias, ocupadas, inicio: elegida, modo });
     if (!check.ok) {
       showToast(TEXTO_POR_QUE_NO[check.porque]);
       setElegida(null);
@@ -141,7 +142,7 @@ export default function ReservarLlamada() {
         trainerId,
         clientId: profile.uid,
         inicio: elegida,
-        fin: elegida + ajustes.duracionMin * 60000,
+        fin: elegida + duracionDe(ajustes, modo) * 60000,
         modo,
       });
       const entreno = modo === 'entreno';
@@ -246,10 +247,6 @@ export default function ReservarLlamada() {
             {!ajustes.activas ? TEXTO_POR_QUE_NO.apagadas : TEXTO_POR_QUE_NO['sin-llamadas']}
           </Text>
         </Card>
-      ) : dias.length === 0 ? (
-        <Card style={styles.seccion}>
-          <Text style={styles.vacio}>No quedan huecos libres en los próximos días. Vuelve a mirar pronto.</Text>
-        </Card>
       ) : (
         <Card style={styles.seccion}>
           <Text style={styles.seccionTitulo}>Qué quieres reservar</Text>
@@ -276,11 +273,26 @@ export default function ReservarLlamada() {
                     <Text style={styles.modoTexto}>{m.texto}</Text>
                     <Text style={styles.modoPista}>{m.pista}</Text>
                   </View>
-                  <Ionicons name={m.icono} size={20} color={on ? colors.primaryBright : colors.textFaint} />
+                  <View style={styles.modoDuracion}>
+                    <Ionicons name={m.icono} size={20} color={on ? colors.primaryBright : colors.textFaint} />
+                    <Text style={[styles.modoMin, on && { color: colors.primaryBright }]}>
+                      {`${duracionDe(ajustes, m.clave)} min`}
+                    </Text>
+                  </View>
                 </Pressable>
               );
             })}
           </View>
+          {/* Sin huecos para lo elegido, las casillas siguen: puede que de lo
+              otro, que dura distinto, sí queden. */}
+          {dias.length === 0 ? (
+            <Text style={styles.vacio}>
+              {modo === 'entreno'
+                ? frase`No quedan huecos de ${duracionDe(ajustes, modo)} min en los próximos días. Vuelve a mirar pronto o reserva una llamada.`
+                : 'No quedan huecos libres en los próximos días. Vuelve a mirar pronto.'}
+            </Text>
+          ) : (
+          <>
           <Text style={styles.seccionTitulo}>Elige día y hora</Text>
           {/* Los días con algo libre, deslizando; al tocar uno, sus horas. */}
           <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.dias}>
@@ -314,8 +326,10 @@ export default function ReservarLlamada() {
             </>
           ) : null}
           <Text style={styles.pie}>
-            {frase`${ajustes.duracionMin} min. ${t(comoSeHace(modo, ajustes.como))}.`}
+            {frase`${duracionDe(ajustes, modo)} min. ${t(comoSeHace(modo, ajustes.como))}.`}
           </Text>
+          </>
+          )}
         </Card>
       )}
 
@@ -327,7 +341,7 @@ export default function ReservarLlamada() {
         titulo={modo === 'entreno' ? '¿Reservar este entrenamiento en directo?' : '¿Reservar esta llamada?'}
         texto={
           elegida !== null
-            ? frase`${diaLargo(elegida)} a las ${horaCorta(elegida)} (${ajustes.duracionMin} min). Te avisamos una hora antes.`
+            ? frase`${diaLargo(elegida)} a las ${horaCorta(elegida)} (${duracionDe(ajustes, modo)} min). Te avisamos una hora antes.`
             : ''
         }
         accion="Reservar"
@@ -412,6 +426,8 @@ const styles = StyleSheet.create({
   },
   casillaOn: { backgroundColor: colors.primary, borderColor: colors.primary },
   modoTexto: { ...typography.body, color: colors.text, fontFamily: fonts.semiBold },
+  modoDuracion: { alignItems: 'center', gap: 2, minWidth: 46 },
+  modoMin: { ...typography.small, color: colors.textFaint, fontSize: 11, fontFamily: fonts.semiBold, ...tabularNums },
   modoPista: { ...typography.small, color: colors.textMuted, marginTop: 1, lineHeight: 17 },
   dias: { gap: spacing.sm, paddingBottom: spacing.xs },
   diaChip: {

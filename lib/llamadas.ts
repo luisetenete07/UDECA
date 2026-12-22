@@ -26,8 +26,8 @@ export type ComoEsLaLlamada = 'whatsapp' | 'telefono' | 'enlace';
 /**
  * QUÉ SE RESERVA: una llamada o un ENTRENAMIENTO EN DIRECTO (el alumno entrena
  * por videollamada y Luis le corrige). Lo elige el alumno al reservar. Los dos
- * salen del mismo horario, duran lo mismo y gastan del mismo cupo del mes: lo
- * que cambia es qué se hace en ese rato, y Luis tiene que saberlo antes.
+ * salen del mismo horario y gastan del mismo cupo del mes, pero cada uno dura
+ * lo suyo (`duracionDe`): hablar son 30 minutos y entrenar, una hora.
  */
 export type ModoDeReserva = 'llamada' | 'entreno';
 
@@ -77,7 +77,10 @@ export interface AjustesLlamadas {
   trainerId: string;
   activas: boolean;
   franjas: Franja[];
+  /** Lo que dura una llamada. */
   duracionMin: number;
+  /** Lo que dura un entrenamiento en directo. */
+  duracionEntrenoMin: number;
   /** Se reserva con al menos estas horas de margen. */
   margenHoras: number;
   /** El alumno puede cancelar hasta estas horas antes. */
@@ -124,6 +127,7 @@ export interface ActividadDeLlamada {
 }
 
 export const DURACIONES = [15, 20, 30, 45, 60] as const;
+export const DURACIONES_DE_ENTRENO = [30, 45, 60, 75, 90, 120] as const;
 export const MARGENES_HORAS = [1, 3, 12, 24, 48] as const;
 export const MAX_ANTELACION_DIAS = 60;
 export const NOMBRE_DEL_DIA = ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado', 'Domingo'];
@@ -133,12 +137,41 @@ export const AJUSTES_POR_DEFECTO: Omit<AjustesLlamadas, 'trainerId'> = {
   activas: false,
   franjas: [],
   duracionMin: 30,
+  duracionEntrenoMin: 60,
   margenHoras: 12,
   cancelarHastaHoras: 12,
   como: 'whatsapp',
   planes: [],
   sinPlan: { llamadasAlMes: 0, antelacionDias: 14 },
 };
+
+/** Cuántos minutos dura lo que se reserva. */
+export function duracionDe(
+  ajustes: Pick<AjustesLlamadas, 'duracionMin' | 'duracionEntrenoMin'>,
+  modo: ModoDeReserva
+): number {
+  return modo === 'entreno' ? ajustes.duracionEntrenoMin : ajustes.duracionMin;
+}
+
+/** Cuántas de `min` minutos caben a la semana en unas franjas. */
+export function cabenALaSemana(franjas: Franja[], min: number): number {
+  return franjas.reduce((n, f) => {
+    const a = minutosDe(f.desde);
+    const b = minutosDe(f.hasta);
+    return a === null || b === null || b <= a ? n : n + Math.floor((b - a) / min);
+  }, 0);
+}
+
+/**
+ * ¿Se pisan dos reservas? Acabar una cuando empieza la otra no es pisarse.
+ *
+ * Con una sola duración bastaba con que el id fuera la hora de inicio. Con dos,
+ * un entreno de 9 a 10 y una llamada a las 9:30 tienen ids distintos y se
+ * pisarían igual: hay que mirar el rato entero (lib/firestore/llamadas.ts).
+ */
+export function sePisan(a: Pick<Llamada, 'inicio' | 'fin'>, b: Pick<Llamada, 'inicio' | 'fin'>): boolean {
+  return a.inicio < b.fin && b.inicio < a.fin;
+}
 
 const HORA = 60 * 60 * 1000;
 const DIA = 24 * HORA;
@@ -215,22 +248,24 @@ export interface DiaConHuecos {
 /**
  * LOS HUECOS LIBRES, día a día, desde ahora hasta `antelacionDias` por delante.
  *
- * Cada franja se parte en llamadas de `duracionMin`. Se quita lo que choca con
+ * Cada franja se parte en ratos de lo que dura lo que se reserva (`modo`: una
+ * llamada o un entrenamiento en directo). Se quita lo que choca con
  * una llamada ya reservada (de cualquier alumno) y lo que no respeta el margen
  * mínimo para reservar. Las horas se calculan en la zona del entrenador y se
  * devuelven como instantes: cada uno las ve en la suya.
  */
 export function huecosLibres(
-  ajustes: Pick<AjustesLlamadas, 'franjas' | 'duracionMin' | 'margenHoras' | 'zona'>,
+  ajustes: Pick<AjustesLlamadas, 'franjas' | 'duracionMin' | 'duracionEntrenoMin' | 'margenHoras' | 'zona'>,
   antelacionDias: number,
   ocupadas: Pick<Llamada, 'inicio' | 'fin'>[],
-  ahora = Date.now()
+  ahora = Date.now(),
+  modo: ModoDeReserva = 'llamada'
 ): DiaConHuecos[] {
-  const dur = ajustes.duracionMin;
+  const dur = duracionDe(ajustes, modo);
   if (!dur || antelacionDias <= 0) return [];
   const desde = ahora + ajustes.margenHoras * HORA;
   const hasta = ahora + Math.min(antelacionDias, MAX_ANTELACION_DIAS) * DIA;
-  const choca = (a: number, b: number) => ocupadas.some((o) => a < o.fin && b > o.inicio);
+  const choca = (inicio: number, fin: number) => ocupadas.some((o) => sePisan({ inicio, fin }, o));
   const hoy = diaEnZona(ahora, ajustes.zona);
   const porDia = new Map<number, Set<number>>();
   for (let i = 0; i <= Math.min(antelacionDias, MAX_ANTELACION_DIAS); i++) {
@@ -272,6 +307,7 @@ export function puedeReservar(p: {
   mias: Pick<Llamada, 'inicio'>[];
   ocupadas: Pick<Llamada, 'inicio' | 'fin'>[];
   inicio: number;
+  modo?: ModoDeReserva;
   ahora?: number;
 }): { ok: true } | { ok: false; porque: PorQueNo } {
   const ahora = p.ahora ?? Date.now();
@@ -279,10 +315,11 @@ export function puedeReservar(p: {
   const suyo = loQueTiene(p.ajustes, p.planId);
   if (suyo.llamadasAlMes <= 0) return { ok: false, porque: 'sin-llamadas' };
   if (delMes(p.mias, p.inicio) >= suyo.llamadasAlMes) return { ok: false, porque: 'sin-cupo' };
-  const libres = huecosLibres(p.ajustes, suyo.antelacionDias, p.ocupadas, ahora);
+  const modo = p.modo ?? 'llamada';
+  const libres = huecosLibres(p.ajustes, suyo.antelacionDias, p.ocupadas, ahora, modo);
   if (libres.some((d) => d.huecos.includes(p.inicio))) return { ok: true };
-  const fin = p.inicio + p.ajustes.duracionMin * 60000;
-  return p.ocupadas.some((o) => p.inicio < o.fin && fin > o.inicio)
+  const fin = p.inicio + duracionDe(p.ajustes, modo) * 60000;
+  return p.ocupadas.some((o) => sePisan({ inicio: p.inicio, fin }, o))
     ? { ok: false, porque: 'ocupada' }
     : { ok: false, porque: 'fuera-de-plazo' };
 }

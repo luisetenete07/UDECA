@@ -10,14 +10,18 @@
  *  - El plan más alto puede reservar con más antelación.
  *  - El alumno elige llamada o entrenamiento en directo, y Luis lo ve allí
  *    donde ve la reserva. Las reservas de antes, sin elegir, son llamadas.
+ *  - Cada cosa dura lo suyo, y dos reservas no se pisan aunque empiecen a
+ *    horas distintas.
  *
  *   node --experimental-strip-types --import ./scripts/_ts-hook.mjs scripts/check-llamadas.mjs
  */
 import { readFileSync } from 'node:fs';
 import {
   AJUSTES_POR_DEFECTO,
+  cabenALaSemana,
   comoSeHace,
   delMes,
+  duracionDe,
   franjaValida,
   huecosLibres,
   idDeLlamada,
@@ -30,6 +34,7 @@ import {
   prioridadDe,
   puedeCancelar,
   puedeReservar,
+  sePisan,
 } from '../lib/llamadas.ts';
 import { marcaEnZona } from '../lib/fechas.ts';
 
@@ -114,7 +119,7 @@ console.log('\nLlamada o entrenamiento en directo');
   ok('y la llamada, como dice Luis', comoSeHace('llamada', 'telefono') === 'Luis te llamará por teléfono');
   const alumno = lee('app/(client)/llamadas.tsx');
   ok('dos casillas, siempre una marcada', /useState<ModoDeReserva>\('llamada'\)/.test(alumno) && /onPress=\{\(\) => setModo\(m\.clave\)\}/.test(alumno) && /aria-checked=\{on\}/.test(alumno));
-  ok('se guarda con la reserva', /fin: elegida \+ ajustes\.duracionMin \* 60000,\s*modo,/.test(alumno));
+  ok('se guarda con la reserva, con lo que dura', /fin: elegida \+ duracionDe\(ajustes, modo\) \* 60000,\s*modo,/.test(alumno));
   const fs = lee('lib/firestore/llamadas.ts');
   ok('y con la actividad para "Por revisar"', /l\.modo === 'entreno' \? \{ modo: l\.modo \} : \{\}/.test(fs));
   for (const [donde, f] of [
@@ -123,6 +128,29 @@ console.log('\nLlamada o entrenamiento en directo');
     ['el calendario', 'lib/calendarioCoach.ts'],
     ['la ficha del alumno', 'components/PlanDelAlumno.tsx'],
   ]) ok(`Luis lo ve en ${donde}`, /modoDe\(/.test(lee(f)));
+}
+
+console.log('\nCada cosa dura lo suyo');
+{
+  const h = (d, hh, mi = 0) => madrid(2026, 9, d, hh, mi);
+  const de = (modo, ocupadas = [], a = ajustes) => huecosLibres(a, 7, ocupadas, AHORA, modo);
+  ok('de serie, 30 min la llamada y 60 el entreno', duracionDe(AJUSTES_POR_DEFECTO, 'llamada') === 30 && duracionDe(AJUSTES_POR_DEFECTO, 'entreno') === 60);
+  ok('de 9 a 11: 4 llamadas o 2 entrenos', de('llamada')[0].huecos.length === 4 && de('entreno')[0].huecos.join() === [h(19, 9), h(19, 10)].join());
+  const llamada930 = { inicio: h(19, 9, 30), fin: h(19, 10) };
+  ok('una llamada a las 9:30 quita el entreno de las 9', de('entreno', [llamada930])[0].huecos.join() === String(h(19, 10)));
+  const entreno9 = { inicio: h(19, 9), fin: h(19, 10) };
+  ok('y un entreno a las 9, las llamadas de 9 y 9:30', de('llamada', [entreno9])[0].huecos.join() === [h(19, 10), h(19, 10, 30)].join());
+  ok('acabar cuando empieza otra no es pisarse', !sePisan(entreno9, { inicio: h(19, 10), fin: h(19, 10, 30) }) && sePisan(entreno9, llamada930));
+  const largo = { ...ajustes, duracionEntrenoMin: 90 };
+  ok('el miércoles de 18 a 19 no cabe uno de 90', de('entreno', [], largo).length === 1);
+  const base = { ajustes, planId: 'basico', mias: [], ahora: AHORA, modo: 'entreno' };
+  ok('reservar un entreno mira su rato entero', puedeReservar({ ...base, ocupadas: [], inicio: h(19, 9) }).ok && puedeReservar({ ...base, ocupadas: [llamada930], inicio: h(19, 9) }).porque === 'ocupada');
+  ok('y no a una hora que es solo de llamadas', !puedeReservar({ ...base, ocupadas: [], inicio: h(19, 9, 30) }).ok);
+  ok('cuántas caben a la semana', cabenALaSemana(ajustes.franjas, 30) === 6 && cabenALaSemana(ajustes.franjas, 60) === 3);
+  const fs = lee('lib/firestore/llamadas.ts');
+  ok('al reservar se mira el servidor antes y después', /if \(await hayOtraEnmedio\(l\)\) throw new Error\('ocupada'\);/.test(fs) && /if \(await hayOtraEnmedio\(l, id\)/.test(fs));
+  ok('Luis elige las dos duraciones', /DURACIONES_DE_ENTRENO\.map/.test(lee('app/(trainer)/llamadas.tsx')));
+  ok('sin huecos para uno, el alumno puede cambiar al otro', !/\) : dias\.length === 0 \? \(\s*<Card/.test(lee('app/(client)/llamadas.tsx')));
 }
 
 console.log('\nReglas, cuenta y pantallas');
