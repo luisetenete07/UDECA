@@ -22,16 +22,20 @@ import {
   reservarLlamada,
 } from '../../lib/firestore/llamadas';
 import {
-  COMO_SE_HACE,
+  comoSeHace,
   delMes,
   huecosLibres,
   loQueTiene,
+  loReservado,
+  modoDe,
+  MODOS_DE_RESERVA,
   proximas,
   puedeCancelar,
   puedeReservar,
   TEXTO_POR_QUE_NO,
   type AjustesLlamadas,
   type Llamada,
+  type ModoDeReserva,
 } from '../../lib/llamadas';
 import { colors, fonts, radius, spacing, tabularNums, typography } from '../../lib/theme';
 
@@ -41,6 +45,10 @@ import { colors, fonts, radius, spacing, tabularNums, typography } from '../../l
  * Arriba, lo que ya tiene reservado (con cómo será la llamada y, si se puede,
  * cancelar). Debajo, los días con huecos libres y, al tocar uno, sus horas.
  * Una hora, un toque, confirmar: sin mensajes para cuadrar agendas.
+ *
+ * Antes de la hora, QUÉ quiere: una llamada o un entrenamiento en directo (dos
+ * casillas, y siempre una marcada). Es el mismo hueco y el mismo cupo; lo que
+ * cambia es cómo se prepara cada uno, y por eso Luis lo ve desde la reserva.
  *
  * Lo que puede reservar lo decide su plan (cuántas al mes y con cuánta
  * antelación, ver lib/llamadas.ts), y se le dice arriba con cuántas le quedan.
@@ -55,6 +63,7 @@ export default function ReservarLlamada() {
   const [ocupadas, setOcupadas] = useState<Llamada[]>([]);
   const [dia, setDia] = useState<number | null>(null);
   const [elegida, setElegida] = useState<number | null>(null);
+  const [modo, setModo] = useState<ModoDeReserva>('llamada');
   const [reservando, setReservando] = useState(false);
   const [aCancelar, setACancelar] = useState<Llamada | null>(null);
 
@@ -133,16 +142,20 @@ export default function ReservarLlamada() {
         clientId: profile.uid,
         inicio: elegida,
         fin: elegida + ajustes.duracionMin * 60000,
+        modo,
       });
+      const entreno = modo === 'entreno';
       setMias((prev) => [...prev, l]);
       setOcupadas((prev) => [...prev, l]);
-      programarAvisoDeLlamada(l.id, l.inicio, COMO_SE_HACE[ajustes.como]).catch(() => {});
+      programarAvisoDeLlamada(l.id, l.inicio, comoSeHace(modo, ajustes.como), entreno).catch(() => {});
       notifyUser(
         trainerId,
-        'Nueva llamada reservada',
-        frase`${profile.name.split(' ')[0]} ha reservado una llamada el ${diaLargo(l.inicio)} a las ${horaCorta(l.inicio)}.`
+        entreno ? 'Nuevo entrenamiento en directo' : 'Nueva llamada reservada',
+        entreno
+          ? frase`${profile.name.split(' ')[0]} ha reservado un entrenamiento en directo el ${diaLargo(l.inicio)} a las ${horaCorta(l.inicio)}.`
+          : frase`${profile.name.split(' ')[0]} ha reservado una llamada el ${diaLargo(l.inicio)} a las ${horaCorta(l.inicio)}.`
       ).catch(() => {});
-      showToast('Llamada reservada');
+      showToast(entreno ? 'Entrenamiento en directo reservado' : 'Llamada reservada');
     } catch (e) {
       showToast(
         e instanceof Error && e.message === 'ocupada' ? TEXTO_POR_QUE_NO.ocupada : 'No se pudo reservar'
@@ -163,12 +176,15 @@ export default function ReservarLlamada() {
     try {
       await cancelarLlamada(l.id, l);
       cancelarAvisoDeLlamada(l.id).catch(() => {});
+      const entreno = modoDe(l) === 'entreno';
       notifyUser(
         trainerId,
-        'Llamada cancelada',
-        frase`${profile.name.split(' ')[0]} ha cancelado la llamada del ${diaLargo(l.inicio)} a las ${horaCorta(l.inicio)}.`
+        entreno ? 'Entrenamiento en directo cancelado' : 'Llamada cancelada',
+        entreno
+          ? frase`${profile.name.split(' ')[0]} ha cancelado el entrenamiento en directo del ${diaLargo(l.inicio)} a las ${horaCorta(l.inicio)}.`
+          : frase`${profile.name.split(' ')[0]} ha cancelado la llamada del ${diaLargo(l.inicio)} a las ${horaCorta(l.inicio)}.`
       ).catch(() => {});
-      showToast('Llamada cancelada');
+      showToast(entreno ? 'Entrenamiento en directo cancelado' : 'Llamada cancelada');
     } catch {
       showToast('No se pudo cancelar');
       cargar().catch(() => {});
@@ -178,7 +194,7 @@ export default function ReservarLlamada() {
   return (
     <ScreenContainer maxWidth={620}>
       {volver}
-      <Text style={styles.titulo}>Llamada con Luis</Text>
+      <Text style={styles.titulo}>Llamada o entreno con Luis</Text>
       <Text style={styles.subtitulo}>
         {suyo.llamadasAlMes > 0
           ? `${suyo.plan ? frase`Tu plan ${suyo.plan.nombre}: ` : ''}${frase`${suyo.llamadasAlMes} al mes`} · ${
@@ -192,17 +208,18 @@ export default function ReservarLlamada() {
         <Card key={l.id} accent style={styles.reservada}>
           <View style={styles.reservadaCab}>
             <View style={styles.reservadaIcono}>
-              <Ionicons name="call" size={17} color={colors.success} />
+              <Ionicons name={modoDe(l) === 'entreno' ? 'barbell' : 'call'} size={17} color={colors.success} />
             </View>
             <View style={{ flex: 1 }}>
+              <Text style={styles.reservadaModo}>{loReservado(l).texto}</Text>
               <Text style={styles.reservadaDia}>{diaLargo(l.inicio)}</Text>
               <Text style={styles.reservadaHora}>{`${horaCorta(l.inicio)} – ${horaCorta(l.fin)}`}</Text>
             </View>
           </View>
-          <Text style={styles.como}>{COMO_SE_HACE[ajustes.como]}</Text>
+          <Text style={styles.como}>{comoSeHace(modoDe(l), ajustes.como)}</Text>
           {ajustes.como === 'enlace' && ajustes.enlace ? (
             <Button
-              title="Entrar a la llamada"
+              title={modoDe(l) === 'entreno' ? 'Entrar al entrenamiento' : 'Entrar a la llamada'}
               variant="secondary"
               compacto
               onPress={() => Linking.openURL(ajustes.enlace!).catch(() => {})}
@@ -211,7 +228,9 @@ export default function ReservarLlamada() {
           ) : null}
           {puedeCancelar(l, ajustes) ? (
             <Pressable onPress={() => setACancelar(l)} hitSlop={8} style={styles.cancelar}>
-              <Text style={styles.cancelarTexto}>Cancelar la llamada</Text>
+              <Text style={styles.cancelarTexto}>
+                {modoDe(l) === 'entreno' ? 'Cancelar el entrenamiento' : 'Cancelar la llamada'}
+              </Text>
             </Pressable>
           ) : (
             <Text style={styles.noCancelar}>
@@ -233,7 +252,36 @@ export default function ReservarLlamada() {
         </Card>
       ) : (
         <Card style={styles.seccion}>
-          <Text style={styles.seccionTitulo}>Reservar</Text>
+          <Text style={styles.seccionTitulo}>Qué quieres reservar</Text>
+          {/* Una de las dos, siempre: marcar una desmarca la otra. */}
+          <View style={styles.modos} accessibilityRole="radiogroup">
+            {MODOS_DE_RESERVA.map((m) => {
+              const on = modo === m.clave;
+              return (
+                <Pressable
+                  key={m.clave}
+                  onPress={() => setModo(m.clave)}
+                  style={[styles.modo, on && styles.modoOn]}
+                  accessibilityRole="radio"
+                  // `aria-checked` y no `accessibilityState`: en la web, la
+                  // segunda no llega al navegador y un lector de pantalla no
+                  // sabría cuál está marcada.
+                  aria-checked={on}
+                  accessibilityLabel={t(m.texto)}
+                >
+                  <View style={[styles.casilla, on && styles.casillaOn]}>
+                    {on ? <Ionicons name="checkmark" size={14} color={colors.onPrimary} /> : null}
+                  </View>
+                  <View style={{ flex: 1, minWidth: 0 }}>
+                    <Text style={styles.modoTexto}>{m.texto}</Text>
+                    <Text style={styles.modoPista}>{m.pista}</Text>
+                  </View>
+                  <Ionicons name={m.icono} size={20} color={on ? colors.primaryBright : colors.textFaint} />
+                </Pressable>
+              );
+            })}
+          </View>
+          <Text style={styles.seccionTitulo}>Elige día y hora</Text>
           {/* Los días con algo libre, deslizando; al tocar uno, sus horas. */}
           <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.dias}>
             {dias.map((d) => {
@@ -252,7 +300,7 @@ export default function ReservarLlamada() {
               <Text style={styles.diaLargo}>{diaLargo(diaElegido.dia)}</Text>
               {delMes(mias, diaElegido.dia) >= suyo.llamadasAlMes ? (
                 <Text style={styles.sinCupo}>
-                  {frase`Ya has reservado tus ${suyo.llamadasAlMes} llamadas de ${nombreDelMes(diaElegido.dia)}.`}
+                  {frase`Ya has usado tus ${suyo.llamadasAlMes} reservas de ${nombreDelMes(diaElegido.dia)}.`}
                 </Text>
               ) : (
                 <View style={styles.horas}>
@@ -266,7 +314,7 @@ export default function ReservarLlamada() {
             </>
           ) : null}
           <Text style={styles.pie}>
-            {frase`Llamadas de ${ajustes.duracionMin} min. ${t(COMO_SE_HACE[ajustes.como])}.`}
+            {frase`${ajustes.duracionMin} min. ${t(comoSeHace(modo, ajustes.como))}.`}
           </Text>
         </Card>
       )}
@@ -274,9 +322,9 @@ export default function ReservarLlamada() {
       <Dialogo
         visible={elegida !== null}
         onClose={() => setElegida(null)}
-        icono="call-outline"
+        icono={loReservado({ modo }).icono}
         tono="normal"
-        titulo="¿Reservar esta llamada?"
+        titulo={modo === 'entreno' ? '¿Reservar este entrenamiento en directo?' : '¿Reservar esta llamada?'}
         texto={
           elegida !== null
             ? frase`${diaLargo(elegida)} a las ${horaCorta(elegida)} (${ajustes.duracionMin} min). Te avisamos una hora antes.`
@@ -289,14 +337,16 @@ export default function ReservarLlamada() {
       <Dialogo
         visible={!!aCancelar}
         onClose={() => setACancelar(null)}
-        icono="call-outline"
-        titulo="¿Cancelar la llamada?"
+        icono={loReservado(aCancelar).icono}
+        titulo={modoDe(aCancelar) === 'entreno' ? '¿Cancelar el entrenamiento en directo?' : '¿Cancelar la llamada?'}
         texto={
-          aCancelar
-            ? frase`La del ${diaLargo(aCancelar.inicio)} a las ${horaCorta(aCancelar.inicio)}. Se le avisa a Luis y recuperas la llamada para reservar otra.`
-            : ''
+          !aCancelar
+            ? ''
+            : modoDe(aCancelar) === 'entreno'
+              ? frase`El del ${diaLargo(aCancelar.inicio)} a las ${horaCorta(aCancelar.inicio)}. Se le avisa a Luis y lo recuperas para reservar otro.`
+              : frase`La del ${diaLargo(aCancelar.inicio)} a las ${horaCorta(aCancelar.inicio)}. Se le avisa a Luis y recuperas la llamada para reservar otra.`
         }
-        accion="Sí, cancelarla"
+        accion="Sí, cancelar"
         onAccion={cancelar}
         cancelar="No"
       />
@@ -332,12 +382,37 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     backgroundColor: colors.successMuted,
   },
+  reservadaModo: { ...typography.small, color: colors.success, fontFamily: fonts.semiBold, fontSize: 12 },
   reservadaDia: { ...typography.body, color: colors.text, fontFamily: fonts.semiBold },
   reservadaHora: { ...typography.h3, color: colors.primaryBright, ...tabularNums },
   como: { ...typography.small, color: colors.textMuted, marginTop: spacing.sm },
   cancelar: { alignSelf: 'flex-start', marginTop: spacing.sm },
   cancelarTexto: { ...typography.small, color: colors.textFaint, textDecorationLine: 'underline' },
   noCancelar: { ...typography.small, color: colors.textFaint, marginTop: spacing.sm, fontSize: 12 },
+  modos: { gap: spacing.sm, marginBottom: spacing.lg },
+  modo: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.sm + 4,
+    padding: spacing.md,
+    borderRadius: radius.md,
+    borderWidth: 1,
+    borderColor: colors.border,
+    backgroundColor: colors.surfaceAlt,
+  },
+  modoOn: { borderColor: colors.primary, backgroundColor: colors.primaryMuted },
+  casilla: {
+    width: 22,
+    height: 22,
+    borderRadius: 6,
+    borderWidth: 1.5,
+    borderColor: colors.textFaint,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  casillaOn: { backgroundColor: colors.primary, borderColor: colors.primary },
+  modoTexto: { ...typography.body, color: colors.text, fontFamily: fonts.semiBold },
+  modoPista: { ...typography.small, color: colors.textMuted, marginTop: 1, lineHeight: 17 },
   dias: { gap: spacing.sm, paddingBottom: spacing.xs },
   diaChip: {
     width: 56,

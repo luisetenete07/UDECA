@@ -17,6 +17,7 @@ import { db } from '../firebase';
 import {
   AJUSTES_POR_DEFECTO,
   idDeLlamada,
+  modoDe,
   type ActividadDeLlamada,
   type AjustesLlamadas,
   type Llamada,
@@ -69,6 +70,7 @@ const deLlamada = (id: string, d: Record<string, unknown>): Llamada => ({
   clientId: String(d.clientId),
   inicio: Number(d.inicio),
   fin: Number(d.fin),
+  modo: modoDe(d),
   createdAt: Number(d.createdAt ?? 0),
 });
 
@@ -99,7 +101,10 @@ export async function getLlamadasDelAlumno(clientId: string, trainerId: string):
  */
 export async function reservarLlamada(l: Omit<Llamada, 'id' | 'createdAt'>): Promise<Llamada> {
   const id = idDeLlamada(l.trainerId, l.inicio);
-  const datos = { ...l, createdAt: Date.now() };
+  const { modo, ...resto } = l;
+  // El modo solo se escribe si es un entrenamiento en directo: una llamada se
+  // guarda igual que siempre.
+  const datos = { ...resto, ...(modo === 'entreno' ? { modo } : {}), createdAt: Date.now() };
   try {
     await setDoc(doc(db, 'llamadas', id), datos);
   } catch (e) {
@@ -123,7 +128,7 @@ export async function cancelarLlamada(id: string, delAlumno?: Llamada): Promise<
 
 async function apuntarActividad(
   tipo: ActividadDeLlamada['tipo'],
-  l: Pick<Llamada, 'trainerId' | 'clientId' | 'inicio'>
+  l: Pick<Llamada, 'trainerId' | 'clientId' | 'inicio' | 'modo'>
 ): Promise<void> {
   // La hora la pone el servidor: ni un reloj mal puesto ni nadie puede
   // apuntar algo con otra fecha (las reglas lo exigen).
@@ -132,6 +137,7 @@ async function apuntarActividad(
     clientId: l.clientId,
     tipo,
     inicio: l.inicio,
+    ...(l.modo === 'entreno' ? { modo: l.modo } : {}),
     cuando: serverTimestamp(),
   });
 }
@@ -153,6 +159,7 @@ export async function getActividadDeLlamadas(trainerId: string, desde: number): 
       clientId: String(d.clientId),
       tipo: d.tipo === 'cancelada' ? 'cancelada' : 'reservada',
       inicio: Number(d.inicio),
+      modo: modoDe(d),
       cuando: d.cuando instanceof Timestamp ? d.cuando.toMillis() : Number(d.cuando ?? 0),
     };
   });

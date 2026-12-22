@@ -23,6 +23,39 @@ import { diaEnZona, inicioDelDia, inicioDelMes, marcaEnZona } from './fechas';
 
 export type ComoEsLaLlamada = 'whatsapp' | 'telefono' | 'enlace';
 
+/**
+ * QUÉ SE RESERVA: una llamada o un ENTRENAMIENTO EN DIRECTO (el alumno entrena
+ * por videollamada y Luis le corrige). Lo elige el alumno al reservar. Los dos
+ * salen del mismo horario, duran lo mismo y gastan del mismo cupo del mes: lo
+ * que cambia es qué se hace en ese rato, y Luis tiene que saberlo antes.
+ */
+export type ModoDeReserva = 'llamada' | 'entreno';
+
+export const MODOS_DE_RESERVA: {
+  clave: ModoDeReserva;
+  texto: string;
+  pista: string;
+  icono: 'call-outline' | 'barbell-outline';
+}[] = [
+  { clave: 'llamada', texto: 'Llamada', pista: 'Para hablar con Luis: dudas, plan u objetivos.', icono: 'call-outline' },
+  {
+    clave: 'entreno',
+    texto: 'Entrenamiento en directo',
+    pista: 'Entrenas por videollamada y Luis te corrige al momento.',
+    icono: 'barbell-outline',
+  },
+];
+
+/** El modo de una reserva. Las de antes no lo llevan: eran todas llamadas. */
+export function modoDe(r: { modo?: unknown } | null | undefined): ModoDeReserva {
+  return r?.modo === 'entreno' ? 'entreno' : 'llamada';
+}
+
+/** Cómo se llama y qué icono lleva lo reservado. */
+export function loReservado(r: { modo?: unknown } | null | undefined): (typeof MODOS_DE_RESERVA)[number] {
+  return MODOS_DE_RESERVA[modoDe(r) === 'entreno' ? 1 : 0];
+}
+
 /** Una franja de un día de la semana: `dia` 0 = lunes … 6 = domingo. */
 export interface Franja {
   dia: number;
@@ -67,6 +100,8 @@ export interface Llamada {
   clientId: string;
   inicio: number;
   fin: number;
+  /** Solo se guarda en los entrenamientos en directo (ver `modoDe`). */
+  modo?: ModoDeReserva;
   createdAt: number;
 }
 
@@ -80,6 +115,8 @@ export interface ActividadDeLlamada {
   trainerId: string;
   clientId: string;
   tipo: 'reservada' | 'cancelada';
+  /** Si era una llamada (o no se dice) o un entrenamiento en directo. */
+  modo?: ModoDeReserva;
   /** Cuándo es (o era) la llamada. */
   inicio: number;
   /** Cuándo pasó: al reservar o al cancelar. */
@@ -279,3 +316,15 @@ export const COMO_SE_HACE: Record<ComoEsLaLlamada, string> = {
   telefono: 'Luis te llamará por teléfono',
   enlace: 'Por videollamada: entra con el enlace a la hora',
 };
+
+/** Y cómo es el entrenamiento en directo: siempre con vídeo, para que Luis le vea. */
+export const COMO_SE_ENTRENA: Record<ComoEsLaLlamada, string> = {
+  whatsapp: 'Luis te hará una videollamada por WhatsApp. Pon el móvil donde se te vea entrenar',
+  telefono: 'Luis te hará una videollamada. Pon el móvil donde se te vea entrenar',
+  enlace: 'Por videollamada: entra con el enlace a la hora y pon el móvil donde se te vea entrenar',
+};
+
+/** Cómo se hace lo reservado, dicho al alumno. */
+export function comoSeHace(modo: ModoDeReserva, como: ComoEsLaLlamada): string {
+  return modo === 'entreno' ? COMO_SE_ENTRENA[como] : COMO_SE_HACE[como];
+}

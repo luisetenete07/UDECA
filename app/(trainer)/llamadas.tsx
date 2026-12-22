@@ -47,8 +47,10 @@ import {
   franjaValida,
   huecosLibres,
   INICIAL_DEL_DIA,
+  loReservado,
   MARGENES_HORAS,
   minutosDe,
+  modoDe,
   NOMBRE_DEL_DIA,
   normalizarHora,
   nuevoIdDePlan,
@@ -291,10 +293,12 @@ export default function LlamadasDelCoach() {
       await cancelarLlamada(l.id);
       notifyUser(
         l.clientId,
-        'Llamada cancelada',
-        frase`Luis ha cancelado la llamada del ${diaLargo(l.inicio)} a las ${horaCorta(l.inicio)}. Puedes reservar otra.`
+        modoDe(l) === 'entreno' ? 'Entrenamiento en directo cancelado' : 'Llamada cancelada',
+        modoDe(l) === 'entreno'
+          ? frase`Luis ha cancelado el entrenamiento en directo del ${diaLargo(l.inicio)} a las ${horaCorta(l.inicio)}. Puedes reservar otro.`
+          : frase`Luis ha cancelado la llamada del ${diaLargo(l.inicio)} a las ${horaCorta(l.inicio)}. Puedes reservar otra.`
       ).catch(() => {});
-      showToast('Llamada cancelada');
+      showToast(modoDe(l) === 'entreno' ? 'Entrenamiento en directo cancelado' : 'Llamada cancelada');
     } catch {
       setLlamadas((prev) => [...prev, l].sort((x, y) => x.inicio - y.inicio));
       showToast('No se pudo cancelar');
@@ -410,7 +414,7 @@ export default function LlamadasDelCoach() {
       <Card style={styles.seccion}>
         <View style={styles.cab}>
           <Ionicons name="call-outline" size={16} color={colors.success} />
-          <Text style={styles.seccionTitulo}>Próximas llamadas</Text>
+          <Text style={styles.seccionTitulo}>Próximas reservas</Text>
         </View>
         {lasProximas.length === 0 ? (
           <Text style={styles.ayuda}>Aún no hay ninguna reservada.</Text>
@@ -428,6 +432,18 @@ export default function LlamadasDelCoach() {
                   <Text style={styles.llamadaHora}>
                     {`${diaLargo(l.inicio)} · ${horaCorta(l.inicio)} – ${horaCorta(l.fin)}`}
                   </Text>
+                  {/* Qué ha reservado: Luis se prepara distinto para hablar
+                      que para verle entrenar. */}
+                  <View style={styles.modo}>
+                    <Ionicons
+                      name={loReservado(l).icono}
+                      size={12}
+                      color={modoDe(l) === 'entreno' ? colors.primaryBright : colors.textMuted}
+                    />
+                    <Text style={[styles.modoTexto, modoDe(l) === 'entreno' && { color: colors.primaryBright }]}>
+                      {loReservado(l).texto}
+                    </Text>
+                  </View>
                 </View>
                 <Pressable onPress={() => setACancelar(l)} hitSlop={8}>
                   <Text style={styles.cancelar}>Cancelar</Text>
@@ -696,13 +712,15 @@ export default function LlamadasDelCoach() {
         visible={!!aCancelar}
         onClose={() => setACancelar(null)}
         icono="call-outline"
-        titulo="¿Cancelar la llamada?"
+        titulo={modoDe(aCancelar) === 'entreno' ? '¿Cancelar el entrenamiento en directo?' : '¿Cancelar la llamada?'}
         texto={
-          aCancelar
-            ? frase`La de ${nombreDe(aCancelar.clientId)}, el ${diaLargo(aCancelar.inicio)} a las ${horaCorta(aCancelar.inicio)}. Le avisamos y le devolvemos la llamada a su cupo del mes.`
-            : ''
+          !aCancelar
+            ? ''
+            : modoDe(aCancelar) === 'entreno'
+              ? frase`El de ${nombreDe(aCancelar.clientId)}, el ${diaLargo(aCancelar.inicio)} a las ${horaCorta(aCancelar.inicio)}. Le avisamos y se lo devolvemos a su cupo del mes.`
+              : frase`La de ${nombreDe(aCancelar.clientId)}, el ${diaLargo(aCancelar.inicio)} a las ${horaCorta(aCancelar.inicio)}. Le avisamos y le devolvemos la llamada a su cupo del mes.`
         }
-        accion="Sí, cancelarla"
+        accion="Sí, cancelar"
         onAccion={confirmarCancelar}
         cancelar="No"
       />
@@ -818,6 +836,8 @@ const styles = StyleSheet.create({
   llamadaNombre: { ...typography.body, color: colors.text, fontFamily: fonts.semiBold },
   llamadaPlan: { ...typography.small, color: colors.primaryBright, fontSize: 11 },
   llamadaHora: { ...typography.small, color: colors.textMuted, marginTop: 1 },
+  modo: { flexDirection: 'row', alignItems: 'center', gap: 4, marginTop: 2 },
+  modoTexto: { ...typography.small, color: colors.textMuted, fontFamily: fonts.semiBold, fontSize: 12 },
   cancelar: { ...typography.small, color: colors.textFaint },
   cambiar: { ...typography.small, color: colors.primary, fontFamily: fonts.semiBold },
   bloque: {

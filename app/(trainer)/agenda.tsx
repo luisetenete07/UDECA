@@ -1,7 +1,7 @@
 import React, { useCallback, useMemo, useRef, useState } from 'react';
 import {
   eventosPorDia,
-  ICONO_DEL_EVENTO,
+  iconoDelEvento,
   TONO_DEL_EVENTO,
   type EventoDelCalendario,
 } from '../../lib/calendarioCoach';
@@ -56,7 +56,6 @@ interface CalEvent extends EventoDelCalendario {
   onPress?: () => void;
 }
 const TONE = TONO_DEL_EVENTO;
-const TYPE_ICON = ICONO_DEL_EVENTO;
 
 export default function CoachCalendarScreen() {
   const { profile } = useAuth();
@@ -472,7 +471,7 @@ export default function CoachCalendarScreen() {
           >
             <View style={[styles.eventIcon, { borderColor: TONE[proximo.evento.type] }]}>
               <Ionicons
-                name={TYPE_ICON[proximo.evento.type]}
+                name={iconoDelEvento(proximo.evento)}
                 size={15}
                 color={TONE[proximo.evento.type]}
               />
@@ -495,7 +494,7 @@ export default function CoachCalendarScreen() {
           <Pressable key={i} onPress={e.onPress} style={styles.event}>
             <View style={[styles.eventBar, { backgroundColor: TONE[e.type] }]} />
             <View style={[styles.eventIcon, { borderColor: TONE[e.type] }]}>
-              <Ionicons name={TYPE_ICON[e.type]} size={15} color={TONE[e.type]} />
+              <Ionicons name={iconoDelEvento(e)} size={15} color={TONE[e.type]} />
             </View>
             <View style={{ flex: 1 }}>
               <Text style={styles.eventTitle} numberOfLines={1}>

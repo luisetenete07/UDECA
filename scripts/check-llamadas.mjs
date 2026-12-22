@@ -8,18 +8,24 @@
  *    llamadas en su hora (y no corridas una hora).
  *  - El cupo es por mes natural de la llamada, y según el plan del alumno.
  *  - El plan más alto puede reservar con más antelación.
+ *  - El alumno elige llamada o entrenamiento en directo, y Luis lo ve allí
+ *    donde ve la reserva. Las reservas de antes, sin elegir, son llamadas.
  *
  *   node --experimental-strip-types --import ./scripts/_ts-hook.mjs scripts/check-llamadas.mjs
  */
 import { readFileSync } from 'node:fs';
 import {
   AJUSTES_POR_DEFECTO,
+  comoSeHace,
   delMes,
   franjaValida,
   huecosLibres,
   idDeLlamada,
   loQueTiene,
+  loReservado,
   minutosDe,
+  modoDe,
+  MODOS_DE_RESERVA,
   normalizarHora,
   prioridadDe,
   puedeCancelar,
@@ -97,6 +103,26 @@ console.log('\nPlanes y cupo');
   ok('llamadas apagadas: no', puedeReservar({ ...base, ajustes: { ...ajustes, activas: false }, planId: 'premium', mias: [] }).porque === 'apagadas');
   ok('se cancela hasta 12 h antes', puedeCancelar({ inicio: AHORA + 13 * HORA }, ajustes, AHORA) && !puedeCancelar({ inicio: AHORA + 2 * HORA }, ajustes, AHORA));
   ok('el id de la llamada es el entrenador y la hora', idDeLlamada('coach', 123) === 'coach_123');
+}
+
+console.log('\nLlamada o entrenamiento en directo');
+{
+  ok('dos opciones, la llamada primero', MODOS_DE_RESERVA.map((m) => m.clave).join() === 'llamada,entreno');
+  ok('las reservas de antes son llamadas', modoDe({}) === 'llamada' && modoDe(null) === 'llamada' && modoDe({ modo: 'otra' }) === 'llamada');
+  ok('y las nuevas, lo que eligió', modoDe({ modo: 'entreno' }) === 'entreno' && loReservado({ modo: 'entreno' }).texto === 'Entrenamiento en directo');
+  ok('el entreno es siempre con vídeo', ['whatsapp', 'telefono', 'enlace'].every((c) => /videollamada/i.test(comoSeHace('entreno', c))));
+  ok('y la llamada, como dice Luis', comoSeHace('llamada', 'telefono') === 'Luis te llamará por teléfono');
+  const alumno = lee('app/(client)/llamadas.tsx');
+  ok('dos casillas, siempre una marcada', /useState<ModoDeReserva>\('llamada'\)/.test(alumno) && /onPress=\{\(\) => setModo\(m\.clave\)\}/.test(alumno) && /aria-checked=\{on\}/.test(alumno));
+  ok('se guarda con la reserva', /fin: elegida \+ ajustes\.duracionMin \* 60000,\s*modo,/.test(alumno));
+  const fs = lee('lib/firestore/llamadas.ts');
+  ok('y con la actividad para "Por revisar"', /l\.modo === 'entreno' \? \{ modo: l\.modo \} : \{\}/.test(fs));
+  for (const [donde, f] of [
+    ['sus reservas', 'app/(trainer)/llamadas.tsx'],
+    ['"Por revisar"', 'app/(trainer)/dashboard.tsx'],
+    ['el calendario', 'lib/calendarioCoach.ts'],
+    ['la ficha del alumno', 'components/PlanDelAlumno.tsx'],
+  ]) ok(`Luis lo ve en ${donde}`, /modoDe\(/.test(lee(f)));
 }
 
 console.log('\nReglas, cuenta y pantallas');

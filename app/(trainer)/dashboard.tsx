@@ -53,7 +53,7 @@ import {
   type LoVisto,
 } from '../../lib/bandeja';
 import { getActividadDeLlamadas, getLlamadasEntre } from '../../lib/firestore/llamadas';
-import type { ActividadDeLlamada, Llamada } from '../../lib/llamadas';
+import { modoDe, type ActividadDeLlamada, type Llamada } from '../../lib/llamadas';
 import { getLlamadasGrupales } from '../../lib/firestore/llamadasGrupales';
 import type { LlamadaGrupal } from '../../lib/llamadaGrupal';
 import { notifyUser } from '../../lib/notifications';
@@ -664,6 +664,7 @@ export default function TrainerDashboard() {
                 const a = item.actividad;
                 const alumno = byId(a.clientId);
                 const cancelada = a.tipo === 'cancelada';
+                const entreno = modoDe(a) === 'entreno';
                 return (
                   <Pressable
                     key={item.id}
@@ -673,9 +674,15 @@ export default function TrainerDashboard() {
                     <Avatar name={alumno?.name} photoURL={alumno?.photoURL} size={38} />
                     <View style={{ flex: 1, minWidth: 0 }}>
                       <Text style={styles.logClient}>{alumno?.name ?? 'Cliente'}</Text>
-                      <Text style={styles.logDetail} numberOfLines={1}>
+                      <Text style={styles.logDetail} numberOfLines={2}>
                         {unido(
-                          cancelada ? 'Ha cancelado una llamada' : 'Ha reservado una llamada',
+                          entreno
+                            ? cancelada
+                              ? 'Ha cancelado un entreno en directo'
+                              : 'Ha reservado un entreno en directo'
+                            : cancelada
+                              ? 'Ha cancelado una llamada'
+                              : 'Ha reservado una llamada',
                           haceCuanto(diasEntre(a.cuando, now))
                         )}
                       </Text>
@@ -684,7 +691,7 @@ export default function TrainerDashboard() {
                       <View style={styles.destacados}>
                         <View style={[styles.destacado, cancelada ? styles.destacadoAviso : styles.destacadoLogro]}>
                           <Ionicons
-                            name={cancelada ? 'close-circle-outline' : 'call-outline'}
+                            name={cancelada ? 'close-circle-outline' : entreno ? 'barbell-outline' : 'call-outline'}
                             size={11}
                             color={cancelada ? colors.warning : colors.primaryBright}
                           />

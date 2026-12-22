@@ -360,7 +360,9 @@ service cloud.firestore {
         && request.resource.data.fin > request.resource.data.inicio
         && request.resource.data.fin - request.resource.data.inicio <= 4 * 60 * 60 * 1000
         && request.resource.data.inicio > request.time.toMillis()
-        && request.resource.data.keys().hasOnly(['trainerId', 'clientId', 'inicio', 'fin', 'createdAt']);
+        // Una llamada o un entrenamiento en directo; sin decirlo, una llamada.
+        && request.resource.data.get('modo', 'llamada') in ['llamada', 'entreno']
+        && request.resource.data.keys().hasOnly(['trainerId', 'clientId', 'inicio', 'fin', 'modo', 'createdAt']);
       allow delete: if request.auth != null
         && (resource.data.trainerId == request.auth.uid || resource.data.clientId == request.auth.uid);
     }
@@ -381,7 +383,8 @@ service cloud.firestore {
         && request.resource.data.tipo in ['reservada', 'cancelada']
         && request.resource.data.inicio is int
         && request.resource.data.cuando == request.time
-        && request.resource.data.keys().hasOnly(['trainerId', 'clientId', 'tipo', 'inicio', 'cuando']);
+        && request.resource.data.get('modo', 'llamada') in ['llamada', 'entreno']
+        && request.resource.data.keys().hasOnly(['trainerId', 'clientId', 'tipo', 'inicio', 'modo', 'cuando']);
       allow delete: if request.auth != null
         && (resource.data.trainerId == request.auth.uid || resource.data.clientId == request.auth.uid);
     }

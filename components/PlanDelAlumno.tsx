@@ -9,7 +9,7 @@ import { showToast } from './Toast';
 import { diaLargo, horaCorta } from '../lib/fechas';
 import { frase } from '../lib/idioma';
 import { getAjustesLlamadas, getLlamadasDelAlumno, setPlanDelAlumno } from '../lib/firestore/llamadas';
-import { delMes, loQueTiene, proximas, type AjustesLlamadas, type Llamada } from '../lib/llamadas';
+import { delMes, loQueTiene, modoDe, proximas, type AjustesLlamadas, type Llamada } from '../lib/llamadas';
 import { colors, fonts, spacing, tabularNums, typography } from '../lib/theme';
 import type { UserProfile } from '../lib/types';
 
@@ -107,9 +107,11 @@ export function PlanDelAlumno({
 
       {siguiente ? (
         <View style={styles.siguiente}>
-          <Ionicons name="call" size={14} color={colors.success} />
+          <Ionicons name={modoDe(siguiente) === 'entreno' ? 'barbell' : 'call'} size={14} color={colors.success} />
           <Text style={styles.siguienteTexto}>
-            {frase`Próxima: ${diaLargo(siguiente.inicio)} · ${horaCorta(siguiente.inicio)}`}
+            {modoDe(siguiente) === 'entreno'
+              ? frase`Entreno en directo: ${diaLargo(siguiente.inicio)} · ${horaCorta(siguiente.inicio)}`
+              : frase`Próxima: ${diaLargo(siguiente.inicio)} · ${horaCorta(siguiente.inicio)}`}
           </Text>
         </View>
       ) : null}

@@ -8,7 +8,7 @@ import { PressableScale } from './PressableScale';
 import {
   diaDeLaTarea,
   eventosPorDia,
-  ICONO_DEL_EVENTO,
+  iconoDelEvento,
   TONO_DEL_EVENTO,
 } from '../lib/calendarioCoach';
 import { diaLargo, diaMes, inicioDeLaSemana, inicioDelDia, masDias, mesCorto } from '../lib/fechas';
@@ -273,7 +273,7 @@ export function SemanaDelCoach({
           style={styles.fila}
           onPress={() => (e.ruta ? onOpen(e.ruta) : undefined)}
         >
-          <Ionicons name={ICONO_DEL_EVENTO[e.type]} size={16} color={TONO_DEL_EVENTO[e.type]} />
+          <Ionicons name={iconoDelEvento(e)} size={16} color={TONO_DEL_EVENTO[e.type]} />
           <View style={{ flex: 1 }}>
             <Text style={styles.filaTexto} numberOfLines={1}>
               {e.title}

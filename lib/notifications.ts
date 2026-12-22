@@ -393,7 +393,12 @@ const LLAMADA_PREFIJO = 'llamada-';
  * cancelar. Sin él, una llamada reservada con dos semanas de antelación se
  * olvida, y el entrenador se queda llamando a alguien que no la espera.
  */
-export async function programarAvisoDeLlamada(id: string, inicio: number, como: string): Promise<void> {
+export async function programarAvisoDeLlamada(
+  id: string,
+  inicio: number,
+  como: string,
+  entreno = false
+): Promise<void> {
   if (Platform.OS === 'web') return;
   const cuando = inicio - 60 * 60 * 1000;
   if (cuando <= Date.now()) return;
@@ -407,7 +412,10 @@ export async function programarAvisoDeLlamada(id: string, inicio: number, como: 
     if (!granted) return;
     await Notifications.scheduleNotificationAsync({
       identifier: `${LLAMADA_PREFIJO}${id}`,
-      content: { title: t('Llamada con Luis en 1 hora'), body: t(como) },
+      content: {
+        title: entreno ? t('Entrenamiento en directo con Luis en 1 hora') : t('Llamada con Luis en 1 hora'),
+        body: t(como),
+      },
       trigger: { type: Notifications.SchedulableTriggerInputTypes.DATE, date: new Date(cuando) },
     });
   } catch {

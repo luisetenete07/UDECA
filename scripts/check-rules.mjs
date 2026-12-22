@@ -734,6 +734,15 @@ await comprobar('con campos de más, no', false, () =>
 await comprobar('de 5 horas, no', false, () =>
   setDoc(doc(db, 'llamadas', `${coachId}_${manana + 3600000}`), llamada(manana + 3600000, { fin: manana + 3600000 + 5 * 3600000 }))
 );
+// Una llamada o un entrenamiento en directo: lo elige el alumno al reservar.
+const conEntreno = manana + 2 * 3600000;
+await comprobar('reserva un entrenamiento en directo', true, () =>
+  setDoc(doc(db, 'llamadas', `${coachId}_${conEntreno}`), llamada(conEntreno, { modo: 'entreno' }))
+);
+await comprobar('y lo cancela', true, () => deleteDoc(doc(db, 'llamadas', `${coachId}_${conEntreno}`)));
+await comprobar('cualquier otra cosa, no', false, () =>
+  setDoc(doc(db, 'llamadas', `${coachId}_${conEntreno}`), llamada(conEntreno, { modo: 'fiesta' }))
+);
 await signInWithEmailAndPassword(auth, 'alumno2@demo.test', PW);
 await comprobar('otro alumno no coge el mismo hueco', false, () =>
   setDoc(doc(db, 'llamadas', `${coachId}_${manana}`), llamada(manana, { clientId: auth.currentUser.uid }))
@@ -767,6 +776,12 @@ await comprobar('el alumno apunta que ha reservado', true, async () => {
 });
 await comprobar('y que ha cancelado', true, () => addDoc(collection(db, 'actividadLlamadas'), actividad({ tipo: 'cancelada' })));
 await comprobar('otra cosa, no', false, () => addDoc(collection(db, 'actividadLlamadas'), actividad({ tipo: 'pagada' })));
+await comprobar('que era un entrenamiento en directo, sí', true, async () => {
+  await deleteDoc(await addDoc(collection(db, 'actividadLlamadas'), actividad({ modo: 'entreno' })));
+});
+await comprobar('un modo que no existe, no', false, () =>
+  addDoc(collection(db, 'actividadLlamadas'), actividad({ modo: 'fiesta' }))
+);
 await comprobar('para otro entrenador, no', false, () =>
   addDoc(collection(db, 'actividadLlamadas'), actividad({ trainerId: 'otro-cualquiera' }))
 );

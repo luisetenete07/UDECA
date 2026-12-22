@@ -1,7 +1,7 @@
 import type { Ionicons } from '@expo/vector-icons';
 import { nombreDeCiclo } from './cyclePlan';
 import { horaCorta, inicioDelDia } from './fechas';
-import type { Llamada } from './llamadas';
+import { modoDe, type Llamada } from './llamadas';
 import { finDe, type LlamadaGrupal } from './llamadaGrupal';
 import { frase } from './idioma';
 import { colors } from './theme';
@@ -54,6 +54,11 @@ export const ICONO_DEL_EVENTO: Record<TipoDeEvento, keyof typeof Ionicons.glyphM
   task: 'checkbox-outline',
   call: 'call-outline',
 };
+
+/** El icono de un evento: un entrenamiento en directo no lleva el teléfono. */
+export function iconoDelEvento(e: EventoDelCalendario): keyof typeof Ionicons.glyphMap {
+  return e.llamada && modoDe(e.llamada) === 'entreno' ? 'barbell-outline' : ICONO_DEL_EVENTO[e.type];
+}
 
 /** Una tarea "de día" sin fecha se entiende para hoy. */
 export function diaDeLaTarea(t: CoachTask, ahora: number = Date.now()): number {
@@ -115,7 +120,10 @@ export function eventosPorDia(
       evento: {
         day: inicioDelDia(l.inicio),
         type: 'call' as const,
-        title: frase`Llamada · ${clients.find((c) => c.uid === l.clientId)?.name ?? 'alumno'}`,
+        title:
+          modoDe(l) === 'entreno'
+            ? frase`Entreno en directo · ${clients.find((c) => c.uid === l.clientId)?.name ?? 'alumno'}`
+            : frase`Llamada · ${clients.find((c) => c.uid === l.clientId)?.name ?? 'alumno'}`,
         subtitle: `${horaCorta(l.inicio)} – ${horaCorta(l.fin)}`,
         ruta: `/(trainer)/clients/${l.clientId}`,
         llamada: l,
