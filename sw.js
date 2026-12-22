@@ -23,7 +23,7 @@
  * del anterior entera, con lo que no queda ni un icono ni un bundle viejo.
  */
 
-const CACHE = 'mastery-737ba08d5a78-614';
+const CACHE = 'mastery-aa40c4c5dbee-615';
 
 self.addEventListener('install', (event) => {
   event.waitUntil(self.skipWaiting());
