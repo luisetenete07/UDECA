@@ -79,7 +79,9 @@ jobs:
 
       - name: Emulador de Firebase
         run: |
-          npx --yes firebase-tools emulators:start \
+          # La 13, fija (como al publicar las reglas): la última ya pide Java 25,
+          # y sin fijarla la verificación se rompe sola el día que cambian.
+          npx --yes firebase-tools@13 emulators:start \
             --project calico-demo --only auth,firestore > /tmp/emulador.log 2>&1 &
           for _ in $(seq 1 60); do
             curl -s -o /dev/null http://127.0.0.1:9099/ && break
