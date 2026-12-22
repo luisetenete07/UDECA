@@ -1,7 +1,7 @@
 {
   "id": "/",
-  "name": "Mastery",
-  "short_name": "MASTERY",
+  "name": "SENSE",
+  "short_name": "SENSE",
   "description": "La app de entrenamiento de calistenia de Luis Tena para sus alumnos.",
   "lang": "es",
   "start_url": ".",

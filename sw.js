@@ -1,5 +1,5 @@
 /*
- * Service worker de Mastery.
+ * Service worker de SENSE.
  *
  * Estrategia:
  *  - Bundles de /_expo/ (llevan hash en el nombre): cache-first, la app
@@ -23,7 +23,7 @@
  * del anterior entera, con lo que no queda ni un icono ni un bundle viejo.
  */
 
-const CACHE = 'mastery-aa40c4c5dbee-615';
+const CACHE = 'mastery-e3e4f42ca996-616';
 
 self.addEventListener('install', (event) => {
   event.waitUntil(self.skipWaiting());
