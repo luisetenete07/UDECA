@@ -1,7 +1,7 @@
 import { diaMes, fechaLegible, inicioDeLaSemana, masDias, mayusculaInicial } from './fechas';
 import { frase } from './idioma';
 import { setsByMuscleGroup, weeklyExerciseMatrix, workoutsByMonth, type MatrixCell, type MatrixRow } from './stats';
-import { EMBLEMA_OSCURO_DATA_URI } from './emblema';
+import { EMBLEMA_EN_CIRCULO_DATA_URI } from './emblema';
 import { FIRMA, MARCA } from './marca';
 import { cuentaComoMarca, type Routine, type UserProfile, type WeightLog, type WorkoutLog } from './types';
 
@@ -382,7 +382,7 @@ export function buildClientReportHtml(data: ClientReportData): string {
 
       /* Cabecera */
       .head { display: flex; align-items: flex-start; gap: 14px; border-bottom: 2px solid ${ORO}; padding-bottom: 14px; }
-      .head img { width: 46px; height: 46px; }
+      .head img { width: 52px; height: 52px; }
       .head .who { flex: 1; }
       .brand { font-size: 9px; letter-spacing: 3.4px; text-transform: uppercase; color: ${ORO}; font-weight: 700; }
       h1 { font-family: Georgia, 'Times New Roman', serif; font-size: 25px; letter-spacing: .4px; margin: 3px 0 2px; }
@@ -480,7 +480,7 @@ export function buildClientReportHtml(data: ClientReportData): string {
   <body>
     <div class="sheet">
       <div class="head">
-        <img src="${EMBLEMA_OSCURO_DATA_URI}" alt="" />
+        <img src="${EMBLEMA_EN_CIRCULO_DATA_URI}" alt="" />
         <div class="who">
           <div class="brand">${escapeHtml(firmaDelInforme())}</div>
           <h1>${escapeHtml(client.name)}</h1>

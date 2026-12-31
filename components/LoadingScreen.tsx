@@ -4,7 +4,7 @@ import { Text } from './Texto';
 import { colors, spacing, typography } from '../lib/theme';
 
 /**
- * Pantalla de carga con identidad propia: el logo de CALICO late suavemente
+ * Pantalla de carga con identidad propia: el logo late suavemente
  * mientras llegan los datos (en vez de un spinner genérico).
  */
 export function LoadingScreen({ label }: { label?: string }) {
@@ -34,7 +34,7 @@ export function LoadingScreen({ label }: { label?: string }) {
   return (
     <View style={styles.container}>
       <Animated.Image
-        source={require('../assets/icon.png')}
+        source={require('../assets/emblema.png')}
         style={[styles.logo, { transform: [{ scale: pulse }] }]}
         resizeMode="contain"
       />
@@ -52,9 +52,8 @@ const styles = StyleSheet.create({
     gap: spacing.md,
   },
   logo: {
-    width: 84,
-    height: 84,
-    borderRadius: 20,
+    width: 72,
+    height: 72,
   },
   label: {
     ...typography.body,

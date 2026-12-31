@@ -34,11 +34,10 @@ export const colors = {
   /** Para lo poquísimo que de verdad necesita marcar un límite. */
   borderStrong: '#2A2A2A',
   /**
-   * EL DORADO DEL TRIDENTE: el color de SENSE.
+   * EL DORADO: el color de SENSE.
    *
-   * Un champán cálido, el del metal del tridente del logo. Fue azul cobalto
-   * una temporada, con el logo de CALICO; con el tridente de vuelta, vuelve
-   * su color. Lo que hay que tocar —"Hecha", empezar la sesión, la serie que
+   * Un champán cálido. Viene del logo anterior, un tridente; el de ahora (la S)
+   * es blanco y negro, y va con cualquier color. Lo que hay que tocar —"Hecha", empezar la sesión, la serie que
    * toca— se ve en oro sobre negro.
    */
   primary: '#A2968B',

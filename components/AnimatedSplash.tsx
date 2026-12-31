@@ -5,8 +5,8 @@ import { colors } from '../lib/theme';
 const NATIVE = Platform.OS !== 'web';
 
 /**
- * Animación breve de bienvenida al abrir la app: el logo de CALICO aparece
- * con un destello dorado, se asienta y todo se desvanece hacia la app.
+ * Animación breve de bienvenida al abrir la app: el logo, en su círculo negro,
+ * aparece con un destello, se asienta y todo se desvanece hacia la app.
  * Se muestra una vez por arranque. Llama a `onFinish` al terminar.
  */
 export function AnimatedSplash({ onFinish }: { onFinish: () => void }) {
@@ -78,8 +78,10 @@ const styles = StyleSheet.create({
     zIndex: 999,
   },
   logoWrap: {
-    borderRadius: 30,
-    // Halo dorado suave (se difumina en web/iOS; en Android queda plano).
+    // En círculo: con el halo alrededor, el negro del logo se lee como una
+    // pieza y no como un recuadro.
+    borderRadius: 75,
+    // Halo suave (se difumina en web/iOS; en Android queda plano).
     shadowColor: colors.primary,
     shadowOffset: { width: 0, height: 0 },
     shadowOpacity: 0.85,
@@ -87,8 +89,8 @@ const styles = StyleSheet.create({
     elevation: 24,
   },
   logo: {
-    width: 140,
-    height: 140,
-    borderRadius: 32,
+    width: 150,
+    height: 150,
+    borderRadius: 75,
   },
 });

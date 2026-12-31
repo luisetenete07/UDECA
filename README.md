@@ -317,10 +317,10 @@ editor de imagen o herramienta online tipo Canva/Figma):
 | `assets/android-icon-monochrome.png`  | 432×432    | Versión monocromo (Android 13+)       |
 | `assets/favicon.png`                  | 48×48      | Icono de pestaña en el navegador web  |
 
-Recomendación: usa tu logo del tridente en plata/blanco sobre fondo negro
-para que combine con el resto de la app. Después de reemplazar los
-archivos, reinicia el servidor (`npm start`) para que se regeneren los
-iconos.
+No se editan a mano: salen todas de `assets/logo-original.png` con
+`python3 scripts/hacer-logos.py` (también los iconos de la app web y el logo de
+los PDF). Si cambia el logo, da un nombre nuevo a los `public/sense-*.png`: con
+el mismo, los móviles enseñan el que tienen guardado.
 
 ## 10. Publicar (build)
 

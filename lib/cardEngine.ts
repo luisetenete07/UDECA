@@ -117,8 +117,8 @@ export const CARD_SCRIPT = `
 var W = 1080, H = 1350;
 var BG = '#000000';
 var ORO = '#A2968B';
-// SENSE va en el color del tridente (lib/marca.ts, COLOR_DEL_TRIDENTE).
-var TRIDENTE = '#E2DCD6';
+// SENSE va en el blanco del logo (lib/marca.ts, COLOR_DEL_LOGO).
+var BLANCO_DEL_LOGO = '#F5F5F5';
 var ORO_CLARO = '#C9BDB0';
 var TEXT = '#FFFFFF';
 var MUTED = '#ADADAD';
@@ -170,7 +170,7 @@ function drawFrame(ctx, logo) {
   ctx.stroke();
   ctx.textAlign = 'center';
   if (logo) ctx.drawImage(logo, W / 2 - 52, 44, 104, 104);
-  ctx.fillStyle = TRIDENTE;
+  ctx.fillStyle = BLANCO_DEL_LOGO;
   ctx.font = '600 54px ' + DISPLAY;
   ctx.fillText(marcaGrande(ctx), W / 2, 198);
   ctx.fillStyle = MUTED;
@@ -295,7 +295,7 @@ function drawRecord(ctx, data, logo) {
   ctx.stroke();
   ctx.textAlign = 'center';
   if (logo) ctx.drawImage(logo, W / 2 - 52, 44, 104, 104);
-  ctx.fillStyle = TRIDENTE;
+  ctx.fillStyle = BLANCO_DEL_LOGO;
   ctx.font = '600 54px ' + DISPLAY;
   ctx.fillText(marcaGrande(ctx), W / 2, 198);
   ctx.fillStyle = MUTED;
@@ -418,7 +418,7 @@ function drawMember(ctx, data, logo) {
 
   ctx.textAlign = 'center';
   if (logo) ctx.drawImage(logo, W / 2 - 46, 96, 92, 92);
-  ctx.fillStyle = TRIDENTE;
+  ctx.fillStyle = BLANCO_DEL_LOGO;
   ctx.font = '600 46px ' + DISPLAY;
   ctx.fillText(marcaGrande(ctx), W / 2, 244);
   ctx.fillStyle = MUTED;

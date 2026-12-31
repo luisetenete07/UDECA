@@ -7,7 +7,7 @@ import { colors, spacing } from '../lib/theme';
 export const BRAND_HEIGHT = 96;
 
 /**
- * La marca en la cabecera de la barra lateral de escritorio: el tridente,
+ * La marca en la cabecera de la barra lateral de escritorio: el logo,
  * SENSE y @luistenafit (components/MarcaDeLaApp.tsx).
  *
  * Va como fondo de la barra (`tabBarBackground`) porque la navegación no ofrece

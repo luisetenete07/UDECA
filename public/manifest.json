@@ -12,9 +12,9 @@
   "categories": ["health", "fitness", "sports"],
   "launch_handler": { "client_mode": "navigate-existing" },
   "icons": [
-    { "src": "tridente-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
-    { "src": "tridente-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
-    { "src": "tridente-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+    { "src": "sense-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "sense-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "sense-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
   ],
   "screenshots": [
     {

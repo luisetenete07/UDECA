@@ -1,15 +1,15 @@
 import React from 'react';
 import { Image, StyleSheet, View } from 'react-native';
 import { Text } from './Texto';
-import { ARROBA, COLOR_DEL_TRIDENTE, MARCA, MARCA_CORTA } from '../lib/marca';
+import { ARROBA, COLOR_DEL_LOGO, MARCA, MARCA_CORTA } from '../lib/marca';
 import { useLayout } from '../lib/responsive';
 import { colors, fonts, spacing } from '../lib/theme';
 
-/** Ancho entre alto del tridente recortado (assets/emblema.png). */
-const PROPORCION = 504 / 512;
+/** Ancho entre alto de la S recortada (assets/emblema.png). */
+const PROPORCION = 391 / 410;
 
 /**
- * La firma de la app arriba a la izquierda: el tridente, SENSE y, debajo,
+ * La firma de la app arriba a la izquierda: la S del logo, SENSE y, debajo,
  * @luistenafit.
  *
  * Lo pidió Luis tal cual: es su app, y lo primero que se lee al abrirla tiene
@@ -22,7 +22,8 @@ const PROPORCION = 504 / 512;
  */
 export function MarcaDeLaApp({ tamano = 'barra' }: { tamano?: 'barra' | 'movil' }) {
   const movil = tamano === 'movil';
-  const alto = movil ? 30 : 34;
+  // Tan alta como las dos líneas de texto: sus puntas finas se llevan parte.
+  const alto = movil ? 42 : 46;
   return (
     <View style={styles.fila} accessible accessibilityLabel={`${MARCA}, ${ARROBA}`}>
       <Image
@@ -65,7 +66,7 @@ const styles = StyleSheet.create({
     fontSize: 20,
     fontFamily: fonts.display,
     letterSpacing: 3.5,
-    color: COLOR_DEL_TRIDENTE,
+    color: COLOR_DEL_LOGO,
   },
   nombreMovil: { fontSize: 18, letterSpacing: 3 },
   arroba: {

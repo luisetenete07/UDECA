@@ -10,7 +10,7 @@ import { MacroCalculator } from './MacroCalculator';
 import { TextField } from './TextField';
 import type { Goal, MacroResult } from '../lib/nutritionCalc';
 import { Chip, ChipRow } from './Chip';
-import { colors, fonts, radius, shadows, spacing, typography } from '../lib/theme';
+import { colors, fonts, radius, spacing, typography } from '../lib/theme';
 
 /** Sugerencias rápidas de objetivo (calistenia) para el paso del onboarding. */
 const GOAL_SUGGESTIONS = [
@@ -195,7 +195,7 @@ export function Onboarding({
   return (
     <SafeAreaView style={styles.safe} edges={['top']}>
       <View style={styles.container}>
-        <Image source={require('../assets/icon.png')} style={styles.logo} resizeMode="contain" />
+        <Image source={require('../assets/emblema.png')} style={styles.logo} resizeMode="contain" />
 
         <FadeIn key={step} style={styles.slide}>
           <View style={styles.iconWrap}>
@@ -237,7 +237,8 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingBottom: 48,
   },
-  logo: { width: 64, height: 64, borderRadius: 16, marginBottom: spacing.xl, ...shadows.brillo },
+  // Sin fondo: un brillo aquí dibujaría un recuadro alrededor de la S.
+  logo: { width: 84, height: 84, marginBottom: spacing.xl },
   slide: { alignItems: 'center', minHeight: 240 },
   iconWrap: {
     width: 72,

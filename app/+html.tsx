@@ -24,7 +24,7 @@ export default function Root({ children }: PropsWithChildren) {
         <meta name="apple-mobile-web-app-title" content="SENSE" />
         <title>SENSE</title>
         <link rel="manifest" href={`${base}/manifest.json`} />
-        <link rel="apple-touch-icon" href={`${base}/tridente-180.png`} />
+        <link rel="apple-touch-icon" href={`${base}/sense-180.png`} />
 
         {/* Fondo negro inmediato para evitar el destello blanco al cargar. */}
         <style dangerouslySetInnerHTML={{ __html: backgroundStyle }} />

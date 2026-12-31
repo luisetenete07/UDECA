@@ -1,17 +1,17 @@
 import React from 'react';
 import { Image, StyleSheet, View } from 'react-native';
 import { Text } from './Texto';
-import { COLOR_DEL_TRIDENTE, FIRMA, MARCA, MARCA_ABAJO, MARCA_ARRIBA } from '../lib/marca';
+import { COLOR_DEL_LOGO, FIRMA, MARCA, MARCA_ABAJO, MARCA_ARRIBA } from '../lib/marca';
 import { colors, fonts, spacing } from '../lib/theme';
 
 /**
- * El logo: el tridente y, debajo, SENSE grande, en el color del tridente, y
+ * El logo: la S y, debajo, SENSE grande, en el blanco de la S, y
  * @luistenafit más pequeño. Lo mismo que se lee arriba a la izquierda dentro
  * de la app.
  */
-const TRIDENTE = require('../assets/emblema.png');
-/** Ancho entre alto del tridente recortado (assets/emblema.png). */
-const PROPORCION = 504 / 512;
+const EMBLEMA = require('../assets/emblema.png');
+/** Ancho entre alto de la S recortada (assets/emblema.png). */
+const PROPORCION = 391 / 410;
 export function Logo({ compact }: { compact?: boolean }) {
   return (
     <View
@@ -20,8 +20,8 @@ export function Logo({ compact }: { compact?: boolean }) {
       accessibilityLabel={MARCA}
     >
       <Image
-        source={TRIDENTE}
-        style={compact ? styles.tridenteCompact : styles.tridente}
+        source={EMBLEMA}
+        style={compact ? styles.emblemaCompact : styles.emblema}
         resizeMode="contain"
         accessibilityIgnoresInvertColors
       />
@@ -45,13 +45,15 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     marginBottom: spacing.md,
   },
-  tridente: { width: 64 * PROPORCION, height: 64, marginBottom: spacing.md },
-  tridenteCompact: { width: 44 * PROPORCION, height: 44, marginBottom: spacing.sm },
+  // Más alta de lo que parece hacer falta: las puntas de la S son muy finas y
+  // se llevan parte del alto.
+  emblema: { width: 104 * PROPORCION, height: 104, marginBottom: spacing.md },
+  emblemaCompact: { width: 68 * PROPORCION, height: 68, marginBottom: spacing.sm },
   arriba: {
     fontSize: 34,
     fontFamily: fonts.display,
     letterSpacing: 5,
-    color: COLOR_DEL_TRIDENTE,
+    color: COLOR_DEL_LOGO,
   },
   arribaCompact: { fontSize: 26, letterSpacing: 4 },
   abajo: {

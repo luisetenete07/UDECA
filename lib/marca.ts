@@ -39,11 +39,11 @@ export const ARROBA = '@luistenafit';
 export const MARCA_ABAJO = ARROBA;
 
 /**
- * El color del tridente (assets/emblema.png), medido en el propio dibujo.
+ * El blanco del logo (assets/emblema.png), medido en el propio dibujo.
  * SENSE va siempre en este color: lo pidió Luis, para que nombre y logo se
  * lean como una sola pieza y no como un dibujo y un rótulo puestos al lado.
  */
-export const COLOR_DEL_TRIDENTE = '#E2DCD6';
+export const COLOR_DEL_LOGO = '#F5F5F5';
 
 /** Quién firma: va debajo del nombre en las pantallas de entrada. */
 export const FIRMA = 'by Luis Tena';

@@ -153,14 +153,14 @@ console.log('\n4b · Es la app de Luis, y se nota');
 {
   /*
    * "Personaliza todo para mí. Soy Luis. Es mi app": arriba a la izquierda el
-   * tridente, SENSE y @luistenafit, y en los textos, Luis en vez de "tu
+   * logo, SENSE y @luistenafit, y en los textos, Luis en vez de "tu
    * entrenador". Una app de un solo coach que habla de "tu entrenador" suena
    * a plataforma de muchos.
    */
   const marca = lee('lib/marca.ts');
   ok('el usuario de Luis está apuntado', /export const ARROBA = '@luistenafit';/.test(marca));
   const firma = sinComentarios(lee('components/MarcaDeLaApp.tsx'));
-  ok('la firma lleva el tridente, SENSE y @luistenafit',
+  ok('la firma lleva el logo, SENSE y @luistenafit',
     /emblema\.png/.test(firma) && /\{MARCA_CORTA\}/.test(firma) && /\{ARROBA\}/.test(firma));
   ok('en la barra lateral del ordenador', /<MarcaDeLaApp \/>/.test(sinComentarios(lee('components/SidebarBrand.tsx'))));
   ok('sin el rol de la cuenta debajo', !/rotuloDelRol/.test(lee('components/SidebarBrand.tsx')));

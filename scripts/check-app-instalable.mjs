@@ -62,20 +62,20 @@ console.log('\nQue la app se pueda instalar en el ordenador');
 console.log('\nQue se instale con el icono de ahora, no con uno guardado');
 {
   /*
-   * Al cambiar el logo al tridente, los ficheros se llamaban igual que los
-   * del logo de antes (icon-192.png...). El service worker los servía de su
+   * Una vez, al cambiar de logo, los ficheros se llamaban igual que los del
+   * logo de antes (icon-192.png...). El service worker los servía de su
    * caché y el navegador también los tenía guardados: quien borraba la app y
    * la volvía a añadir podía seguir viendo el logo viejo. Con otro nombre no
    * hay copia guardada que valga.
    */
   const m = JSON.parse(lee('public/manifest.json'));
-  ok('los iconos llevan el nombre del tridente', (m.icons ?? []).every((i) => /^tridente-\d+\.png$/.test(i.src)));
+  ok('los iconos llevan el nombre del logo de ahora', (m.icons ?? []).every((i) => /^sense-\d+\.png$/.test(i.src)));
   ok('ya no quedan los iconos con el nombre de antes',
-    ['icon-180.png', 'icon-192.png', 'icon-512.png'].every((f) => !existsSync(new URL(`../public/${f}`, import.meta.url))));
+    ['icon', 'tridente'].flatMap((n) => [180, 192, 512].map((l) => `${n}-${l}.png`)).every((f) => !existsSync(new URL(`../public/${f}`, import.meta.url))));
 
   const html = lee('app/+html.tsx');
   const toque = html.match(/rel="apple-touch-icon" href=\{`\$\{base\}\/([^`]+)`\}/)?.[1];
-  ok('el icono del iPhone es el del tridente', toque === 'tridente-180.png', String(toque));
+  ok('el icono del iPhone es el del logo de ahora', toque === 'sense-180.png', String(toque));
   ok('y existe', !!toque && existsSync(new URL(`../public/${toque}`, import.meta.url)));
 
   const sw = lee('public/sw.js');
