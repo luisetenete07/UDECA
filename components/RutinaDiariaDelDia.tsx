@@ -2,7 +2,6 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { AppState, Platform, Pressable, StyleSheet, View } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useKeepAwake } from 'expo-keep-awake';
-import { LinearGradient } from 'expo-linear-gradient';
 import * as Haptics from 'expo-haptics';
 import { Text } from './Texto';
 import { frase, t } from '../lib/idioma';
@@ -50,7 +49,7 @@ import {
   tiempoDeHoy,
   todoPorTiempo,
 } from '../lib/rutinaDiaria';
-import { colors, fonts, gradients, radius, spacing, tabularNums, typography } from '../lib/theme';
+import { colors, fonts, radius, spacing, tabularNums, typography } from '../lib/theme';
 import type { CronoDiario } from '../lib/rutinaDiaria';
 import type { DiaDeRutinaDiaria, RutinaDiaria, UserProfile } from '../lib/types';
 
@@ -318,32 +317,14 @@ export function RutinaDiariaDelDia({ profile }: { profile: UserProfile | null })
 
   return (
     /*
-     * NO ES UNA TARJETA MÁS, Y TIENE QUE NOTARSE.
+     * LO DE CADA DÍA, DEBAJO DE LO DE HOY.
      *
-     * Era una `Card` igual que las otras cinco del inicio —mismo fondo, mismo
-     * borde, mismo todo— y se perdía entre ellas. El problema no es que
-     * estuviera fea: es que esto se hace TODOS los días, y lo que se hace
-     * todos los días es justo lo que se olvida cuando no se ve.
-     *
-     * Lleva degradado propio, pero NO el de la sesión de hoy. Con el mismo
-     * dorado en diagonal las dos tarjetas se leían como una sola, y no lo son:
-     * una es la sesión y esta lo que se reparte por el día. Plata, desde la
-     * esquina contraria, y el oro solo en lo que se marca.
+     * Aparte de la sesión, que se hace una vez, esto se reparte por el día: va
+     * en su propia sección, con su nombre en grande y cada ejercicio en una
+     * línea. Sin caja, como el resto de la app del alumno.
      */
-    <LinearGradient
-      colors={gradients.diario}
-      start={{ x: 1, y: 0 }}
-      end={{ x: 0, y: 1 }}
-      style={styles.tarjeta}
-    >
+    <View style={styles.tarjeta}>
       <View style={styles.cabecera}>
-        <View style={[styles.icono, !SOLO_VER && p.completa && styles.iconoHecho]}>
-          <Ionicons
-            name={!SOLO_VER && p.completa ? 'checkmark' : 'repeat'}
-            size={19}
-            color={!SOLO_VER && p.completa ? colors.onPrimary : colors.primaryBright}
-          />
-        </View>
         <View style={{ flex: 1, minWidth: 0 }}>
           {/* El rótulo dice QUÉ ES esto antes de decir cómo se llama. El nombre
               lo pone el entrenador y puede ser cualquier cosa ("KFOU2", "Mi
@@ -629,40 +610,21 @@ export function RutinaDiariaDelDia({ profile }: { profile: UserProfile | null })
         profile={profile}
         onCerrar={() => setVideo(null)}
       />
-    </LinearGradient>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
   tarjeta: {
-    marginBottom: spacing.md,
-    gap: spacing.sm,
-    borderRadius: radius.lg,
-    borderWidth: 1,
-    borderColor: colors.hairlineSilver,
-    padding: spacing.lg,
+    borderTopWidth: 1,
+    borderTopColor: colors.hairlineFaint,
+    paddingTop: spacing.md,
+    paddingBottom: spacing.sm,
+    gap: spacing.xs,
   },
   cabecera: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm + 2 },
-  icono: {
-    width: 40,
-    height: 40,
-    borderRadius: radius.full,
-    backgroundColor: colors.primaryMuted,
-    borderWidth: 1,
-    borderColor: colors.hairline,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  // Completo: el círculo se rellena. Es la recompensa del día, y es lo único
-  // de la tarjeta que cambia de color entero.
-  iconoHecho: { backgroundColor: colors.primary, borderColor: colors.primary },
-  rotulo: {
-    ...typography.label,
-    color: colors.primary,
-    textTransform: 'uppercase',
-    fontSize: 10,
-  },
-  titulo: { ...typography.h3, color: colors.text, marginTop: 2 },
+  rotulo: { ...typography.small, color: colors.textMuted },
+  titulo: { ...typography.h2, color: colors.text },
   texto: { ...typography.small, color: colors.textMuted },
   // La cuenta, en dos tamaños: lo hecho manda y el total acompaña. Alineados
   // por la base para que no bailen entre sí.
@@ -671,7 +633,7 @@ const styles = StyleSheet.create({
     ...typography.h1,
     color: colors.primaryBright,
   },
-  raya: { height: 1, backgroundColor: colors.border, marginTop: spacing.xs },
+  raya: { height: 1, backgroundColor: colors.hairlineFaint, marginTop: spacing.xs },
   deTotal: {
     ...typography.small,
     color: colors.textMuted,

@@ -1,39 +1,31 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { t, frase  } from '../../lib/idioma';
-import { diaLargo, diaMes, diaYMes, esHoy, inicioDelDia } from '../../lib/fechas';
-import { datosDelWidget, guardarDatosDelWidget } from '../../lib/widgetHoy';
-import { TarjetaDeLlamada } from '../../components/TarjetaDeLlamada';
-import { MarcaDeLaAppEnMovil } from '../../components/MarcaDeLaApp';
-import { getAjustesLlamadas, getLlamadasDelAlumno } from '../../lib/firestore/llamadas';
-import { getAvisosDelAlumno } from '../../lib/firestore/avisos';
-import { avisosSinVer } from '../../lib/avisosDelPlan';
-import type { AjustesLlamadas, Llamada } from '../../lib/llamadas';
-import { LlamadaGrupalFijada } from '../../components/LlamadaGrupalFijada';
-import { CronoDeDescanso } from '../../components/CronoDeDescanso';
-import { getLlamadasGrupales } from '../../lib/firestore/llamadasGrupales';
-import { fijadasAhora, grupalesSinVer, type LlamadaGrupal } from '../../lib/llamadaGrupal';
-import { unido } from '../../lib/texto';
+import { Pressable, StyleSheet, View } from 'react-native';
 import { useFocusEffect, useRouter } from 'expo-router';
-import { Platform, Pressable, StyleSheet, View } from 'react-native';
-import { Text } from '../../components/Texto';
-import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Ionicons } from '@expo/vector-icons';
-import { LinearGradient } from 'expo-linear-gradient';
+import { Text } from '../../components/Texto';
 import { Avatar } from '../../components/Avatar';
-import { Card } from '../../components/Card';
-import { DashboardSkeleton } from '../../components/Skeleton';
-import { ProgressBar } from '../../components/ProgressBar';
-import { CountUp } from '../../components/CountUp';
+import { Button } from '../../components/Button';
+import { Cinta } from '../../components/Cinta';
+import { CronoDeDescanso } from '../../components/CronoDeDescanso';
 import { FadeIn } from '../../components/FadeIn';
-import { ProgressRing } from '../../components/ProgressRing';
-import { ScreenContainer } from '../../components/ScreenContainer';
-import { StatTile } from '../../components/StatTile';
-import { WeekStrip } from '../../components/WeekStrip';
-import { RegistrarOtroDia } from '../../components/RegistrarOtroDia';
+import { LlamadaGrupalFijada } from '../../components/LlamadaGrupalFijada';
+import { MarcaDeLaAppEnMovil } from '../../components/MarcaDeLaApp';
 import { RutinaDiariaDelDia } from '../../components/RutinaDiariaDelDia';
-import { ObjetivosDelAlumno } from '../../components/ObjetivosDelAlumno';
+import { ScreenContainer } from '../../components/ScreenContainer';
+import { SemanaEnCinta } from '../../components/SemanaEnCinta';
+import { DashboardSkeleton } from '../../components/Skeleton';
+import { showToast } from '../../components/Toast';
+import { abrirApuntar, useApuntar } from '../../lib/apuntarStore';
 import { useAuth } from '../../lib/auth-context';
-import { getActiveRoutineForClient } from '../../lib/firestore/routines';
+import type { AnclaDelAlumno } from '../../lib/ciclo';
+import { coachingDe } from '../../lib/coaching';
+import { anclaDelAlumno } from '../../lib/cycleAnchor';
+import { nombreDeCiclo, planCalendar, planSummary } from '../../lib/cyclePlan';
+import { activeCycle, cycleWeekInfo } from '../../lib/cycleStats';
+import { estaHecho, semanaDe } from '../../lib/diasHechos';
+import { cuentaDelDia, diaTerminado } from '../../lib/entrenoDelDia';
+import { diaLargo, diaYMes, inicioDeLaSemana, inicioDelDia } from '../../lib/fechas';
+import { getCyclesForClientSelf } from '../../lib/firestore/cycles';
 import {
   getHabitLogsForClient,
   getHabitsForClient,
@@ -41,32 +33,29 @@ import {
   todayStart,
   unlogHabit,
 } from '../../lib/firestore/habits';
+import { getLlamadasGrupales } from '../../lib/firestore/llamadasGrupales';
+import { getActiveRoutineForClient } from '../../lib/firestore/routines';
+import { reportClientPayment } from '../../lib/firestore/users';
 import { getWeightLogsForClient } from '../../lib/firestore/weightLogs';
 import { getWorkoutLogsForClient } from '../../lib/firestore/workoutLogs';
-import { flushPendingWorkouts } from '../../lib/offlineQueue';
-import { getCached, setCached } from '../../lib/screenCache';
-import { currentStreak, sessionsThisWeek as weekSessions, trainingDays } from '../../lib/stats';
-import { flexLabel, resolveTodaySession } from '../../lib/schedule';
-import { queVeElAlumno } from '../../lib/visibilidad';
+import { esGtg, objetivoDelDia } from '../../lib/gtg';
+import { frase, t } from '../../lib/idioma';
 import { textoIntensidad } from '../../lib/intensidad';
-import { entrenoDeHoy, esGtg, objetivoDelDia, progresoGtg, textoDelDia } from '../../lib/gtg';
-import { SE_APUNTA_EL_ENTRENO } from '../../lib/modoDeEntreno';
-import { getCyclesForClientSelf } from '../../lib/firestore/cycles';
-import { getUserProfile, reportClientPayment } from '../../lib/firestore/users';
-import { coachingDe } from '../../lib/coaching';
-import { notifyUser } from '../../lib/notifications';
-import { showToast } from '../../components/Toast';
-import { activeCycle, computeCycleStats, cycleWeekInfo } from '../../lib/cycleStats';
-import { nombreDeCiclo, planCalendar, planSummary } from '../../lib/cyclePlan';
-import { anclaDelAlumno } from '../../lib/cycleAnchor';
-import type { AnclaDelAlumno } from '../../lib/ciclo';
-import { diasDePausa, diasQueQuedan, pausaActiva } from '../../lib/pausa';
-import { cancelarAvisosOlvido, programarAvisosDeGrupales, programarAvisosOlvido } from '../../lib/notifications';
-import { fonts, colors, gradients, radius, shadows, spacing, typography } from '../../lib/theme';
+import { fijadasAhora, type LlamadaGrupal } from '../../lib/llamadaGrupal';
+import { useDiasHechos } from '../../lib/marcarDia';
+import { cancelarAvisosOlvido, notifyUser, programarAvisosDeGrupales } from '../../lib/notifications';
+import { objetivosDe } from '../../lib/objetivos';
+import { flushPendingWorkouts } from '../../lib/offlineQueue';
+import { diasQueQuedan, pausaActiva } from '../../lib/pausa';
+import { flexLabel, resolveSessionFor, resolveTodaySession } from '../../lib/schedule';
+import { getCached, setCached } from '../../lib/screenCache';
+import { leerSeriesDeHoy } from '../../lib/seriesDeHoy';
+import { unido } from '../../lib/texto';
+import { queVeElAlumno } from '../../lib/visibilidad';
+import { datosDelWidget, guardarDatosDelWidget } from '../../lib/widgetHoy';
+import { colors, fonts, spacing, typography } from '../../lib/theme';
 import {
   CYCLE_LEVEL_LABEL,
-  todayWeekday,
-  WEEKDAY_NAMES,
   type Habit,
   type HabitLog,
   type Routine,
@@ -74,7 +63,6 @@ import {
   type WeightLog,
   type WorkoutLog,
 } from '../../lib/types';
-
 
 interface ClientDashData {
   routine: Routine | null;
@@ -85,10 +73,25 @@ interface ClientDashData {
   cycleAnchor: AnclaDelAlumno | null;
 }
 
-export default function ClientDashboard() {
+/**
+ * HOY: QUÉ TOCA, Y EMPEZAR.
+ *
+ * Luis pidió una app más cómoda, y lo primero que fallaba era saber qué toca
+ * hoy: la portada tenía cuatro bloques compitiendo. Ahora contesta a eso en
+ * una sola cosa enorme —el nombre del día— con un solo botón debajo. Después,
+ * de más a menos urgente y sin cajas: la semana dibujada como la cinta del
+ * logo, lo de cada día y el próximo objetivo en una línea.
+ *
+ * Por delante del día solo va lo que tiene fecha y se pasa si no se ve: su
+ * renovación y la llamada grupal. Los cambios del plan y reservar llamada
+ * están en la pestaña "Luis"; apuntar, en el "+" del menú.
+ */
+export default function HoyScreen() {
   const { profile, refreshProfile } = useAuth();
-  const [reporting, setReporting] = useState(false);
   const router = useRouter();
+  const { guardado } = useApuntar();
+  const diasHechos = useDiasHechos();
+  const [reporting, setReporting] = useState(false);
   // Pinta al instante lo último conocido (caché de sesión) y refresca detrás.
   const cacheKey = `client-dash-${profile?.uid ?? ''}`;
   const cached = getCached<ClientDashData>(cacheKey);
@@ -100,27 +103,27 @@ export default function ClientDashboard() {
   const [cycleAnchor, setCycleAnchor] = useState<AnclaDelAlumno | null>(cached?.cycleAnchor ?? null);
   const [loading, setLoading] = useState(cached === undefined);
   const [refreshing, setRefreshing] = useState(false);
-  // Ciclo en curso (si el coach usa planificación). Best-effort: si las reglas
-  // de ciclos aún no están publicadas, la consulta falla en silencio y no se
-  // muestra la tarjeta — nunca rompe el resto del inicio.
   const [cycles, setCycles] = useState<TrainingCycle[]>([]);
-  const [activeCyc, setActiveCyc] = useState<TrainingCycle | null>(null);
+  /** Series que lleva hoy, para que el botón diga "Seguir" y no "Empezar". */
+  const [llevaHoy, setLlevaHoy] = useState<{ hechas: number; total: number } | null>(null);
 
   const load = useCallback(
     async (isActive?: () => boolean) => {
       if (!profile) return;
       // Sube entrenos que quedaron pendientes por falta de conexión.
       await flushPendingWorkouts().catch(() => {});
-      const [routineData, weightData, workoutData, habitData, habitLogData] =
-        await Promise.all([
-          getActiveRoutineForClient(profile.uid),
-          getWeightLogsForClient(profile.uid),
-          getWorkoutLogsForClient(profile.uid),
-          getHabitsForClient(profile.uid),
-          getHabitLogsForClient(profile.uid),
-        ]);
+      const [routineData, weightData, workoutData, habitData, habitLogData] = await Promise.all([
+        getActiveRoutineForClient(profile.uid),
+        getWeightLogsForClient(profile.uid),
+        getWorkoutLogsForClient(profile.uid),
+        getHabitsForClient(profile.uid),
+        getHabitLogsForClient(profile.uid),
+      ]);
       const anchor = routineData ? await anclaDelAlumno(routineData.id, profile) : null;
+      const deHoy = resolveTodaySession(routineData, { alumno: anchor, pausas: profile.planPauses }).day;
+      const series = deHoy ? await leerSeriesDeHoy(deHoy.id) : {};
       if (isActive && !isActive()) return;
+      setLlevaHoy(deHoy && !diaTerminado(deHoy.exercises, series) ? cuentaDelDia(deHoy.exercises, series) : null);
       setCycleAnchor(anchor);
       setRoutine(routineData);
       setWeightLogs(weightData);
@@ -137,31 +140,13 @@ export default function ClientDashboard() {
       } satisfies ClientDashData);
       setLoading(false);
       setRefreshing(false);
-
-      /*
-       * Reprograma los avisos de "se te ha olvidado subir el entreno".
-       *
-       * Va aquí y no en una pantalla de ajustes porque un aviso local solo se
-       * puede programar con la app abierta, y el día que hace falta avisar es
-       * justo aquel en que el alumno NO la abre. Cada vez que entra se dejan
-       * puestos los de los próximos días de entreno; al registrar una sesión se
-       * cancelan los de ese día.
-       *
-       * Es idempotente: borra los anteriores y los vuelve a poner enteros.
-       */
-      // Sin entreno en directo (lib/modoDeEntreno.ts) no hay sesión que
-      // registrar, y el aviso insistiría cada día de entreno hasta las 22:00.
-      if (SE_APUNTA_EL_ENTRENO && profile.missedWorkoutRemindersEnabled) {
-        const entrenoHoy = workoutData.some((l) => esHoy(l.date));
-        programarAvisosOlvido(routineData, entrenoHoy, profile.reminderHour ?? 18, {
-          alumno: anchor,
-          pausas: profile.planPauses,
-        }).catch(() => {});
-      } else {
-        cancelarAvisosOlvido().catch(() => {});
-      }
+      // Los avisos de "se te ha olvidado subir el entreno" eran de cuando se
+      // apuntaba cada uno (lib/modoDeEntreno.ts): si queda alguno puesto, fuera.
+      cancelarAvisosOlvido().catch(() => {});
     },
-    [profile, cacheKey]
+    // `guardado`: al apuntar algo desde el "+", se vuelve a mirar.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [profile, cacheKey, guardado]
   );
 
   useFocusEffect(
@@ -178,38 +163,18 @@ export default function ClientDashboard() {
   );
 
   // Ciclo en curso (best-effort). Si las reglas de ciclos aún no están
-  // publicadas, la consulta falla en silencio y no se muestra la tarjeta.
+  // publicadas, la consulta falla en silencio y no se dice en qué fase va.
   useEffect(() => {
     if (!profile) return;
     getCyclesForClientSelf(profile.uid)
-      .then((cs) => {
-        setCycles(cs);
-        setActiveCyc(activeCycle(cs));
-      })
+      .then(setCycles)
       .catch(() => {});
   }, [profile]);
 
-  // Las llamadas 1:1 con su entrenador (lib/llamadas.ts): aparte y sin
-  // bloquear nada, porque la tarjeta solo sale si su plan las incluye.
-  const [llamadas, setLlamadas] = useState<{ ajustes: AjustesLlamadas; mias: Llamada[] } | null>(null);
-  useFocusEffect(
-    useCallback(() => {
-      const trainerId = profile?.trainerId;
-      if (!trainerId || !profile) return;
-      let vivo = true;
-      Promise.all([getAjustesLlamadas(trainerId), getLlamadasDelAlumno(profile.uid, trainerId)])
-        .then(([ajustes, mias]) => vivo && setLlamadas({ ajustes, mias }))
-        .catch(() => {});
-      return () => {
-        vivo = false;
-      };
-    }, [profile])
-  );
-
   /*
-   * Las llamadas grupales de su entrenador (lib/llamadaGrupal.ts): las que le
-   * tocan ya salen fijadas arriba, y su móvil programa los avisos (el día que
-   * empiezan a estar fijadas y una hora antes). Aparte y sin bloquear nada.
+   * Las llamadas grupales de Luis (lib/llamadaGrupal.ts): las que le tocan
+   * salen fijadas arriba, y su móvil programa los avisos (el día que empiezan
+   * a estar fijadas y una hora antes). Aparte y sin bloquear nada.
    */
   const [grupales, setGrupales] = useState<LlamadaGrupal[]>([]);
   useFocusEffect(
@@ -230,26 +195,7 @@ export default function ClientDashboard() {
     }, [profile?.trainerId])
   );
   const grupalesFijadas = fijadasAhora(grupales);
-
-  /*
-   * La campana: cuántas notificaciones no ha visto (los cambios que su
-   * entrenador ha hecho en su plan, y las llamadas grupales que le han
-   * llegado). Aparte y sin bloquear nada: si falla, la campana sale sin punto.
-   */
-  const [delPlanSinVer, setSinVer] = useState(0);
-  const sinVer = delPlanSinVer + grupalesSinVer(grupales, profile?.avisosVistos);
-  useFocusEffect(
-    useCallback(() => {
-      if (!profile) return;
-      let vivo = true;
-      getAvisosDelAlumno(profile.uid)
-        .then((avisos) => vivo && setSinVer(avisosSinVer(avisos, profile.avisosVistos)))
-        .catch(() => {});
-      return () => {
-        vivo = false;
-      };
-    }, [profile])
-  );
+  const hoyHecho = estaHecho(diasHechos);
 
   // El widget "Hoy" de la pantalla del móvil (Android, lib/widgetHoy.ts): se
   // le deja apuntado lo de hoy cada vez que cambia algo aquí.
@@ -262,13 +208,13 @@ export default function ClientDashboard() {
         dia: hoy,
         sinPlan: !routine,
         enPausa: !!pausaActiva(profile.planPauses),
-        hecho: workoutLogs.some((l) => inicioDelDia(l.date) === hoy),
+        hecho: hoyHecho || workoutLogs.some((l) => inicioDelDia(l.date) === hoy),
         descanso: sesion.isRest,
         nombreDelDia: sesion.day?.name,
         ejercicios: sesion.day?.exercises.length,
       })
     ).catch(() => {});
-  }, [loading, profile, routine, cycleAnchor, workoutLogs]);
+  }, [loading, profile, routine, cycleAnchor, workoutLogs, hoyHecho]);
 
   if (loading)
     return (
@@ -277,131 +223,147 @@ export default function ClientDashboard() {
       </ScreenContainer>
     );
 
-  const sessions = weekSessions(workoutLogs);
-  /*
-   * Pausa del plan (lesión, viaje, una semana imposible). Toca tres cosas:
-   *
-   *  - La racha: los días de pausa entran como descanso, así que ni cuentan ni
-   *    rompen. Es la misma puerta que ya usaba el modo Sensaciones.
-   *  - El ciclo: el ancla se desplaza tantos días como se lleve en pausa, que
-   *    es la forma de decirle "esos días no han pasado". Al volver se retoma el
-   *    día que se dejó.
-   *  - Lo que se propone hoy: durante la pausa, nada.
-   */
   const enPausa = pausaActiva(profile?.planPauses);
   const ciclo = { alumno: cycleAnchor, pausas: profile?.planPauses };
-  // Sin apuntar cada entreno, la racha contaría solo los días con marca:
-  // diría que no entrena quien entrena todos los días (lib/modoDeEntreno.ts).
-  const streak = !SE_APUNTA_EL_ENTRENO ? 0 : currentStreak(workoutLogs, {
-    routine,
-    cycleAnchor,
-    pausas: profile?.planPauses,
-    restDays: [...(profile?.flexRestDays ?? []), ...diasDePausa(profile?.planPauses)],
-  });
   // Qué toca hoy según el modo (semanal o Método REIN TENA por ciclo).
-  const sesionDelPlan = resolveTodaySession(routine, ciclo);
-  const todaySession = enPausa
-    ? { day: null, isRest: false, optionalRest: false }
-    : sesionDelPlan;
-  const todaysDay = todaySession.day;
-  const restDay = todaySession.isRest;
-  const optionalRest = todaySession.optionalRest;
-  const nextDay = todaySession.day;
-  const isCycle = routine?.schedule === 'cycle';
-  // Grease the groove: la tarjeta de hoy no es "empezar sesión" sino "cuántas
-  // series llevas", porque a esta pantalla se vuelve seis veces al día.
-  const esModoGtg = esGtg(routine);
-  const progresoDelDia = esModoGtg && SE_APUNTA_EL_ENTRENO
-    ? progresoGtg(routine, entrenoDeHoy(workoutLogs, routine!.id))
-    : null;
+  const sesion = resolveTodaySession(routine, ciclo);
+  const dia = enPausa ? null : sesion.day;
+  const esFlex = routine?.schedule === 'flex';
 
+  /*
+   * LO QUE SE LEE EN GRANDE. Una sola cosa, en todos los casos: el día que
+   * toca, o que hoy se descansa, o que el plan está en pausa.
+   */
+  const portada = (() => {
+    if (!routine) {
+      return { antes: null, grande: t('Sin rutina aún'), detalle: t('Luis te la asignará pronto.'), boton: null };
+    }
+    if (enPausa) {
+      return {
+        antes: t('Plan en pausa'),
+        grande: t('Hoy, nada'),
+        detalle:
+          diasQueQuedan(enPausa) === 1
+            ? t('Último día. Mañana vuelves al plan.')
+            : frase`Quedan ${diasQueQuedan(enPausa)} días. Vuelves el ${diaLargo(enPausa.hasta + 24 * 60 * 60 * 1000)}.`,
+        boton: null,
+      };
+    }
+    if (esFlex) {
+      return {
+        antes: t('Hoy'),
+        grande: t('Tú eliges'),
+        detalle: flexLabel(routine.scheduleLabel, 'Rutina personalizada'),
+        boton: t('Elegir qué entreno'),
+      };
+    }
+    if (sesion.optionalRest) {
+      return {
+        antes: t('Hoy'),
+        grande: t('Descanso opcional'),
+        detalle: t('Tú eliges: descansar o reiniciar el ciclo en el Día 1.'),
+        boton: t('Decidir'),
+      };
+    }
+    if (sesion.isRest || !dia) {
+      return {
+        antes: t('Hoy'),
+        grande: t('Descanso'),
+        detalle: t('Hoy no toca sesión. Recupera y vuelve con todo.'),
+        boton: null,
+      };
+    }
+    const intensidad = queVeElAlumno(routine).intensidad ? textoIntensidad(dia, routine.schedule) : '';
+    const gtg = esGtg(routine) || esGtg(routine, dia);
+    return {
+      antes: sesion.cycleLabel ? frase`Hoy · ${sesion.cycleLabel}` : t('Hoy toca'),
+      grande: dia.name || t('Entreno'),
+      detalle: unido(
+        gtg
+          ? frase`${objetivoDelDia(routine, dia)} series sueltas a lo largo del día`
+          : dia.exercises.length === 1
+            ? t('1 ejercicio')
+            : frase`${dia.exercises.length} ejercicios`,
+        intensidad && frase`Intensidad ${intensidad}`
+      ),
+      boton: gtg
+        ? t('Ver el programa')
+        : llevaHoy && llevaHoy.hechas > 0
+          ? frase`Seguir · ${llevaHoy.hechas} de ${llevaHoy.total} series`
+          : t('Empezar a entrenar'),
+    };
+  })();
+
+  /*
+   * LA SEMANA: lo que ha entrenado y lo que le queda. Qué toca cada día sale
+   * del mismo sitio que lo de hoy (lib/schedule.ts), así que vale igual para
+   * un plan por días de la semana que para uno por ciclos.
+   */
+  const semana = semanaDe(inicioDeLaSemana(Date.now()), diasHechos, (ts) => {
+    if (!routine || esFlex) return false;
+    const s = resolveSessionFor(routine, ts, ciclo);
+    return !!s.day && !s.isRest && !s.optionalRest;
+  });
+  // En qué parte del plan va ("Intensificación · Semana 6 de 8"), si Luis lo planificó.
+  const fase = (() => {
+    const actual = activeCycle(cycles);
+    if (!actual) return null;
+    const bloque = actual.parentId ? (cycles.find((c) => c.id === actual.parentId) ?? null) : null;
+    const raiz = bloque?.parentId ? (cycles.find((c) => c.id === bloque.parentId) ?? bloque) : bloque;
+    const plan = raiz ? planSummary(planCalendar(raiz, cycles, workoutLogs)) : null;
+    const va =
+      plan && plan.totalWeeks > 0 && plan.week > 0
+        ? { week: plan.week, totalWeeks: plan.totalWeeks }
+        : cycleWeekInfo(actual);
+    return {
+      texto: unido(
+        bloque ? nombreDeCiclo(bloque.name) : CYCLE_LEVEL_LABEL[actual.level],
+        va.totalWeeks ? frase`Semana ${va.week} de ${va.totalWeeks}` : frase`Semana ${va.week}`,
+        actual.isDeload ? t('descarga') : null
+      ),
+      objetivo: actual.goal || bloque?.goal || raiz?.goal || '',
+    };
+  })();
 
   const today = todayStart();
-  const todayLogByHabit = new Map(
-    habitLogs.filter((l) => l.day === today).map((l) => [l.habitId, l])
-  );
-
-  const habitosHechos = habits.filter((h) => todayLogByHabit.has(h.id)).length;
-
+  const todayLogByHabit = new Map(habitLogs.filter((l) => l.day === today).map((l) => [l.habitId, l]));
   const toggleHabit = async (habit: Habit) => {
     const existing = todayLogByHabit.get(habit.id);
     if (existing) {
       setHabitLogs((prev) => prev.filter((l) => l.id !== existing.id));
       await unlogHabit(existing.id);
-    } else {
-      const optimistic: HabitLog = {
-        id: `tmp-${habit.id}`,
-        trainerId: habit.trainerId,
-        clientId: habit.clientId,
-        habitId: habit.id,
-        day: today,
-        createdAt: Date.now(),
-      };
-      setHabitLogs((prev) => [...prev, optimistic]);
-      const newId = await logHabitToday({
-        trainerId: habit.trainerId,
-        clientId: habit.clientId,
-        habitId: habit.id,
-      });
-      setHabitLogs((prev) =>
-        prev.map((l) => (l.id === optimistic.id ? { ...l, id: newId } : l))
-      );
+      return;
     }
+    const optimistic: HabitLog = {
+      id: `tmp-${habit.id}`,
+      trainerId: habit.trainerId,
+      clientId: habit.clientId,
+      habitId: habit.id,
+      day: today,
+      createdAt: Date.now(),
+    };
+    setHabitLogs((prev) => [...prev, optimistic]);
+    const newId = await logHabitToday({
+      trainerId: habit.trainerId,
+      clientId: habit.clientId,
+      habitId: habit.id,
+    });
+    setHabitLogs((prev) => prev.map((l) => (l.id === optimistic.id ? { ...l, id: newId } : l)));
   };
 
-  /*
-   * LA SEMANA, CON UN SOLO NÚMERO.
-   *
-   * Había dos tarjetas contando la semana con números distintos: la del bloque
-   * del plan ("0/4 sesiones") y la de la semana ("0/3"). La segunda contaba
-   * los días de la rutina, también los de descanso. Ahora es una tarjeta: si
-   * el entrenador planificó ESTA semana (un microciclo de 7 días o menos con
-   * sus sesiones), manda lo suyo; si no, los días de la rutina que se entrenan.
-   */
-  const semanaDelPlan = (() => {
-    if (!activeCyc) return null;
-    const bloque = activeCyc.parentId ? (cycles.find((c) => c.id === activeCyc.parentId) ?? null) : null;
-    const raiz = bloque?.parentId ? (cycles.find((c) => c.id === bloque.parentId) ?? bloque) : bloque;
-    const plan = raiz ? planSummary(planCalendar(raiz, cycles, workoutLogs)) : null;
-    const wk =
-      plan && plan.totalWeeks > 0 && plan.week > 0
-        ? { week: plan.week, totalWeeks: plan.totalWeeks }
-        : cycleWeekInfo(activeCyc);
-    const dias =
-      activeCyc.startDate && activeCyc.endDate
-        ? Math.round((activeCyc.endDate - activeCyc.startDate) / 86_400_000) + 1
-        : null;
-    const deUnaSemana = dias !== null && dias <= 7 && (activeCyc.targetSessions ?? 0) > 0;
-    return {
-      fase: bloque ? nombreDeCiclo(bloque.name) : CYCLE_LEVEL_LABEL[activeCyc.level],
-      semana: wk,
-      descarga: !!activeCyc.isDeload,
-      objetivo: activeCyc.goal || bloque?.goal || raiz?.goal || '',
-      sesiones: deUnaSemana ? computeCycleStats(activeCyc, workoutLogs).sessionsDone : null,
-      meta: deUnaSemana ? activeCyc.targetSessions! : null,
-    };
-  })();
-  const diasDeEntreno = routine?.days.filter((d) => !d.isRest && !d.optionalRest).length ?? 0;
-  const targetSessions = semanaDelPlan?.meta ?? diasDeEntreno;
-  const sessionsSemana = semanaDelPlan?.sesiones ?? sessions;
-  const weekProgress = targetSessions > 0 ? Math.min(sessionsSemana / targetSessions, 1) : 0;
+  // Los primeros pasos, hasta que estén hechos: cada uno en su línea.
+  const primerosPasos = [
+    {
+      key: 'photo',
+      label: 'Sube tu foto de perfil',
+      hecho: Boolean(profile?.photoURL),
+      ir: () => router.push('/(client)/profile'),
+    },
+    { key: 'weight', label: 'Registra tu peso inicial', hecho: weightLogs.length > 0, ir: () => abrirApuntar() },
+  ].filter((p) => !p.hecho);
 
-  // Checklist de bienvenida: se oculta cuando está todo completado.
-  const firstSteps = [
-    { key: 'photo', label: 'Sube tu foto de perfil', done: Boolean(profile?.photoURL), go: '/(client)/profile' as const },
-    { key: 'weight', label: 'Registra tu peso inicial', done: weightLogs.length > 0, go: '/(client)/progress?tab=nutricion' as const },
-    // Sin entreno en directo, el primer paso es conocer el programa: no hay
-    // un "primer entreno" que completar en la app.
-    SE_APUNTA_EL_ENTRENO
-      ? { key: 'workout', label: 'Completa tu primer entrenamiento', done: workoutLogs.length > 0, go: '/(client)/workout' as const }
-      : null,
-  ].filter((s) => s !== null);
-  const showFirstSteps = firstSteps.some((s) => !s.done);
-
-  const stepsDone = firstSteps.filter((s) => s.done).length;
-
-  // El alumno pide renovar: queda apuntado en su ficha y le llega a su
-  // entrenador. No le abre la app: renovar lo decide su entrenador.
+  // El alumno pide renovar: queda apuntado en su ficha y le llega a Luis. No le
+  // abre la app: renovar lo decide él.
   const handleReportPayment = async () => {
     if (!profile) return;
     setReporting(true);
@@ -425,20 +387,19 @@ export default function ClientDashboard() {
 
   /*
    * SU PERIODO DE COACHING, solo cuando hay algo que decir: la última semana y
-   * después de acabar. Sin euros: lo que se paga es cosa suya y de su
-   * entrenador. Lo que sí tiene que saber es que, si pasan unos días sin
-   * renovar, la app se pausa — avisar antes es lo que convierte la pausa en un
-   * recordatorio y no en un castigo.
+   * después de acabar. Sin euros: lo que se paga es cosa suya y de Luis. Lo que
+   * sí tiene que saber es que, si pasan unos días sin renovar, la app se pausa
+   * — avisar antes es lo que convierte la pausa en un recordatorio y no en un
+   * castigo.
    */
   const coaching = coachingDe(profile);
-  const paymentAlert = (() => {
+  const renovacion = (() => {
     if (!coaching.hasta || coaching.dias === null) return null;
     const fecha = diaYMes(coaching.hasta);
     if (coaching.estado === 'acaba') {
       return {
-        bad: false,
-        title: 'Tu coaching',
-        text:
+        mal: false,
+        texto:
           coaching.dias === 0
             ? t('Tu periodo de coaching termina hoy.')
             : coaching.dias === 1
@@ -449,660 +410,190 @@ export default function ClientDashboard() {
     if (coaching.estado === 'terminado') {
       const restan = coaching.diasParaPausa ?? 0;
       return {
-        bad: true,
-        title: 'Tu coaching ha terminado',
-        text:
+        mal: true,
+        texto:
           restan === 1
-            ? frase`Terminó el ${fecha}. Mañana se pausa la app si no lo renuevas con Luis.`
-            : frase`Terminó el ${fecha}. En ${restan} días se pausa la app si no lo renuevas con Luis.`,
+            ? frase`Tu coaching terminó el ${fecha}. Mañana se pausa la app si no lo renuevas con Luis.`
+            : frase`Tu coaching terminó el ${fecha}. En ${restan} días se pausa la app si no lo renuevas con Luis.`,
       };
     }
     return null;
   })();
 
+  const objetivo = objetivosDe(profile).corto;
+  const conEntreno = !!portada.boton;
+
   return (
     <ScreenContainer
+      portada={<Cinta tipo="portada" />}
       refreshing={refreshing}
       onRefresh={() => {
         setRefreshing(true);
         load();
       }}
     >
-      <MarcaDeLaAppEnMovil />
-      <View style={styles.header}>
+      <View style={styles.cabecera}>
         <View style={{ flex: 1 }}>
-          <Text style={styles.greetingLabel}>Bienvenido de nuevo</Text>
-          <Text style={styles.greeting}>{profile?.name?.split(' ')[0]}</Text>
+          <MarcaDeLaAppEnMovil />
         </View>
-        {/* Sus notificaciones: lo que su entrenador ha cambiado del plan. */}
         <Pressable
-          onPress={() => router.push('/(client)/notificaciones')}
-          style={styles.campana}
+          onPress={() => router.push('/(client)/profile')}
           hitSlop={6}
           accessibilityRole="button"
-          accessibilityLabel={
-            sinVer === 0
-              ? t('Notificaciones')
-              : sinVer === 1
-                ? t('Notificaciones, 1 nueva')
-                : frase`Notificaciones, ${sinVer} nuevas`
-          }
+          accessibilityLabel={t('Tu perfil')}
         >
-          <Ionicons name={sinVer > 0 ? 'notifications' : 'notifications-outline'} size={22} color={colors.text} />
-          {sinVer > 0 ? (
-            <View style={styles.campanaPunto}>
-              <Text style={styles.campanaNumero}>{sinVer > 9 ? '9+' : String(sinVer)}</Text>
-            </View>
-          ) : null}
-        </Pressable>
-        <Pressable onPress={() => router.push('/(client)/profile')}>
-          <Avatar name={profile?.name} photoURL={profile?.photoURL} size={52} />
+          <Avatar name={profile?.name} photoURL={profile?.photoURL} size={44} />
         </Pressable>
       </View>
 
-      {paymentAlert ? (
-        <View style={[styles.payCard, paymentAlert.bad ? styles.payCardBad : styles.payCardWarn]}>
-          <Ionicons
-            name={paymentAlert.bad ? 'alert-circle' : 'calendar-outline'}
-            size={20}
-            color={paymentAlert.bad ? colors.danger : colors.primaryBright}
-          />
-          <View style={{ flex: 1 }}>
-            <Text
-              style={[styles.payTitle, { color: paymentAlert.bad ? colors.danger : colors.primaryBright }]}
-            >
-              {paymentAlert.title}
-            </Text>
-            <Text style={styles.payText}>{paymentAlert.text}</Text>
-            {profile?.paymentReportedAt ? (
-              <View style={styles.payReported}>
-                <Ionicons name="checkmark-circle" size={15} color={colors.primaryBright} />
-                <Text style={styles.payReportedText}>Luis ya sabe que quieres renovar</Text>
+      {/* LO DE HOY, EN GRANDE, y su botón. La cinta respira encima. */}
+      <FadeIn style={styles.portada}>
+        {portada.antes ? <Text style={styles.antes}>{portada.antes}</Text> : null}
+        <Text style={[styles.grande, tamanoDelTitulo(portada.grande)]} maxFontSizeMultiplier={1.2}>
+          {portada.grande}
+        </Text>
+        <Text style={styles.detalle}>{portada.detalle}</Text>
+        {conEntreno ? (
+          hoyHecho ? (
+            <>
+              <View style={styles.hecho}>
+                <Ionicons name="checkmark-circle" size={26} color={colors.text} />
+                <Text style={styles.hechoTexto}>Hecho por hoy</Text>
               </View>
-            ) : (
-              <View style={styles.payActions}>
-                <Pressable
-                  onPress={handleReportPayment}
-                  disabled={reporting}
-                  style={styles.payBtn}
-                >
-                  <Ionicons name="refresh" size={15} color={colors.onPrimary} />
-                  <Text style={styles.payBtnText}>Quiero renovar</Text>
-                </Pressable>
-              </View>
-            )}
-          </View>
+              <Button title="Ver el entreno" variant="secondary" onPress={() => router.push('/(client)/workout')} style={styles.boton} />
+            </>
+          ) : (
+            <Button title={portada.boton!} onPress={() => router.push('/(client)/workout')} style={styles.boton} />
+          )
+        ) : null}
+      </FadeIn>
+
+      {/* LO QUE CADUCA, justo debajo del botón: su renovación y la llamada
+          grupal tienen fecha, y se pasan si no se ven. */}
+      {renovacion ? (
+        <View style={styles.seccion}>
+          <Text style={[styles.avisoTexto, renovacion.mal && { color: colors.danger }]}>{renovacion.texto}</Text>
+          {profile?.paymentReportedAt ? (
+            <Text style={styles.avisoHecho}>Luis ya sabe que quieres renovar</Text>
+          ) : (
+            <Button
+              title="Quiero renovar"
+              variant="secondary"
+              compacto
+              onPress={handleReportPayment}
+              loading={reporting}
+              style={{ marginTop: spacing.sm + 2, alignSelf: 'flex-start' }}
+            />
+          )}
         </View>
       ) : null}
-
-      {/* La pausa va por delante de todo lo demás, incluso de la acción del
-          día. Un alumno de baja que abre la app necesita ver en el primer
-          vistazo que la app lo sabe: si no, cada tarjeta de "hoy tocaba" se lee
-          como un reproche, que es justo lo que la pausa venía a evitar. */}
-      {enPausa ? (
-        <FadeIn>
-          <Card accent style={styles.section}>
-            <View style={styles.pausaFila}>
-              <Ionicons name="pause-circle" size={22} color={colors.primary} />
-              <View style={{ flex: 1 }}>
-                <Text style={styles.pausaTitulo}>Plan en pausa</Text>
-                <Text style={styles.pausaTexto}>
-                  {diasQueQuedan(enPausa) === 1
-                    ? 'Último día. Mañana vuelves al plan.'
-                    : `Quedan ${diasQueQuedan(enPausa)} días. Vuelves el ${diaLargo(
-                        enPausa.hasta + 24 * 60 * 60 * 1000
-                      )}.`}
-                </Text>
-                {enPausa.motivo ? (
-                  <Text style={styles.pausaMotivo}>{enPausa.motivo}</Text>
-                ) : null}
-              </View>
-            </View>
-            <Text style={styles.pausaPie}>
-              Tu racha está a salvo y no te voy a dar la lata. Si un día te
-              apetece entrenar, adelante: cuenta igual.
-            </Text>
-          </Card>
-        </FadeIn>
-      ) : null}
-
-      {/* La llamada grupal que su entrenador ha programado, FIJADA: desde los
-          días antes que él eligió hasta que termina. Va delante del día porque
-          tiene fecha y hora, y se pasa si no se ve. */}
       {grupalesFijadas.map((l) => (
-        <FadeIn key={l.id}>
-          <LlamadaGrupalFijada llamada={l} />
-        </FadeIn>
+        <LlamadaGrupalFijada key={l.id} llamada={l} />
       ))}
-
-      {/* La acción del día va PRIMERO: es a lo que se entra. Todo lo
-          demás —avisos, plan, frase— se lee después de saber si hoy toca
-          entrenar y qué toca. */}
-      <FadeIn>
-      <Pressable
-        onPress={() =>
-          router.push('/(client)/workout')
-        }
-      >
-        <LinearGradient
-          colors={gradients.marcaSuave}
-          start={{ x: 0, y: 0 }}
-          end={{ x: 1, y: 1 }}
-          style={styles.todayCard}
-        >
-          <View style={{ flex: 1 }}>
-            <Text style={styles.todayLabel}>
-              {esModoGtg
-                ? 'Grease the groove'
-                : routine?.schedule === 'flex'
-                ? `${flexLabel(routine.scheduleLabel)} · eliges tú`
-                : isCycle
-                  ? unido(
-                      'Días sueltos',
-                      todaySession.cycleLabel,
-                      // Solo si su entrenador deja que la vea (lib/visibilidad.ts).
-                      queVeElAlumno(routine).intensidad &&
-                        textoIntensidad(todaySession.day, routine.schedule) &&
-                        `Int. ${textoIntensidad(todaySession.day, routine.schedule)}`
-                    )
-                  : todaysDay
-                    ? `Hoy · ${WEEKDAY_NAMES[todayWeekday()]}`
-                    : 'Tu entrenamiento'}
-            </Text>
-            {routine && progresoDelDia ? (
-              <>
-                <Text style={styles.todayTitle}>
-                  {progresoDelDia.hechas} de {progresoDelDia.objetivo} series
-                </Text>
-                <Text style={styles.todaySub}>{textoDelDia(progresoDelDia)}</Text>
-              </>
-            ) : routine && optionalRest ? (
-              <>
-                <Text style={styles.todayTitle}>Descanso opcional</Text>
-                <Text style={styles.todaySub}>
-                  Tú eliges: descansar o reiniciar el ciclo en el Día 1. Entra para decidir.
-                </Text>
-              </>
-            ) : routine && restDay ? (
-              <>
-                <Text style={styles.todayTitle}>Día de descanso</Text>
-                <Text style={styles.todaySub}>Hoy no toca sesión. Recupera y vuelve con todo.</Text>
-              </>
-            ) : routine && routine.schedule === 'flex' ? (
-              <>
-                <Text style={styles.todayTitle}>
-                  {flexLabel(routine.scheduleLabel, 'Rutina personalizada')}
-                </Text>
-                <Text style={styles.todaySub}>
-                  {SE_APUNTA_EL_ENTRENO ? 'Tú eliges qué hacer hoy. Entra y empieza.' : 'Tú eliges qué hacer hoy. Entra y mira tus rutinas.'}
-                </Text>
-              </>
-            ) : routine && nextDay ? (
-              <>
-                <Text style={styles.todayTitle}>{nextDay.name}</Text>
-                <Text style={styles.todaySub}>
-                  {/* Sin entreno en directo no hay sesión que empezar: se entra
-                      a ver el programa (lib/modoDeEntreno.ts). */}
-                  {esModoGtg && !SE_APUNTA_EL_ENTRENO
-                    ? frase`${objetivoDelDia(routine, nextDay)} series sueltas a lo largo del día · Ver el programa`
-                    : SE_APUNTA_EL_ENTRENO
-                      ? frase`${nextDay.exercises.length} ejercicios · Empezar sesión`
-                      : frase`${nextDay.exercises.length} ejercicios · Ver el programa`}
-                </Text>
-              </>
-            ) : (
-              <>
-                <Text style={styles.todayTitle}>Sin rutina aún</Text>
-                <Text style={styles.todaySub}>Luis te la asignará pronto.</Text>
-              </>
-            )}
-          </View>
-          {(() => {
-            const canTrain = !!routine && !restDay && (!!nextDay || routine.schedule === 'flex');
-            return (
-              <View style={canTrain ? styles.todayPlay : styles.todayRest}>
-                <Ionicons
-                  // Sin entreno en directo se entra a ver el programa, no a
-                  // empezar nada: una flecha y no un play.
-                  name={canTrain ? (SE_APUNTA_EL_ENTRENO ? 'play' : 'arrow-forward') : 'bed-outline'}
-                  size={canTrain ? 26 : 24}
-                  color={canTrain ? colors.onPrimary : colors.primaryBright}
-                />
-              </View>
-            );
-          })()}
-        </LinearGradient>
-      </Pressable>
-      </FadeIn>
 
       {/* Sin rutina para apuntar marcas: el temporizador de descanso, a mano
           y con el tiempo que quiera (lib/cronoLibre.ts). */}
-      {!loading && !routine ? (
-        <FadeIn delay={80}>
-          <CronoDeDescanso />
-        </FadeIn>
-      ) : null}
+      {!routine ? <CronoDeDescanso /> : null}
 
-      {/* LO QUE TOCA A DIARIO, aparte del plan: el pino, la movilidad.
-          Va JUSTO DEBAJO de la sesión de hoy, y no al final, porque las dos
-          contestan a la misma pregunta —"¿qué hago hoy?"— y esa se responde
-          antes de mirar cómo va la semana. Abajo se leía como un apéndice del
-          resumen, y lo que se hace todos los días es justo lo que se olvida
-          cuando no se ve. Se pinta sola solo si le han puesto una. */}
-      <FadeIn delay={70}>
-        <RutinaDiariaDelDia profile={profile} />
-      </FadeIn>
-
-      {/* SUS OBJETIVOS, a la vista: corto (realismo máximo), medio (difícil,
-          seis meses) y largo (casi imposible). Se actualizan desde aquí
-          (components/ObjetivosDelAlumno.tsx). */}
-      <FadeIn delay={110}>
-        <ObjetivosDelAlumno />
-      </FadeIn>
-
-
-
-      {/* Plan semanal: el anillo manda, y debajo la tira de días. */}
-      <FadeIn delay={140}>
-      <Card style={styles.section}>
-        {/* El anillo de sesiones, solo si se apunta cada entreno: sin eso se
-            quedaría en 0 toda la semana entrenando o no (lib/modoDeEntreno.ts). */}
-        {SE_APUNTA_EL_ENTRENO && targetSessions > 0 ? (
-          <View style={styles.weekTop}>
-            {/* Pasada la meta, "2/1" se lee como un error, no como un logro:
-                el anillo ya está cerrado y lo que queda por decir es cuántas
-                llevas. */}
-            <ProgressRing
-              progress={weekProgress}
-              value={
-                sessionsSemana > targetSessions
-                  ? String(sessionsSemana)
-                  : `${sessionsSemana}/${targetSessions}`
-              }
-              label="semana"
-            />
-            <View style={{ flex: 1 }}>
-              {/* Con plan del entrenador, en qué parte va ("Intensificación ·
-                  Semana 6 de 8"); sin él, "Tu semana". */}
-              <Text style={styles.sectionLabel} numberOfLines={2}>
-                {semanaDelPlan
-                  ? unido(
-                      semanaDelPlan.fase,
-                      frase`Semana ${semanaDelPlan.semana.week}${semanaDelPlan.semana.totalWeeks ? frase` de ${semanaDelPlan.semana.totalWeeks}` : ''}`,
-                      semanaDelPlan.descarga ? t('descarga') : null
-                    )
-                  : t('Tu semana')}
-              </Text>
-              <Text style={styles.weekBig}>
-                {sessionsSemana >= targetSessions
-                  ? 'Semana cerrada'
-                  : frase`${targetSessions - sessionsSemana} para cerrarla`}
-              </Text>
-              {streak > 0 ? (
-                <View style={styles.streakInline}>
-                  <Ionicons name="flame" size={14} color={colors.primaryBright} />
-                  <CountUp
-                    value={streak}
-                    suffix={frase` día${streak === 1 ? '' : 's'} de racha`}
-                    style={styles.streakInlineText}
-                  />
-                </View>
-              ) : (
-                <Text style={styles.weekHint}>
-                  {sessionsSemana >= targetSessions
-                    ? 'Objetivo cumplido. Lo que venga es de propina.'
-                    : frase`Llevas ${sessionsSemana} de ${targetSessions} sesiones.`}
-                </Text>
-              )}
-              {/* Lo que busca esta fase, en una línea ("Más carga, menos series"). */}
-              {semanaDelPlan?.objetivo ? (
-                <Text style={styles.weekObjetivo} numberOfLines={2}>
-                  {semanaDelPlan.objetivo}
-                </Text>
-              ) : null}
-            </View>
-          </View>
-        ) : (
-          <View style={styles.weekHeader}>
-            <Text style={styles.sectionLabel}>
-              {semanaDelPlan
-                ? unido(
-                    semanaDelPlan.fase,
-                    frase`Semana ${semanaDelPlan.semana.week}${semanaDelPlan.semana.totalWeeks ? frase` de ${semanaDelPlan.semana.totalWeeks}` : ''}`,
-                    semanaDelPlan.descarga ? t('descarga') : null
-                  )
-                : t('Tu semana')}
-            </Text>
-          </View>
-        )}
-
-        <WeekStrip routine={routine} trainedDays={SE_APUNTA_EL_ENTRENO ? trainingDays(workoutLogs) : new Set<number>()} />
-
-        {targetSessions > 0 ? null : (
-          <Text style={styles.weekHint}>
-            Cuando tengas rutina asignada verás aquí tu plan y objetivo semanal.
-          </Text>
-        )}
-
-        <View style={styles.weekLegend}>
-          {SE_APUNTA_EL_ENTRENO ? (
-            <View style={styles.legendItem}>
-              <View style={[styles.legendDot, styles.legendDone]} />
-              <Text style={styles.legendText}>Hecho</Text>
-            </View>
-          ) : null}
-          <View style={styles.legendItem}>
-            <View style={[styles.legendDot, styles.legendPlanned]} />
-            <Text style={styles.legendText}>Planificado</Text>
-          </View>
-          <View style={styles.legendItem}>
-            <View style={[styles.legendDot, styles.legendTodayDot]} />
-            <Text style={styles.legendText}>Hoy</Text>
-          </View>
+      {/* SU SEMANA, como la cinta del logo. */}
+      {routine ? (
+        <View style={styles.semana}>
+          {fase ? <Text style={styles.rotulo}>{fase.texto}</Text> : null}
+          {fase?.objetivo ? <Text style={styles.faseObjetivo}>{fase.objetivo}</Text> : null}
+          <SemanaEnCinta dias={semana} />
         </View>
-
-        {/* LOS HÁBITOS DEL DÍA, AQUÍ Y NO EN UNA TARJETA AL FINAL.
-            Son cosas de hoy: van en la misma
-            lista, con su cuenta y su barra, y se marcan con un toque sin
-            salir de la tarjeta. Al final de la pantalla casi no se veían. */}
-        {habits.length > 0 ? (
-          <View style={styles.habitosFila}>
-            <View style={styles.habitosCab}>
-              <Ionicons name="checkbox-outline" size={17} color={colors.textMuted} />
-              <Text style={styles.habitosEtiqueta}>Hábitos</Text>
-              <Text
-                style={[
-                  styles.habitosValor,
-                  habitosHechos === habits.length && { color: colors.primaryBright },
-                ]}
-              >
-                {habitosHechos}
-                <Text style={styles.habitosDe}>{` / ${habits.length}`}</Text>
-              </Text>
-            </View>
-            <ProgressBar progress={habitosHechos / habits.length} height={4} />
-            <View style={styles.habitosLista}>
-              {habits.map((h) => {
-                const done = todayLogByHabit.has(h.id);
-                return (
-                  <Pressable
-                    key={h.id}
-                    onPress={() => toggleHabit(h)}
-                    style={[styles.habito, done && styles.habitoHecho]}
-                    hitSlop={4}
-                  >
-                    <Ionicons
-                      name={done ? 'checkmark-circle' : 'ellipse-outline'}
-                      size={16}
-                      color={done ? colors.primary : colors.textFaint}
-                    />
-                    <Text style={[styles.habitoTexto, done && styles.habitoTextoHecho]}>{h.name}</Text>
-                  </Pressable>
-                );
-              })}
-            </View>
-          </View>
-        ) : null}
-        {/*
-          APUNTAR UN ENTRENO DE OTRO DÍA, COMO UNA FILA MÁS DE LA SEMANA.
-          Era una tarjeta entera con su párrafo. En el menú "⋯" de la sesión
-          ya estuvo y nadie lo encontraba; aquí se ve justo debajo de la tira
-          de la semana, que es donde se nota el hueco del día sin apuntar.
-        */}
-        {/* Sin entreno en directo no se registran entrenos enteros: se apunta
-            una marca suelta desde Entreno (lib/modoDeEntreno.ts). */}
-        {SE_APUNTA_EL_ENTRENO ? <RegistrarOtroDia compacto /> : null}
-      </Card>
-      </FadeIn>
-
-
-      {llamadas ? (
-        <FadeIn delay={200}>
-          <TarjetaDeLlamada
-            ajustes={llamadas.ajustes}
-            mias={llamadas.mias}
-            planId={profile?.planId}
-            onPress={() => router.push('/(client)/llamadas')}
-          />
-        </FadeIn>
       ) : null}
 
+      {/* LO QUE TOCA A DIARIO, aparte del plan: el pino, la movilidad. Se pinta
+          solo si Luis le ha puesto una. */}
+      <RutinaDiariaDelDia profile={profile} />
 
-      {showFirstSteps ? (
-        <Card accent style={styles.section}>
-          <View style={styles.firstStepsHeader}>
-            <Text style={styles.sectionLabel}>Primeros pasos</Text>
-            <Text style={styles.firstStepsCount}>
-              {stepsDone}/{firstSteps.length}
-            </Text>
-          </View>
-          <View style={{ marginBottom: spacing.sm }}>
-            <ProgressBar progress={stepsDone / firstSteps.length} height={5} />
-          </View>
-          {firstSteps.map((step) => (
-            <Pressable
-              key={step.key}
-              onPress={() => {
-                if (!step.done && step.go) router.push(step.go);
-              }}
-              style={styles.firstStepRow}
-            >
-              <View style={[styles.stepCheck, step.done && styles.stepCheckDone]}>
-                {step.done ? (
-                  <Ionicons name="checkmark" size={12} color={colors.onPrimary} />
-                ) : null}
-              </View>
-              <Text style={[styles.stepLabel, step.done && styles.stepLabelDone]}>
-                {step.label}
-              </Text>
-              {!step.done && step.go ? (
-                <Ionicons name="chevron-forward" size={14} color={colors.textFaint} />
-              ) : null}
-            </Pressable>
-          ))}
-        </Card>
-      ) : null}
+      {/* Los hábitos que le puso Luis, a un toque. */}
+      {habits.map((h) => {
+        const hecho = todayLogByHabit.has(h.id);
+        return (
+          <Pressable
+            key={h.id}
+            onPress={() => toggleHabit(h)}
+            style={styles.linea}
+            accessibilityRole="checkbox"
+            aria-checked={hecho}
+          >
+            <Text style={[styles.lineaTexto, hecho && { color: colors.textFaint }]}>{h.name}</Text>
+            <Ionicons
+              name={hecho ? 'checkmark-circle' : 'ellipse-outline'}
+              size={26}
+              color={hecho ? colors.text : colors.textFaint}
+            />
+          </Pressable>
+        );
+      })}
 
+      {/* EL PRÓXIMO OBJETIVO, solo ese. Al tocarlo salen los tres. */}
+      <Pressable
+        onPress={() => abrirApuntar('objetivos')}
+        style={({ pressed }) => [styles.linea, pressed && { opacity: 0.6 }]}
+        accessibilityRole="button"
+      >
+        <View style={{ flex: 1 }}>
+          <Text style={styles.rotulo}>Tu próximo objetivo</Text>
+          <Text style={[styles.objetivo, !objetivo && { color: colors.textMuted }]}>
+            {objetivo || t('Escribe qué quieres conseguir')}
+          </Text>
+        </View>
+        <Ionicons name="chevron-forward" size={20} color={colors.textMuted} />
+      </Pressable>
+
+      {primerosPasos.map((p) => (
+        <Pressable
+          key={p.key}
+          onPress={p.ir}
+          style={({ pressed }) => [styles.linea, pressed && { opacity: 0.6 }]}
+          accessibilityRole="button"
+        >
+          <Text style={styles.lineaTexto}>{p.label}</Text>
+          <Ionicons name="chevron-forward" size={20} color={colors.textMuted} />
+        </Pressable>
+      ))}
     </ScreenContainer>
   );
 }
 
+/**
+ * El nombre del día lo escribe Luis: "Empuje" cabe enorme y "Tracción y core
+ * pesado" no. Se encoge lo justo para no partir una palabra por la mitad.
+ */
+function tamanoDelTitulo(texto: string): { fontSize: number; lineHeight: number } {
+  const larga = Math.max(...texto.split(/\s+/).map((p) => p.length));
+  const size = larga <= 8 && texto.length <= 18 ? 62 : larga <= 10 && texto.length <= 26 ? 50 : larga <= 13 ? 40 : 32;
+  return { fontSize: size, lineHeight: Math.round(size * 1.06) };
+}
+
 const styles = StyleSheet.create({
-  header: { flexDirection: 'row', alignItems: 'center', marginBottom: spacing.lg },
-  campana: {
-    width: 44,
-    height: 44,
-    borderRadius: 22,
+  cabecera: { flexDirection: 'row', alignItems: 'flex-start', marginTop: -spacing.sm },
+  // El hueco es la cinta: lo primero que se ve es la S, y debajo lo de hoy.
+  portada: { marginTop: 214, marginBottom: spacing.lg },
+  antes: { ...typography.body, color: colors.textMuted },
+  grande: { color: colors.text, fontFamily: fonts.display, letterSpacing: -2.2, marginTop: 2 },
+  detalle: { ...typography.body, color: colors.textMuted, marginTop: spacing.sm },
+  boton: { marginTop: spacing.lg },
+  hecho: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, marginTop: spacing.lg },
+  hechoTexto: { ...typography.h3, color: colors.text },
+  seccion: { borderTopWidth: 1, borderTopColor: colors.hairlineFaint, paddingVertical: spacing.md },
+  avisoTexto: { ...typography.body, color: colors.text },
+  avisoHecho: { ...typography.small, color: colors.textMuted, marginTop: spacing.xs },
+  semana: { marginTop: spacing.xs, marginBottom: spacing.lg },
+  rotulo: { ...typography.small, color: colors.textMuted },
+  faseObjetivo: { ...typography.small, color: colors.textFaint },
+  linea: {
+    flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: colors.surfaceAlt,
-    borderWidth: 1,
-    borderColor: colors.border,
-    marginRight: spacing.sm + 2,
-  },
-  campanaPunto: {
-    position: 'absolute',
-    top: -2,
-    right: -2,
-    minWidth: 18,
-    height: 18,
-    borderRadius: 9,
-    paddingHorizontal: 4,
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: colors.primary,
-    borderWidth: 2,
-    borderColor: colors.background,
-  },
-  campanaNumero: { fontSize: 10, lineHeight: 12, fontFamily: fonts.semiBold, color: colors.onPrimary },
-  // Los hábitos, como una fila más de la tarjeta del día (ver FilaDelDia).
-  habitosFila: {
-    gap: spacing.sm,
-    paddingVertical: spacing.md,
-    marginTop: spacing.md,
+    gap: spacing.md,
+    minHeight: 64,
+    paddingVertical: spacing.sm + 2,
     borderTopWidth: 1,
-    borderTopColor: colors.border,
+    borderTopColor: colors.hairlineFaint,
   },
-  habitosCab: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
-  habitosEtiqueta: { ...typography.body, color: colors.textMuted, flex: 1 },
-  habitosValor: { ...typography.body, color: colors.text, fontFamily: fonts.semiBold },
-  habitosDe: { ...typography.small, color: colors.textFaint, fontFamily: fonts.body },
-  habitosLista: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm, marginTop: 2 },
-  habito: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-    paddingVertical: 6,
-    paddingHorizontal: spacing.sm + 2,
-    borderRadius: radius.full,
-    borderWidth: 1,
-    borderColor: colors.border,
-    backgroundColor: colors.surfaceAlt,
-  },
-  habitoHecho: { borderColor: colors.hairline, backgroundColor: colors.primaryMuted },
-  habitoTexto: { ...typography.small, color: colors.text },
-  habitoTextoHecho: { color: colors.textMuted, textDecorationLine: 'line-through' },
-  greetingLabel: { ...typography.label, color: colors.primary, textTransform: 'uppercase' },
-  greeting: { ...typography.h1, color: colors.text, marginTop: 2 },
-  payCard: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.sm,
-    borderWidth: 1,
-    borderRadius: radius.md,
-    padding: spacing.md,
-    marginBottom: spacing.md,
-  },
-  payCardWarn: { backgroundColor: colors.primaryMuted, borderColor: colors.hairline },
-  payCardBad: { backgroundColor: colors.dangerMuted, borderColor: colors.danger },
-  payTitle: { ...typography.body, fontFamily: fonts.semiBold },
-  payText: { ...typography.small, color: colors.textMuted, marginTop: 1, lineHeight: 18 },
-  payBtn: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    alignSelf: 'flex-start',
-    gap: 6,
-    marginTop: spacing.sm,
-    paddingHorizontal: spacing.md,
-    paddingVertical: 8,
-    borderRadius: radius.full,
-    backgroundColor: colors.primary,
-  },
-  payBtnText: { ...typography.small, color: colors.onPrimary, fontFamily: fonts.heading },
-  payActions: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: spacing.sm, marginTop: spacing.sm },
-  payReported: { flexDirection: 'row', alignItems: 'center', gap: 5, marginTop: spacing.sm },
-  payReportedText: { ...typography.small, color: colors.primaryBright, fontFamily: fonts.semiBold },
-  streakInline: { flexDirection: 'row', alignItems: 'center', gap: 5, marginTop: 3 },
-  streakInlineText: {
-    ...typography.small,
-    color: colors.primaryBright,
-    fontFamily: fonts.semiBold,
-  },
-  weekObjetivo: { ...typography.small, color: colors.textFaint, fontStyle: 'italic', marginTop: 4 },
-  sectionLabel: { ...typography.label, color: colors.textMuted, textTransform: 'uppercase' },
-  pausaFila: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
-  pausaTitulo: { ...typography.h3, color: colors.text },
-  pausaTexto: { ...typography.small, color: colors.textMuted, marginTop: 2 },
-  pausaMotivo: {
-    ...typography.small,
-    color: colors.primaryBright,
-    fontFamily: fonts.semiBold,
-    marginTop: 2,
-  },
-  pausaPie: { ...typography.small, color: colors.textFaint, lineHeight: 18, marginTop: spacing.sm },
-  section: { marginBottom: spacing.md },
-  // ----- Hero "Hoy toca" -----
-  todayCard: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.md,
-    borderRadius: radius.lg,
-    borderWidth: 1,
-    borderColor: colors.hairline,
-    padding: spacing.lg,
-    marginBottom: spacing.md,
-    ...shadows.card,
-  },
-  todayLabel: {
-    ...typography.label,
-    color: colors.primaryBright,
-    textTransform: 'uppercase',
-    marginBottom: spacing.xs,
-  },
-  todayTitle: { ...typography.h1, color: colors.text, fontSize: 24 },
-  todaySub: { ...typography.small, color: colors.textMuted, marginTop: 2 },
-  todayPlay: {
-    width: 56,
-    height: 56,
-    borderRadius: 28,
-    backgroundColor: colors.primary,
-    alignItems: 'center',
-    justifyContent: 'center',
-    ...shadows.brillo,
-  },
-  todayRest: {
-    width: 56,
-    height: 56,
-    borderRadius: 28,
-    borderWidth: 1,
-    borderColor: colors.hairline,
-    backgroundColor: colors.primaryMuted,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  // ----- Tarjeta "Tu semana" -----
-  weekTop: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.md,
-    marginBottom: spacing.md,
-  },
-  weekBig: { ...typography.h2, color: colors.text, marginTop: 2 },
-  weekHeader: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    marginBottom: spacing.md,
-  },
-  weekHint: { ...typography.small, color: colors.textMuted },
-  weekLegend: {
-    flexDirection: 'row',
-    gap: spacing.md,
-    marginTop: spacing.md,
-    paddingTop: spacing.sm,
-    borderTopWidth: 1,
-    borderTopColor: colors.border,
-  },
-  legendItem: { flexDirection: 'row', alignItems: 'center', gap: 5 },
-  legendDot: { width: 12, height: 12, borderRadius: 6, borderWidth: 1, borderColor: colors.border },
-  legendDone: { backgroundColor: colors.primary, borderColor: colors.primary },
-  legendPlanned: { backgroundColor: colors.surfaceAlt, borderColor: colors.hairline },
-  legendTodayDot: { backgroundColor: colors.surfaceAlt, borderColor: colors.primaryBright, borderWidth: 2 },
-  legendText: { ...typography.small, color: colors.textMuted, fontSize: 11 },
-  firstStepsHeader: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    marginBottom: spacing.xs,
-  },
-  firstStepsCount: { ...typography.small, color: colors.primaryBright, fontFamily: fonts.semiBold },
-  firstStepRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.sm,
-    paddingVertical: spacing.sm,
-  },
-  stepCheck: {
-    width: 20,
-    height: 20,
-    borderRadius: 10,
-    borderWidth: 1,
-    borderColor: colors.border,
-    backgroundColor: colors.surfaceAlt,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  stepCheckDone: { backgroundColor: colors.primary, borderColor: colors.primary },
-  stepLabel: { ...typography.body, color: colors.text, flex: 1 },
-  stepLabelDone: { color: colors.textFaint, textDecorationLine: 'line-through' },
+  lineaTexto: { ...typography.h3, color: colors.text, fontFamily: fonts.semiBold, flex: 1 },
+  objetivo: { ...typography.h3, color: colors.text, marginTop: 1 },
 });

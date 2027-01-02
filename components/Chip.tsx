@@ -10,8 +10,8 @@ import { colors, fonts, radius, spacing, tabularNums, typography } from '../lib/
  * Se usa en media app —filtros de ejercicios, grupos musculares, nivel del
  * alumno, ejercicios de una semana— y estaba escrita seis veces. El problema no
  * era la repetición sino que el estado ELEGIDO había salido de dos maneras
- * distintas: en cuatro sitios se rellena de dorado con la letra oscura, y en
- * otros dos se queda con un tinte suave y la letra dorada. Son dos señales
+ * distintas: en cuatro sitios se rellena con la letra oscura, y en
+ * otros dos se queda con un tinte suave y la letra clara. Son dos señales
  * distintas para lo mismo, y quien usa la app varias veces al día aprende a
  * leer una de las dos y duda con la otra.
  *
@@ -119,16 +119,16 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.md,
     paddingVertical: spacing.sm,
     borderRadius: radius.full,
-    backgroundColor: colors.surfaceAlt,
+    backgroundColor: 'transparent',
     borderWidth: 1,
-    borderColor: colors.border,
+    borderColor: colors.hairline,
   },
   compacto: { paddingHorizontal: spacing.sm, paddingVertical: 5 },
   punto: { width: 8, height: 8, borderRadius: 4 },
   accion: { marginLeft: -1, marginRight: -3 },
   activo: { backgroundColor: colors.primary, borderColor: colors.primary },
   suave: { backgroundColor: colors.primaryMuted, borderColor: colors.hairline },
-  texto: { ...typography.small, color: colors.textMuted, fontFamily: fonts.semiBold },
+  texto: { ...typography.small, color: colors.text, fontFamily: fonts.semiBold },
   textoActivo: { color: colors.onPrimary },
   textoSuave: { color: colors.primary },
   cuenta: { ...typography.small, color: colors.textFaint, fontSize: 11, ...tabularNums },

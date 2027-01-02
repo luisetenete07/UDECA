@@ -6,7 +6,7 @@ import { colors, fonts, radius, spacing } from './theme';
 
 /**
  * Estilo de navegación compartido (élite y consistente): barra de pestañas
- * negra con filo dorado y cabeceras de pila a juego. Un único sitio para
+ * negra con una línea fina y cabeceras de pila a juego. Un único sitio para
  * que todas las secciones se sientan la misma app.
  */
 export const tabScreenOptions = {
@@ -14,16 +14,18 @@ export const tabScreenOptions = {
   tabBarActiveTintColor: colors.primaryBright,
   tabBarInactiveTintColor: colors.textFaint,
   tabBarStyle: {
-    backgroundColor: '#050505',
+    backgroundColor: colors.background,
     borderTopWidth: 1,
     borderTopColor: colors.hairlineFaint,
-    height: Platform.OS === 'web' ? 62 : 84,
+    height: Platform.OS === 'web' ? 66 : 84,
     paddingTop: 6,
   },
   tabBarLabelStyle: {
     fontFamily: fonts.medium,
-    fontSize: 11,
-    letterSpacing: 0.2,
+    fontSize: 12,
+    // Con alto de línea propio: sin él se cortaba la cola de la "g" de Progreso.
+    lineHeight: 16,
+    letterSpacing: 0,
     marginBottom: Platform.OS === 'web' ? 6 : 0,
   },
 } as const;
@@ -62,7 +64,7 @@ export function useTabScreenOptions() {
         width: SIDEBAR_WIDTH,
         minWidth: SIDEBAR_WIDTH,
         maxWidth: SIDEBAR_WIDTH,
-        backgroundColor: '#070606',
+        backgroundColor: colors.background,
         borderTopWidth: 0,
         borderRightWidth: 1,
         borderRightColor: colors.hairlineFaint,
@@ -72,8 +74,9 @@ export function useTabScreenOptions() {
       },
       tabBarLabelStyle: {
         fontFamily: fonts.medium,
-        fontSize: 14,
-        letterSpacing: 0.2,
+        fontSize: 15,
+        lineHeight: 20,
+        letterSpacing: 0,
       },
       tabBarItemStyle: {
         borderRadius: radius.md,
@@ -101,7 +104,7 @@ export function useTabScreenOptions() {
       left: izquierda,
       right: undefined,
       bottom: spacing.md,
-      height: 64,
+      height: 68,
       borderRadius: radius.full,
       borderTopWidth: 0,
       borderWidth: 1,
@@ -109,7 +112,7 @@ export function useTabScreenOptions() {
       // Casi opaco: el contenido pasa por debajo al desplazar y con menos
       // opacidad se transparenta el texto y ensucia la barra. Sin desenfoque
       // de fondo (no existe en nativo), lo limpio es tapar.
-      backgroundColor: 'rgba(10,9,8,0.98)',
+      backgroundColor: 'rgba(12,12,12,0.98)',
       paddingTop: 8,
       paddingHorizontal: spacing.sm,
       shadowColor: '#000000',

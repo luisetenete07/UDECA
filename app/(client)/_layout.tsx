@@ -3,6 +3,9 @@ import { Redirect, Tabs } from 'expo-router';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { AppState, Platform, View } from 'react-native';
 import { AbrirDesdeAviso } from '../../components/AbrirDesdeAviso';
+import { Apuntar } from '../../components/Apuntar';
+import { BotonDeApuntar } from '../../components/BotonDeApuntar';
+import { SinTarjetas } from '../../components/Card';
 import { TabIcon } from '../../components/TabIcon';
 import { GlobalRestTimer } from '../../components/GlobalRestTimer';
 import { LinkTrainerScreen } from '../../components/LinkTrainerScreen';
@@ -18,6 +21,8 @@ import { updateUserProfile } from '../../lib/firestore/users';
 import { getPublishedCourses } from '../../lib/firestore/courses';
 import { esVip } from '../../lib/vip';
 import { useTabScreenOptions } from '../../lib/navTheme';
+import { useLayout } from '../../lib/responsive';
+import { useCosasSinVer } from '../../lib/sinVer';
 import { t, useT  } from '../../lib/idioma';
 
 const onboardingKey = (uid: string) => `calico-onboarding-${uid}`;
@@ -32,6 +37,8 @@ export default function ClientLayout() {
   const { loading, firebaseUser, profile, emailVerified, refreshProfile } = useAuth();
   // Antes de los `return` de abajo: un hook no puede quedarse sin llamar.
   const tabOptions = useTabScreenOptions();
+  const { sidebar } = useLayout();
+  const sinVer = useCosasSinVer(profile);
   const t = useT();
   // null = comprobando; true = ya visto; false = mostrar bienvenida.
   const [onboardingSeen, setOnboardingSeen] = useState<boolean | null>(null);
@@ -149,59 +156,66 @@ export default function ClientLayout() {
   }
 
   return (
-    <View style={{ flex: 1 }}>
-    <Tabs
-      screenOptions={tabOptions}
-    >
-      <Tabs.Screen
-        name="dashboard"
-        options={{
-          title: t('Inicio'),
-          tabBarIcon: (props) => <TabIcon {...props} outline="home-outline" filled="home" />,
-        }}
-      />
-      <Tabs.Screen
-        name="workout"
-        options={{
-          title: t('Entreno'),
-          tabBarIcon: (props) => (
-            <TabIcon {...props} outline="barbell-outline" filled="barbell" />
-          ),
-        }}
-      />
-      <Tabs.Screen
-        name="courses"
-        options={{
-          href: pestanas?.cursos === false ? null : undefined,
-          title: t('Cursos'),
-          tabBarIcon: (props) => (
-            <TabIcon {...props} outline="school-outline" filled="school" />
-          ),
-        }}
-      />
-      <Tabs.Screen
-        name="progress"
-        options={{
-          title: t('Progreso'),
-          tabBarIcon: (props) => (
-            <TabIcon {...props} outline="trending-up-outline" filled="trending-up" />
-          ),
-        }}
-      />
-      {/* El perfil se abre tocando el avatar en Inicio; lo ocultamos de la
-          barra para no saturarla con demasiadas pestañas. */}
-      <Tabs.Screen name="profile" options={{ href: null }} />
-      {/* Registrar un entreno de otro día (se abre desde Entreno y Progreso). */}
-      <Tabs.Screen name="registrar" options={{ href: null }} />
-      {/* Reservar una llamada 1:1: se abre desde la tarjeta del inicio. */}
-      <Tabs.Screen name="llamadas" options={{ href: null }} />
-      {/* Sus notificaciones (los cambios del plan): la campana del inicio. */}
-      <Tabs.Screen name="notificaciones" options={{ href: null }} />
-    </Tabs>
-    {/* Crono de descanso global: sigue corriendo y visible en cualquier pestaña. */}
-    <GlobalRestTimer />
-    {/* Tocar el aviso "Rutina actualizada" abre sus notificaciones. */}
-    {Platform.OS !== 'web' ? <AbrirDesdeAviso /> : null}
-    </View>
+    <SinTarjetas>
+      <View style={{ flex: 1 }}>
+        <Tabs screenOptions={tabOptions}>
+          {/* HOY: qué toca, y de ahí se entra a entrenar. */}
+          <Tabs.Screen
+            name="dashboard"
+            options={{
+              title: t('Hoy'),
+              tabBarIcon: (props) => <TabIcon {...props} outline="today-outline" filled="today" />,
+            }}
+          />
+          <Tabs.Screen
+            name="courses"
+            options={{
+              href: pestanas?.cursos === false ? null : undefined,
+              title: t('Cursos'),
+              tabBarIcon: (props) => <TabIcon {...props} outline="school-outline" filled="school" />,
+            }}
+          />
+          {/* EL "+": no lleva a ningún sitio, abre la hoja de apuntar. */}
+          <Tabs.Screen name="mas" options={{ title: t('Apuntar'), tabBarButton: () => <BotonDeApuntar /> }} />
+          <Tabs.Screen
+            name="progress"
+            options={{
+              title: t('Progreso'),
+              tabBarIcon: (props) => <TabIcon {...props} outline="trending-up-outline" filled="trending-up" />,
+            }}
+          />
+          <Tabs.Screen
+            name="luis"
+            options={{
+              title: 'Luis',
+              tabBarIcon: (props) => (
+                <TabIcon {...props} outline="chatbubble-outline" filled="chatbubble" aviso={sinVer} />
+              ),
+            }}
+          />
+          {/* EL ENTRENO, SIN MENÚ ABAJO: se entra desde Hoy y se sale con la
+              flecha. En el sitio del menú va su botón de "Serie hecha". En el
+              ordenador el menú es la columna de la izquierda y no molesta. */}
+          <Tabs.Screen
+            name="workout"
+            options={{ href: null, title: t('Entreno'), ...(sidebar ? null : { tabBarStyle: { display: 'none' } }) }}
+          />
+          {/* El perfil se abre tocando su foto en Hoy. */}
+          <Tabs.Screen name="profile" options={{ href: null }} />
+          {/* Registrar un entreno de otro día (enlaces antiguos). */}
+          <Tabs.Screen name="registrar" options={{ href: null }} />
+          {/* Reservar una llamada o un entreno en directo: se abre desde Luis. */}
+          <Tabs.Screen name="llamadas" options={{ href: null }} />
+          {/* La dirección vieja de los avisos: lleva a Luis. */}
+          <Tabs.Screen name="notificaciones" options={{ href: null }} />
+        </Tabs>
+        {/* La hoja del "+", encima de la pantalla en la que se esté. */}
+        <Apuntar />
+        {/* El descanso, uno solo: sigue corriendo y a la vista en cualquier pestaña. */}
+        <GlobalRestTimer />
+        {/* Tocar el aviso "Rutina actualizada" abre los cambios del plan. */}
+        {Platform.OS !== 'web' ? <AbrirDesdeAviso /> : null}
+      </View>
+    </SinTarjetas>
   );
 }

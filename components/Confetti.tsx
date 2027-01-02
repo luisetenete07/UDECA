@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useRef } from 'react';
 import { Animated, Dimensions, Easing, StyleSheet, View } from 'react-native';
 
-const COLORS = ['#C9BDB0', '#A2968B', '#8A7E73', '#FFFFFF', '#D8B65A'];
+const COLORS = ['#FFFFFF', '#F5F5F5', '#CFCFCF', '#9A9A9A', '#E4E4E4'];
 const PIECES = 26;
 
 interface Piece {

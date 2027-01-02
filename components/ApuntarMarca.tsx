@@ -31,6 +31,7 @@ export function ApuntarMarca({
   inicial,
   logs,
   onGuardada,
+  antes,
 }: {
   visible: boolean;
   onClose: () => void;
@@ -44,6 +45,8 @@ export function ApuntarMarca({
   inicial?: string;
   logs: WorkoutLog[];
   onGuardada: (logs: WorkoutLog[]) => void;
+  /** Algo antes de los ejercicios: el día, cuando se abre desde el "+". */
+  antes?: React.ReactNode;
 }) {
   // Un ejercicio que sale dos veces en el día es un solo ejercicio que apuntar.
   const unicos = useMemo(() => {
@@ -123,6 +126,7 @@ export function ApuntarMarca({
       titulo={t('Apuntar una marca')}
       descripcion={t('Lo que quieras guardar para ver tu progreso. No hace falta apuntarlo todo.')}
     >
+      {antes}
       {/*
         TODOS LOS EJERCICIOS DEL DÍA, A LA VISTA. Iban en una fila que se
         deslizaba de lado y, en el móvil, solo se veían los dos o tres primeros:

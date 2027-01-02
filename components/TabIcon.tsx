@@ -1,45 +1,54 @@
-import React, { useEffect, useRef } from 'react';
-import { Animated, StyleSheet, View, type ColorValue } from 'react-native';
+import React from 'react';
+import { StyleSheet, View, type ColorValue } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { colors } from '../lib/theme';
+import { Text } from './Texto';
+import { colors, fonts, radius } from '../lib/theme';
 
 /**
- * Icono de pestaña con punto dorado bajo la pestaña activa y una
- * micro-escala al activarse. Detalles pequeños, sensación premium.
+ * Icono de pestaña. En la que estás, relleno y en blanco; en las demás, el
+ * contorno en gris. Con `aviso`, el número de cosas sin ver.
  */
 export function TabIcon({
   focused,
   color,
   outline,
   filled,
+  aviso = 0,
 }: {
   focused: boolean;
   color: ColorValue;
   outline: keyof typeof Ionicons.glyphMap;
   filled: keyof typeof Ionicons.glyphMap;
+  aviso?: number;
 }) {
-  const scale = useRef(new Animated.Value(focused ? 1 : 0.92)).current;
-
-  useEffect(() => {
-    Animated.spring(scale, {
-      toValue: focused ? 1 : 0.92,
-      friction: 6,
-      useNativeDriver: true,
-    }).start();
-  }, [focused, scale]);
-
   return (
-    <View style={styles.wrap}>
-      <Animated.View style={{ transform: [{ scale }] }}>
-        <Ionicons name={focused ? filled : outline} size={22} color={color} />
-      </Animated.View>
-      <View style={[styles.dot, focused && styles.dotActive]} />
+    <View>
+      <Ionicons name={focused ? filled : outline} size={24} color={color} />
+      {aviso > 0 ? (
+        <View style={styles.aviso}>
+          <Text style={styles.numero} maxFontSizeMultiplier={1}>
+            {aviso > 9 ? '9+' : String(aviso)}
+          </Text>
+        </View>
+      ) : null}
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  wrap: { alignItems: 'center', gap: 3 },
-  dot: { width: 4, height: 4, borderRadius: 2, backgroundColor: 'transparent' },
-  dotActive: { backgroundColor: colors.primary },
+  aviso: {
+    position: 'absolute',
+    top: -5,
+    left: 14,
+    minWidth: 18,
+    height: 18,
+    paddingHorizontal: 4,
+    borderRadius: radius.full,
+    backgroundColor: colors.primary,
+    borderWidth: 2,
+    borderColor: colors.background,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  numero: { fontSize: 10, lineHeight: 13, color: colors.onPrimary, fontFamily: fonts.heading },
 });

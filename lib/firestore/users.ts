@@ -1,4 +1,6 @@
 import {
+  arrayRemove,
+  arrayUnion,
   collection,
   deleteDoc,
   deleteField,
@@ -137,6 +139,14 @@ export async function deleteCoachAccount(coachId: string) {
 /** Actualiza campos editables del propio perfil (foto, nombre, bio, etc.). */
 export async function updateUserProfile(uid: string, data: Partial<UserProfile>) {
   await setDoc(doc(db, 'users', uid), stripUndefined(data), { merge: true });
+}
+
+/**
+ * Marca (o desmarca) un día como entrenado en la ficha del alumno. Con
+ * `arrayUnion`: si lo marca desde dos aparatos, queda una vez y no se pisan.
+ */
+export async function marcarDiaHecho(uid: string, dia: string, hecho: boolean) {
+  await updateDoc(doc(db, 'users', uid), { diasHechos: hecho ? arrayUnion(dia) : arrayRemove(dia) });
 }
 
 /**

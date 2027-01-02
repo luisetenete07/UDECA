@@ -8,11 +8,10 @@ import {
   View,
   type ViewStyle,
 } from 'react-native';
-import { LinearGradient } from 'expo-linear-gradient';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { FadeIn } from './FadeIn';
 import { useLayout } from '../lib/responsive';
-import { colors, gradients, spacing } from '../lib/theme';
+import { colors, spacing } from '../lib/theme';
 
 interface ScreenContainerProps {
   children: React.ReactNode;
@@ -33,6 +32,13 @@ interface ScreenContainerProps {
    * final obligaba a bajar del todo cada vez.
    */
   pie?: React.ReactNode;
+  /**
+   * Detrás de todo y de lado a lado, sin márgenes: la cinta del logo
+   * (components/Cinta.tsx). Se queda quieta mientras el contenido se desplaza.
+   */
+  fondo?: React.ReactNode;
+  /** Como `fondo`, pero se va hacia arriba con el contenido: la portada de Hoy. */
+  portada?: React.ReactNode;
 }
 
 /**
@@ -53,6 +59,8 @@ export function ScreenContainer({
   contentStyle,
   maxWidth,
   pie,
+  fondo,
+  portada,
 }: ScreenContainerProps) {
   const layout = useLayout();
   // `maxWidth={0}` es la forma de pedir explícitamente todo el ancho.
@@ -91,12 +99,7 @@ export function ScreenContainer({
   if (!scroll) {
     return (
       <SafeAreaView style={styles.safe} edges={['top']}>
-        <LinearGradient
-          colors={gradients.appBackground}
-          locations={[0, 0.45, 1]}
-          style={StyleSheet.absoluteFill}
-          pointerEvents="none"
-        />
+        {fondo}
         <View style={[styles.centerRow, gutter, { paddingBottom: spacing.lg + abajo }]}>
           <FadeIn style={[styles.column, cap, contentStyle]}>{children}</FadeIn>
         </View>
@@ -106,16 +109,7 @@ export function ScreenContainer({
 
   return (
     <SafeAreaView style={styles.safe} edges={['top']}>
-      {/* Fondo de la pantalla. Va aquí y no en el layout raíz porque el
-          contenedor de navegación pinta su propio fondo por encima; dentro del
-          marco de la pantalla queda fijo igualmente mientras el contenido se
-          desplaza, que es lo que importa. */}
-      <LinearGradient
-        colors={gradients.appBackground}
-        locations={[0, 0.45, 1]}
-        style={StyleSheet.absoluteFill}
-        pointerEvents="none"
-      />
+      {fondo}
       <KeyboardAvoidingView
         style={styles.flex}
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
@@ -139,6 +133,7 @@ export function ScreenContainer({
             ) : undefined
           }
         >
+          {portada}
           <FadeIn style={[styles.column, cap, contentStyle]}>{children}</FadeIn>
         </ScrollView>
         {pie ? (
@@ -180,6 +175,6 @@ const styles = StyleSheet.create({
     paddingTop: spacing.sm,
     backgroundColor: colors.background,
     borderTopWidth: 1,
-    borderTopColor: colors.border,
+    borderTopColor: colors.hairlineFaint,
   },
 });

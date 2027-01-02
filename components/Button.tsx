@@ -2,8 +2,7 @@ import React from 'react';
 import { ActivityIndicator, Platform, Pressable, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 import { Text } from './Texto';
 import * as Haptics from 'expo-haptics';
-import { LinearGradient } from 'expo-linear-gradient';
-import { colors, gradients, radius, spacing, typography } from '../lib/theme';
+import { colors, radius, spacing, typography } from '../lib/theme';
 
 interface ButtonProps {
   title: string;
@@ -91,48 +90,29 @@ export function Button({
         style,
       ]}
     >
-      {variant === 'primary' ? (
-        // Acabado oro con degradado de marca y filo brillante superior.
-        <LinearGradient
-          colors={gradients.marca}
-          start={{ x: 0, y: 0 }}
-          end={{ x: 0, y: 1 }}
-          style={[styles.base, compacto && styles.baseCompacta]}
-        >
-          <View style={styles.sheen} />
-          {inner}
-        </LinearGradient>
-      ) : (
-        <View style={[styles.base, compacto && styles.baseCompacta, variantStyles[variant]]}>{inner}</View>
-      )}
+      <View style={[styles.base, compacto && styles.baseCompacta, variantStyles[variant]]}>{inner}</View>
     </Pressable>
   );
 }
 
 const styles = StyleSheet.create({
+  // Una pastilla, como las curvas del logo: se distingue de un vistazo de
+  // cualquier otra cosa que haya en la pantalla.
   outer: {
-    borderRadius: radius.md,
+    borderRadius: radius.full,
     overflow: 'hidden',
   },
   base: {
-    minHeight: 52,
-    paddingVertical: spacing.md,
+    minHeight: 54,
+    paddingVertical: spacing.sm + 4,
     paddingHorizontal: spacing.lg,
-    borderRadius: radius.md,
+    borderRadius: radius.full,
     alignItems: 'center',
     justifyContent: 'center',
     flexDirection: 'row',
     gap: spacing.sm,
   },
   baseCompacta: { paddingHorizontal: spacing.sm },
-  sheen: {
-    position: 'absolute',
-    top: 0,
-    left: 0,
-    right: 0,
-    height: 1,
-    backgroundColor: 'rgba(255, 255, 255, 0.35)',
-  },
   pressed: {
     opacity: 0.85,
     transform: [{ scale: 0.98 }],
@@ -146,15 +126,16 @@ const styles = StyleSheet.create({
   text: {
     ...typography.h3,
     color: colors.text,
-    letterSpacing: 0.3,
+    letterSpacing: 0,
   },
   textPrimary: {
     color: colors.onPrimary,
   },
 });
 
-const variantStyles: Record<Exclude<NonNullable<ButtonProps['variant']>, 'primary'>, ViewStyle> = {
-  secondary: { backgroundColor: colors.surfaceAlt, borderWidth: 1, borderColor: colors.hairline },
+const variantStyles: Record<NonNullable<ButtonProps['variant']>, ViewStyle> = {
+  primary: { backgroundColor: colors.primary },
+  secondary: { backgroundColor: 'transparent', borderWidth: 1, borderColor: colors.hairline },
   ghost: { backgroundColor: 'transparent' },
   danger: { backgroundColor: colors.dangerMuted, borderWidth: 1, borderColor: colors.danger },
 };

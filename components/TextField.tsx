@@ -103,7 +103,7 @@ const styles = StyleSheet.create({
     minHeight: 52,
     backgroundColor: colors.surfaceAlt,
     borderWidth: 1,
-    borderColor: colors.border,
+    borderColor: colors.hairlineFaint,
     borderRadius: radius.md,
     paddingHorizontal: spacing.md,
     paddingVertical: spacing.sm + 4,
@@ -111,7 +111,8 @@ const styles = StyleSheet.create({
     // Sin esto el texto que se escribe sale con la fuente del sistema, distinta
     // de todo lo que lo rodea: se nota aunque no se sepa decir por qué.
     fontFamily: fonts.body,
-    fontSize: 15,
+    // 16 y no menos: por debajo, el iPhone amplía la página al tocar el campo.
+    fontSize: 16,
     width: '100%',
   },
   inputFocused: {

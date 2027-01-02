@@ -134,6 +134,11 @@ export interface UserProfile {
   /** Objetivo a largo plazo (una línea). */
   goalLong?: string;
   /**
+   * Los días que ha entrenado ("2027-01-04"): se marcan solos al hacer la
+   * última serie, y son lo que llena la cinta de su semana (lib/diasHechos.ts).
+   */
+  diasHechos?: string[];
+  /**
    * Alumno VIP: ve también las clases que su entrenador marca como VIP.
    *
    * Lo escribe SU entrenador desde la ficha, nunca el propio alumno: si

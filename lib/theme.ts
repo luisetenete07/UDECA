@@ -3,22 +3,20 @@ import { Platform } from 'react-native';
 /**
  * Dos familias y ya.
  *
- * El display era Cinzel, una romana con capitales imperiales. Daba ceremonia,
- * pero también daba "diploma": en una pantalla que se abre veinte veces al día
- * para ver números, la ceremonia se lee como lentitud. Sora es geométrica, de
- * las que usan las herramientas técnicas — rendimiento y tecnología en vez de
- * solemnidad— y a tamaño grande con el interletrado apretado tiene la misma
- * presencia sin el disfraz.
+ * Sora para lo que manda (el nombre del día, el ejercicio, las cifras):
+ * geométrica, ancha y con curvas abiertas como las de la S del logo. Hanken
+ * Grotesk para leer: más estrecha y más cálida que la anterior (Inter), así
+ * que el texto puede ir un punto más grande sin ocupar más.
  *
- * La marca es el color, no la letra.
+ * La marca es la cinta (components/Cinta.tsx), no la letra ni un color.
  */
 export const fonts = {
   display: 'Sora_700Bold',
   displaySemiBold: 'Sora_600SemiBold',
-  heading: 'Inter_700Bold',
-  body: 'Inter_400Regular',
-  medium: 'Inter_500Medium',
-  semiBold: 'Inter_600SemiBold',
+  heading: 'HankenGrotesk_700Bold',
+  body: 'HankenGrotesk_400Regular',
+  medium: 'HankenGrotesk_500Medium',
+  semiBold: 'HankenGrotesk_600SemiBold',
 };
 
 export const colors = {
@@ -34,23 +32,22 @@ export const colors = {
   /** Para lo poquísimo que de verdad necesita marcar un límite. */
   borderStrong: '#2A2A2A',
   /**
-   * EL DORADO: el color de SENSE.
+   * BLANCO, EL COLOR DE SENSE.
    *
-   * Un champán cálido. Viene del logo anterior, un tridente; el de ahora (la S)
-   * es blanco y negro, y va con cualquier color. Lo que hay que tocar —"Hecha", empezar la sesión, la serie que
-   * toca— se ve en oro sobre negro.
+   * El logo es una cinta blanca sobre negro, y la app entera sale de ahí: lo
+   * que se toca es blanco con letra negra, lo demás son grises. Sin un segundo
+   * color de marca, el único sitio al que va el ojo es el botón que toca. (El
+   * dorado de antes venía del logo del tridente, que ya no está.)
    */
-  primary: '#A2968B',
-  /** Oro claro: texto de marca pequeño sobre negro, brillos, extremos de degradado. */
-  primaryBright: '#C9BDB0',
-  primaryDark: '#7A6F66',
-  primaryMuted: 'rgba(162, 150, 139, 0.16)',
-  /** Línea fina dorada, translúcida, para bordes que destacan sin pesar. */
-  hairline: 'rgba(162, 150, 139, 0.35)',
-  hairlineFaint: 'rgba(162, 150, 139, 0.18)',
-  /** El filo de la tarjeta de cada día, a juego con su degradado (`gradients.diario`). */
-  hairlineSilver: 'rgba(150, 160, 170, 0.30)',
-  /** Sobre el oro, casi negro: con letra blanca el botón se lee lavado. */
+  primary: '#F5F5F5',
+  /** Blanco puro: lo encendido, lo de hoy. */
+  primaryBright: '#FFFFFF',
+  primaryDark: '#A3A3A3',
+  primaryMuted: 'rgba(255, 255, 255, 0.09)',
+  /** La línea que separa una cosa de otra: la app no lleva cajas, lleva líneas. */
+  hairline: 'rgba(255, 255, 255, 0.24)',
+  hairlineFaint: 'rgba(255, 255, 255, 0.12)',
+  /** Sobre el blanco, casi negro. */
   onPrimary: '#0A0A0A',
   /**
    * El velo detrás de cualquier cosa que se abre encima. Estaba escrito a mano
@@ -59,8 +56,8 @@ export const colors = {
    */
   scrim: 'rgba(0, 0, 0, 0.7)',
   accent: '#FFFFFF',
-  danger: '#C4433B',
-  dangerMuted: 'rgba(196, 67, 59, 0.14)',
+  danger: '#E5605A',
+  dangerMuted: 'rgba(229, 96, 90, 0.14)',
   /** Aviso (ámbar): distinto del error rojo, para "próximo/atención" sin alarmar. */
   warning: '#E0A43B',
   warningMuted: 'rgba(224, 164, 59, 0.14)',
@@ -69,42 +66,29 @@ export const colors = {
   successMuted: 'rgba(76, 175, 125, 0.15)',
   successBorder: 'rgba(76, 175, 125, 0.45)',
   text: '#FFFFFF',
-  textMuted: '#ADADAD',
-  textFaint: '#666666',
+  textMuted: '#A8A8A8',
+  // No más oscuro: por debajo de esto no se lee en la calle (4,6 a 1 sobre negro).
+  textFaint: '#787878',
   white: '#FFFFFF',
 };
 
-/** Degradados de marca (para expo-linear-gradient). */
+/** Degradados de marca (para expo-linear-gradient): la luz de la cinta. */
 export const gradients = {
-  marca: ['#C9BDB0', '#A2968B', '#8A7E73'] as const,
-  marcaSuave: ['rgba(162,150,139,0.22)', 'rgba(162,150,139,0.06)'] as const,
+  marca: ['#FFFFFF', '#F5F5F5', '#E4E4E4'] as const,
+  marcaSuave: ['rgba(255,255,255,0.10)', 'rgba(255,255,255,0.03)'] as const,
   // Halo ambiental: se funde a totalmente transparente (sin corte contra el negro).
-  halo: ['rgba(162,150,139,0.20)', 'rgba(162,150,139,0)'] as const,
+  halo: ['rgba(255,255,255,0.10)', 'rgba(255,255,255,0)'] as const,
   // Igual, pero transparente TAMBIÉN al principio: para bandas que no arrancan
   // en el borde de la pantalla, donde `halo` dejaría una línea dura al
   // empezar directamente a máxima opacidad.
   haloSuave: [
-    'rgba(162,150,139,0)',
-    'rgba(162,150,139,0.18)',
-    'rgba(162,150,139,0)',
+    'rgba(255,255,255,0)',
+    'rgba(255,255,255,0.09)',
+    'rgba(255,255,255,0)',
   ] as const,
-  surface: ['#141414', '#0A0A0A'] as const,
-  /**
-   * La rutina de cada día (grease the groove): PLATA, y en la diagonal
-   * contraria. El oro es de la sesión de hoy; con el mismo degradado las dos
-   * tarjetas parecían una sola partida en dos. La plata la separa sin salirse
-   * de la marca: sigue siendo metal, solo que el segundo.
-   */
-  diario: ['rgba(150,160,170,0.20)', 'rgba(150,160,170,0.04)'] as const,
-  /**
-   * Fondo de toda la app. Negro, pero no plano: se aclara muy poco arriba y
-   * cae a negro puro abajo, como luz cenital sobre una superficie oscura. El
-   * matiz es cálido (no gris azulado) para convivir con el oro de la marca.
-   *
-   * La diferencia es deliberadamente pequeña: en un fondo oscuro, un degradado
-   * que se nota es un degradado que ensucia.
-   */
-  appBackground: ['#141210', '#0A0908', '#000000'] as const,
+  surface: ['#121212', '#0A0A0A'] as const,
+  /** De la cinta al negro: lo que deja leer lo que va encima. */
+  fundido: ['rgba(0,0,0,0)', 'rgba(0,0,0,0.72)', '#000000'] as const,
 };
 
 /** Sombras suaves reutilizables (web + nativo). */
@@ -117,7 +101,7 @@ export const shadows = {
     elevation: 6,
   },
   /**
-   * El brillo dorado de la marca. En Android NO lleva `elevation`, y no es un
+   * El brillo de la marca. En Android NO lleva `elevation`, y no es un
    * olvido.
    *
    * `elevation` no dibuja un resplandor: dibuja la sombra del sistema con la
@@ -128,8 +112,8 @@ export const shadows = {
    * ahí se queda.
    */
   brillo: {
-    shadowColor: '#A2968B',
-    shadowOpacity: 0.35,
+    shadowColor: '#FFFFFF',
+    shadowOpacity: 0.16,
     shadowRadius: 18,
     shadowOffset: { width: 0, height: 0 },
     ...(Platform.OS === 'android' ? null : { elevation: 8 }),
@@ -146,9 +130,9 @@ export const spacing = {
 };
 
 export const radius = {
-  sm: 8,
-  md: 14,
-  lg: 20,
+  sm: 10,
+  md: 16,
+  lg: 22,
   full: 999,
 };
 
@@ -172,14 +156,16 @@ export const tabularNums = { fontVariant: ['tabular-nums' as const] };
  * manda nada.
  */
 export const typography = {
-  hero: { fontSize: 34, fontFamily: fonts.display, letterSpacing: -1, lineHeight: 40 },
-  h1: { fontSize: 28, fontFamily: fonts.display, letterSpacing: -0.7, lineHeight: 34 },
-  h2: { fontSize: 21, fontFamily: fonts.displaySemiBold, letterSpacing: -0.4, lineHeight: 27 },
-  h3: { fontSize: 17, fontFamily: fonts.heading, letterSpacing: -0.2, lineHeight: 23 },
-  body: { fontSize: 15, fontFamily: fonts.body, lineHeight: 22 },
-  small: { fontSize: 13, fontFamily: fonts.body, lineHeight: 19 },
+  /** El nombre del día: lo que se lee desde el suelo. */
+  gigante: { fontSize: 56, fontFamily: fonts.display, letterSpacing: -2.4, lineHeight: 60 },
+  hero: { fontSize: 36, fontFamily: fonts.display, letterSpacing: -1.2, lineHeight: 42 },
+  h1: { fontSize: 30, fontFamily: fonts.display, letterSpacing: -0.9, lineHeight: 36 },
+  h2: { fontSize: 22, fontFamily: fonts.displaySemiBold, letterSpacing: -0.5, lineHeight: 28 },
+  h3: { fontSize: 18, fontFamily: fonts.heading, letterSpacing: -0.2, lineHeight: 24 },
+  body: { fontSize: 16, fontFamily: fonts.body, lineHeight: 23 },
+  small: { fontSize: 14, fontFamily: fonts.body, lineHeight: 20 },
   // Los rótulos sí van abiertos: en mayúsculas y a 12, apretar los hace ilegibles.
-  label: { fontSize: 12, fontFamily: fonts.semiBold, letterSpacing: 1.4, lineHeight: 16 },
+  label: { fontSize: 12, fontFamily: fonts.semiBold, letterSpacing: 1.2, lineHeight: 16 },
 };
 
 /**
@@ -195,20 +181,4 @@ export const fieldLabel = {
   color: colors.textMuted,
   textTransform: 'uppercase' as const,
   marginBottom: spacing.xs,
-};
-
-/**
- * Filo de luz superior de las superficies. Imita luz cenital sobre un material
- * real: es lo que separa una tarjeta "premium" de un rectángulo gris.
- */
-export const surfaceHighlight = {
-  position: 'absolute' as const,
-  top: 0,
-  // Se queda dentro del tramo recto del borde superior para no cruzar el arco
-  // de las esquinas: así la tarjeta no necesita `overflow: hidden`, que
-  // recortaría las insignias que hoy se salen del borde a propósito.
-  left: radius.lg,
-  right: radius.lg,
-  height: 1,
-  backgroundColor: 'rgba(255,255,255,0.07)',
 };

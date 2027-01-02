@@ -12,7 +12,7 @@ import type { DatosDelWidget } from '../lib/widgetDatos';
  */
 const FONDO = '#0D0D0D';
 const BORDE = '#262626';
-const ORO = '#C9BDB0';
+const ORO = '#F5F5F5';
 const TEXTO = '#FFFFFF';
 const SUAVE = '#9A9A9A';
 

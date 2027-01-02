@@ -1,23 +1,23 @@
 import React, { useCallback, useMemo, useState } from 'react';
 import { frase, t } from '../../lib/idioma';
 import { diaLargo } from '../../lib/fechas';
-import { useFocusEffect } from 'expo-router';
+import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { Text } from '../../components/Texto';
 import { Ionicons } from '@expo/vector-icons';
 import { Button } from '../../components/Button';
-import { Card } from '../../components/Card';
-import { Chip, ChipRow } from '../../components/Chip';
+import { CalentamientoDelDia } from '../../components/CalentamientoDelDia';
+import { Cinta } from '../../components/Cinta';
+import { EjercicioActual, type DatosDelEjercicio } from '../../components/EjercicioActual';
 import { EmptyState } from '../../components/EmptyState';
 import { FadeIn } from '../../components/FadeIn';
 import { ContadorEmom } from '../../components/ContadorEmom';
 import { CronoDeDescanso } from '../../components/CronoDeDescanso';
+import { ListaDelDia } from '../../components/ListaDelDia';
 import { LoadingScreen } from '../../components/LoadingScreen';
 import { ApuntarMarca } from '../../components/ApuntarMarca';
 import { ScreenContainer } from '../../components/ScreenContainer';
-import { ScreenHeader } from '../../components/ScreenHeader';
 import { Sheet } from '../../components/Sheet';
-import { TablaDeEntreno } from '../../components/TablaDeEntreno';
 import { VisorDeVideo } from '../../components/VisorDeVideo';
 import { showToast } from '../../components/Toast';
 import { useAuth } from '../../lib/auth-context';
@@ -36,9 +36,27 @@ import { esGtg, objetivoDelDia } from '../../lib/gtg';
 import { anclaDeLaCuenta, getCycleAnchor, setCycleAnchorForIndex, setCycleAnchorToday } from '../../lib/cycleAnchor';
 import { anclaQueManda, type AnclaDelAlumno } from '../../lib/ciclo';
 import { calentamientoParaVer } from '../../lib/calentamiento';
+import { estaHecho } from '../../lib/diasHechos';
 import { intervaloDelDia, resumenDelEmom, rondasDelEmom } from '../../lib/emom';
-import { colors, fonts, gradients, radius, spacing, typography } from '../../lib/theme';
-import { LinearGradient } from 'expo-linear-gradient';
+import {
+  bloqueQueToca,
+  bloquesDelDia,
+  bloqueTerminado,
+  cifraSeguida,
+  conVuelta,
+  cuentaDelDia,
+  descansoTrasVuelta,
+  diaTerminado,
+  textoCorto,
+  vueltasDe,
+  vueltasHechas,
+  type SeriesHechas,
+} from '../../lib/entrenoDelDia';
+import { useDiasHechos, useMarcarDia } from '../../lib/marcarDia';
+import { startRest, stopRest, type LoQueViene } from '../../lib/restTimerStore';
+import { useSeriesDeHoy } from '../../lib/seriesDeHoy';
+import type { Bloque } from '../../lib/superserie';
+import { colors, fonts, radius, spacing, tabularNums, typography } from '../../lib/theme';
 import {
   todayWeekday,
   WEEKDAY_NAMES,
@@ -50,28 +68,25 @@ import {
 } from '../../lib/types';
 
 /**
- * ENTRENO: EL PROGRAMA A LA VISTA Y SUS TIEMPOS.
+ * EL ENTRENO, CON EL MÓVIL EN EL SUELO.
  *
- * Ya no se entrena en directo con la app (ver lib/modoDeEntreno.ts). Esta
- * pestaña es la hoja del entrenador, bien ordenada, y lo que se usa con el
- * móvil en la mano:
+ * Lo que eligió Luis: el ejercicio de ahora en grande con un solo botón
+ * ("Serie hecha · descansa 2:00"), los demás debajo en una línea, y al
+ * terminar sus series pasa solo al siguiente. El botón cuenta la serie y lanza
+ * el descanso que él puso (components/RestTimer.tsx).
  *
- *  - Los días del plan, con el de hoy marcado y abierto.
- *  - El calentamiento y, del día, cada ejercicio con sus series, sus
- *    repeticiones, su descanso, las notas del entrenador y su técnica en vídeo.
- *  - Los tiempos que puso el entrenador, de un toque: el descanso de cada
- *    ejercicio lanza su cuenta atrás (components/TablaDeEntreno), y un día
- *    EMOM trae su contador por rondas (components/ContadorEmom).
- *  - "Apuntar una marca", bien a la vista: es como se apunta un récord nuevo
- *    y como se llena la tabla de progreso. No hay nada que empezar ni que
- *    terminar.
+ * Al hacer la última, el día se marca en su semana y ya está: no pregunta ni
+ * esfuerzo ni notas. Un récord se apunta aparte, cuando lo hay.
  *
- * Antes esta pantalla era el entreno entero —4.000 líneas: series, borradores
- * entre dispositivos, récords en directo, resumen al acabar—. Está en el
- * historial del repositorio si algún día vuelve a hacer falta.
+ * Los días que no van serie a serie —EMOM y "todo el día"— enseñan la lista,
+ * el contador del EMOM si toca, y un botón para marcar el día.
+ *
+ * Sin menú abajo: aquí solo se entrena. Se sale con la flecha, y los otros
+ * días del plan están en el calendario de arriba.
  */
 export default function WorkoutScreen() {
   const { profile } = useAuth();
+  const router = useRouter();
 
   const [routine, setRoutine] = useState<Routine | null>(null);
   const [logs, setLogs] = useState<WorkoutLog[]>([]);
@@ -81,9 +96,15 @@ export default function WorkoutScreen() {
   const [videoByExercise, setVideoByExercise] = useState<Record<string, string>>({});
   const [measureByExercise, setMeasureByExercise] = useState<Record<string, ExerciseMeasure>>({});
   const [videoAbierto, setVideoAbierto] = useState<{ url: string; titulo: string } | null>(null);
-  const [warmupOpen, setWarmupOpen] = useState(false);
+  const [diasAbiertos, setDiasAbiertos] = useState(false);
   const [dayPickerOpen, setDayPickerOpen] = useState(false);
-  const [apuntando, setApuntando] = useState(false);
+  /** El ejercicio del que se apunta una marca, o nada. */
+  const [marcando, setMarcando] = useState<RoutineExercise | null>(null);
+  /** El bloque en grande. Null: el que toque. */
+  const [elegido, setElegido] = useState<number | null>(null);
+  const marcarHoy = useMarcarDia();
+  const diasHechos = useDiasHechos();
+  const { dia: diaPedido } = useLocalSearchParams<{ dia?: string }>();
 
   useFocusEffect(
     useCallback(() => {
@@ -136,9 +157,11 @@ export default function WorkoutScreen() {
           // hacen dudar del plan. Con "a elección", la primera rutina.
           const hoy = resolveTodaySession(rutina, { alumno: anchor, pausas: profile.planPauses });
           const porDefecto = rutina.days.find((d) => !d.isRest) ?? rutina.days[0];
+          const existe = (id?: string | null) => (id && rutina.days.some((d) => d.id === id) ? id : null);
           setSelectedDayId(
             (prev) =>
-              (prev && rutina.days.some((d) => d.id === prev) ? prev : null) ??
+              existe(diaPedido) ??
+              existe(prev) ??
               (rutina.schedule === 'flex' ? null : hoy.day?.id ?? hoy.diaDeHoy?.id) ??
               porDefecto.id
           );
@@ -148,7 +171,7 @@ export default function WorkoutScreen() {
       return () => {
         cancelled = true;
       };
-    }, [profile])
+    }, [profile, diaPedido])
   );
 
   const todaySession = resolveTodaySession(routine, { alumno: cycleAnchor, pausas: profile?.planPauses });
@@ -163,6 +186,12 @@ export default function WorkoutScreen() {
     [measureByExercise]
   );
   const ejerciciosDelDia = useMemo(() => day?.exercises ?? [], [day]);
+  const { hechas, listas, sumar, deshacer } = useSeriesDeHoy(day);
+  const verDia = (id: string) => {
+    setSelectedDayId(id);
+    setElegido(null);
+    setDiasAbiertos(false);
+  };
 
   // Fija qué día del ciclo es HOY (plan desfasado o entreno pospuesto).
   const fijarHoy = async (index: number) => {
@@ -170,7 +199,7 @@ export default function WorkoutScreen() {
     const decision = await setCycleAnchorForIndex(routine.id, index, profile?.planPauses);
     setCycleAnchor(decision);
     if (profile) setCycleAnchorRemote(profile.uid, routine.id, decision.ancla, decision.decididaEn);
-    setSelectedDayId(routine.days[index].id);
+    verDia(routine.days[index].id);
     setDayPickerOpen(false);
     showToast(frase`Hoy es el Día ${index + 1}`);
   };
@@ -180,18 +209,20 @@ export default function WorkoutScreen() {
     const decision = await setCycleAnchorToday(routine.id, profile?.planPauses);
     setCycleAnchor(decision);
     if (profile) setCycleAnchorRemote(profile.uid, routine.id, decision.ancla, decision.decididaEn);
-    setSelectedDayId(routine.days[0].id);
+    verDia(routine.days[0].id);
     showToast('Ciclo reiniciado · hoy es el Día 1');
   };
 
   if (loading) return <LoadingScreen />;
 
+  const volver = () => router.navigate('/(client)/dashboard');
+
   // Sin rutina no hay descansos del entrenador: el temporizador suelto, que
   // para descansar entre series no hace falta plan.
   if (!routine || routine.days.length === 0) {
     return (
-      <ScreenContainer>
-        <ScreenHeader title={t('Entreno')} />
+      <ScreenContainer fondo={<Cinta tipo="fondo" />}>
+        <Cabecera titulo={t('Entreno')} onVolver={volver} />
         <CronoDeDescanso />
         <EmptyState
           icon="barbell-outline"
@@ -204,6 +235,8 @@ export default function WorkoutScreen() {
 
   const esHoy = (d: RoutineDay, i: number) =>
     esFlex ? false : esCiclo ? todaySession.cycleIndex === i : d.weekday === todayWeekday();
+  const nombreDelDia = (d: RoutineDay, i: number) =>
+    esCiclo ? frase`Día ${i + 1}${d.name ? ` · ${d.name}` : ''}` : d.name;
   const diaGtg = day && (esGtg(routine) || esGtg(routine, day)) ? day : null;
   // Un día EMOM: el tiempo lo marca su contador, no los descansos.
   const diaEmom = day && !diaGtg && day.showIntervalTimer && day.exercises.length > 0 ? day : null;
@@ -214,206 +247,220 @@ export default function WorkoutScreen() {
       ? (esFlex ? textoDeIntensidadDelDia(day, routine.personalizado) : textoIntensidad(day, routine.schedule)) || null
       : null;
   const cal = day && !day.isRest ? calentamientoParaVer(day) : null;
-  const calAbierto = cal ? (cal.propio ? !warmupOpen : warmupOpen) : false;
   const indiceDelDia = day ? routine.days.findIndex((d) => d.id === day.id) : -1;
+  const descansa = !!day && (day.isRest || day.optionalRest);
+  const seEntrena = !!day && !descansa && ejerciciosDelDia.length > 0;
+  const porSeries = seEntrena && !diaGtg && !diaEmom;
+
+  const bloques = bloquesDelDia(ejerciciosDelDia);
+  const bloque = porSeries
+    ? bloques.find((b) => b.inicio === elegido) ?? bloqueQueToca(ejerciciosDelDia, hechas)
+    : null;
+  const terminado = porSeries && diaTerminado(ejerciciosDelDia, hechas);
+  const cuenta = cuentaDelDia(ejerciciosDelDia, hechas);
+  const hoyHecho = estaHecho(diasHechos);
+
+  const datos: DatosDelEjercicio = {
+    medidaDe,
+    objetivoDe: (ex) => (ve.objetivo ? textoDePrescripcion(ex, planPrescrito) : null),
+    videoDe: (ex) => videoByExercise[ex.exerciseId],
+    onVideo: (url, titulo) => setVideoAbierto({ url, titulo }),
+  };
+
+  /** Lo que se lee mientras se descansa: qué viene y por qué serie va. */
+  const loQueViene = (b: Bloque, conEsto: SeriesHechas): LoQueViene => {
+    const suyos = ejerciciosDelDia.slice(b.inicio, b.fin + 1);
+    const total = vueltasDe(ejerciciosDelDia, b);
+    const va = vueltasHechas(ejerciciosDelDia, conEsto, b) + 1;
+    return suyos.length > 1
+      ? { nombre: suyos.map((ex) => ex.name).join(' + '), detalle: frase`Vuelta ${va} de ${total}` }
+      : {
+          nombre: suyos[0].name,
+          detalle: frase`Serie ${va} de ${total} · ${cifraSeguida(suyos[0], medidaDe(suyos[0]))}`,
+        };
+  };
+
+  // Lo que va a pasar al tocar el botón, para decirlo en el propio botón.
+  const trasEsta = bloque ? conVuelta(ejerciciosDelDia, hechas, bloque, 1) : hechas;
+  const bloqueHecho = bloque ? bloqueTerminado(ejerciciosDelDia, hechas, bloque) : false;
+  const siguiente = bloque
+    ? bloqueTerminado(ejerciciosDelDia, trasEsta, bloque)
+      ? bloqueQueToca(ejerciciosDelDia, trasEsta, bloque.fin + 1)
+      : bloque
+    : null;
+  const descanso = bloque ? descansoTrasVuelta(ejerciciosDelDia, bloque, siguiente) : 0;
+
+  const serieHecha = () => {
+    if (!bloque) return;
+    if (bloqueHecho) {
+      // Está mirando uno ya terminado: el botón lleva al que falta.
+      setElegido(null);
+      return;
+    }
+    const quedan = sumar(bloque);
+    setElegido(siguiente ? siguiente.inicio : null);
+    if (!siguiente) {
+      marcarHoy(true);
+      return;
+    }
+    if (descanso > 0) startRest(descanso, undefined, loQueViene(siguiente, quedan));
+  };
+
+  const quitarUna = () => {
+    const estabaTerminado = terminado;
+    const b = deshacer(bloque);
+    if (!b) return;
+    stopRest();
+    setElegido(b.inicio);
+    if (estabaTerminado) marcarHoy(false);
+  };
+
+  const titulo = day ? nombreDelDia(day, indiceDelDia) : routine.name || t('Entreno');
+  const subtitulo = day && seEntrena
+    ? [
+        diaGtg
+          ? frase`Todo el día · ${objetivoDelDia(routine, day)} series sueltas, ninguna al fallo`
+          : diaEmom
+            ? frase`EMOM · ${resumenDelEmom(rondasDelEmom(diaEmom.exercises).length, intervaloDelDia(diaEmom))}`
+            : frase`${cuenta.hechas} de ${cuenta.total} series`,
+        intensidad ? frase`Intensidad ${intensidad}` : null,
+      ]
+        .filter(Boolean)
+        .join('  ·  ')
+    : undefined;
+
+  // EL BOTÓN, SIEMPRE EN EL MISMO SITIO: abajo y al alcance del pulgar.
+  const pie =
+    porSeries && listas && bloque && !terminado ? (
+      <View style={styles.pie}>
+        {cuenta.hechas > 0 ? (
+          <Pressable
+            onPress={quitarUna}
+            style={({ pressed }) => [styles.deshacer, pressed && { opacity: 0.6 }]}
+            accessibilityRole="button"
+            accessibilityLabel={t('Deshacer la última serie')}
+          >
+            <Ionicons name="arrow-undo" size={22} color={colors.text} />
+          </Pressable>
+        ) : null}
+        <Pressable
+          onPress={serieHecha}
+          style={({ pressed }) => [styles.boton, pressed && styles.botonPulsado]}
+          accessibilityRole="button"
+        >
+          <Text style={styles.botonTexto} numberOfLines={1} adjustsFontSizeToFit>
+            {bloqueHecho
+              ? t('Seguir con lo que falta')
+              : bloque.fin > bloque.inicio
+                ? descanso > 0
+                  ? frase`Vuelta hecha · descansa ${textoCorto(descanso)}`
+                  : t('Vuelta hecha')
+                : descanso > 0
+                  ? frase`Serie hecha · descansa ${textoCorto(descanso)}`
+                  : t('Serie hecha')}
+          </Text>
+        </Pressable>
+      </View>
+    ) : seEntrena && (diaGtg || diaEmom) ? (
+      <View style={styles.pie}>
+        <Pressable
+          onPress={() => marcarHoy(!hoyHecho)}
+          style={({ pressed }) => [hoyHecho ? styles.botonHecho : styles.boton, pressed && styles.botonPulsado]}
+          accessibilityRole="button"
+          aria-checked={hoyHecho}
+        >
+          <Text style={[styles.botonTexto, hoyHecho && { color: colors.text }]}>
+            {hoyHecho ? t('Hecho · quitar') : t('Marcar el día como hecho')}
+          </Text>
+        </Pressable>
+      </View>
+    ) : undefined;
 
   return (
-    <ScreenContainer>
-      <ScreenHeader
-        title={routine.name || t('Entreno')}
-        subtitle={
-          esFlex
-            ? frase`${flexLabel(routine.scheduleLabel)} · eliges tú según cómo estés`
-            : esCiclo && todaySession.cycleLabel
-              ? todaySession.cycleLabel
-              : undefined
-        }
-      />
+    <ScreenContainer fondo={<Cinta tipo="fondo" />} pie={pie}>
+      <Cabecera titulo={titulo} subtitulo={subtitulo} onVolver={volver} onDias={() => setDiasAbiertos(true)} />
 
       {/* Plan en pausa: se dice, pero el programa se sigue pudiendo ver. */}
       {enPausa ? (
-        <View style={styles.pausaAviso}>
-          <Ionicons name="pause-circle-outline" size={18} color={colors.primary} />
-          <Text style={styles.pausaAvisoTexto}>
-            Tu plan está en pausa hasta el {diaLargo(enPausa.hasta)}. Hoy no se espera nada.
-          </Text>
-        </View>
-      ) : null}
-
-      {/* Los días del plan. El de hoy, marcado. */}
-      <ChipRow scroll>
-        {routine.days.map((d, i) => (
-          <Chip
-            key={d.id}
-            texto={
-              (esCiclo
-                ? frase`Día ${i + 1}`
-                : `${d.weekday !== undefined ? `${WEEKDAY_NAMES[d.weekday].slice(0, 3)} · ` : ''}${d.name}`) +
-              (d.optionalRest ? t(' · descanso opcional') : d.isRest ? t(' · descanso') : '') +
-              (esHoy(d, i) ? t('  ·  HOY') : '')
-            }
-            activo={selectedDayId === d.id}
-            onPress={() => setSelectedDayId(d.id)}
-          />
-        ))}
-      </ChipRow>
-
-      {esCiclo ? (
-        <Pressable onPress={() => setDayPickerOpen(true)} style={styles.cambiarDia} hitSlop={6}>
-          <Ionicons name="swap-horizontal-outline" size={14} color={colors.primary} />
-          <Text style={styles.cambiarDiaTexto}>¿No vas por este día? Cambiar el día de hoy</Text>
-        </Pressable>
+        <Text style={styles.pausa}>
+          Tu plan está en pausa hasta el {diaLargo(enPausa.hasta)}. Hoy no se espera nada.
+        </Text>
       ) : null}
 
       {!day ? (
-        <Card style={styles.aviso}>
-          <Text style={styles.avisoTexto}>Elige arriba qué rutina quieres ver.</Text>
-        </Card>
-      ) : day.isRest || day.optionalRest ? (
+        <View>
+          <Text style={styles.grande}>¿Qué haces hoy?</Text>
+          <Text style={styles.texto}>{flexLabel(routine.scheduleLabel)}</Text>
+          <FilasDeDias dias={routine.days} nombre={nombreDelDia} esHoy={esHoy} activo={null} onElegir={verDia} />
+        </View>
+      ) : descansa ? (
         <FadeIn>
-          <Card accent style={styles.aviso}>
-            <View style={styles.avisoCab}>
-              <Ionicons name="bed" size={18} color={colors.primary} />
-              <Text style={styles.avisoTitulo}>{day.optionalRest ? 'Descanso opcional' : 'Día de descanso'}</Text>
-            </View>
-            <Text style={styles.avisoTexto}>
-              {day.optionalRest
-                ? 'Puedes descansar hoy, o empezar el ciclo de nuevo por el Día 1. Tú decides.'
-                : 'Hoy toca recuperar: el descanso también es parte del entrenamiento.'}
-            </Text>
-            {day.optionalRest ? (
-              <Button
-                title="Empezar de nuevo por el Día 1"
-                variant="secondary"
-                onPress={reiniciarCiclo}
-                style={{ marginTop: spacing.sm }}
-              />
-            ) : null}
-          </Card>
+          <Text style={styles.grande}>{day.optionalRest ? 'Descanso opcional' : 'Día de descanso'}</Text>
+          <Text style={styles.texto}>
+            {day.optionalRest
+              ? 'Puedes descansar hoy, o empezar el ciclo de nuevo por el Día 1. Tú decides.'
+              : 'Hoy toca recuperar: el descanso también es parte del entrenamiento.'}
+          </Text>
+          {day.optionalRest ? (
+            <Button
+              title="Empezar de nuevo por el Día 1"
+              variant="secondary"
+              onPress={reiniciarCiclo}
+              style={{ marginTop: spacing.lg }}
+            />
+          ) : null}
+        </FadeIn>
+      ) : !seEntrena ? (
+        <Text style={styles.texto}>Luis aún no ha puesto ejercicios en este día.</Text>
+      ) : !listas ? null : terminado ? (
+        <FadeIn>
+          <Text style={styles.grande}>Hecho.</Text>
+          <Text style={styles.texto}>El día ya está marcado en tu semana.</Text>
+          <Button title="Volver a Hoy" onPress={volver} style={{ marginTop: spacing.lg }} />
+          <Button title="Deshacer la última serie" variant="ghost" onPress={quitarUna} style={{ marginTop: spacing.sm }} />
+          <View style={styles.resto}>
+            <ListaDelDia ejercicios={ejerciciosDelDia} hechas={hechas} datos={datos} onMarca={setMarcando} />
+          </View>
         </FadeIn>
       ) : (
-        <FadeIn key={day.id}>
-          <View style={styles.diaCab}>
-            <Text style={styles.diaNombre}>
-              {esCiclo ? frase`Día ${indiceDelDia + 1}${day.name ? ` · ${day.name}` : ''}` : day.name}
-            </Text>
-            <Text style={styles.diaSub}>
-              {diaGtg
-                ? frase`Todo el día · ${objetivoDelDia(routine, day)} series sueltas, ninguna al fallo`
-                : [
-                    diaEmom
-                      ? frase`EMOM · ${resumenDelEmom(rondasDelEmom(diaEmom.exercises).length, intervaloDelDia(diaEmom))}`
-                      : day.exercises.length === 1
-                        ? t('1 ejercicio')
-                        : frase`${day.exercises.length} ejercicios`,
-                    intensidad ? frase`Intensidad ${intensidad}` : null,
-                  ]
-                    .filter(Boolean)
-                    .join('  ·  ')}
-            </Text>
-          </View>
-
-          {/* El calentamiento, antes que nada: es lo que se hace ANTES. El de
-              su entrenador sale abierto; el de siempre, plegado. */}
+        <>
           {cal ? (
-            <View style={styles.warmupCard}>
-              <Pressable onPress={() => setWarmupOpen((o) => !o)} style={styles.warmupHead} hitSlop={6}>
-                <Ionicons name="flame-outline" size={15} color={colors.primary} />
-                <Text style={styles.warmupTitle}>Calentamiento</Text>
-                <Ionicons name={calAbierto ? 'chevron-up' : 'chevron-down'} size={16} color={colors.textMuted} />
-              </Pressable>
-              {calAbierto ? (
-                <View style={styles.warmupList}>
-                  {cal.video ? (
-                    <Pressable
-                      onPress={() => setVideoAbierto({ url: cal.video!, titulo: t('Calentamiento') })}
-                      style={styles.warmupVideo}
-                      accessibilityRole="button"
-                    >
-                      <Ionicons name="play-circle" size={22} color={colors.primary} />
-                      <Text style={styles.warmupVideoTexto}>Ver el vídeo de calentamiento</Text>
-                    </Pressable>
-                  ) : null}
-                  {cal.nota ? <Text style={styles.warmupNota}>{cal.nota}</Text> : null}
-                  {cal.pasos.map((paso, i) => (
-                    <View key={i} style={styles.warmupStep}>
-                      <View style={styles.warmupNum}>
-                        <Text style={styles.warmupNumText}>{i + 1}</Text>
-                      </View>
-                      <Text style={styles.warmupText}>
-                        {paso.texto}
-                        {paso.cuanto ? <Text style={styles.warmupCuanto}>{` · ${paso.cuanto}`}</Text> : null}
-                      </Text>
-                      {paso.video ? (
-                        <Pressable
-                          onPress={() => setVideoAbierto({ url: paso.video!, titulo: paso.texto })}
-                          hitSlop={8}
-                          accessibilityRole="button"
-                          accessibilityLabel={frase`Vídeo de ${paso.texto}`}
-                        >
-                          <Ionicons name="play-circle-outline" size={22} color={colors.primary} />
-                        </Pressable>
-                      ) : null}
-                    </View>
-                  ))}
-                </View>
-              ) : null}
-            </View>
+            <CalentamientoDelDia
+              key={day.id}
+              cal={cal}
+              empezado={cuenta.hechas > 0}
+              onVideo={(url, tituloDelVideo) => setVideoAbierto({ url, titulo: tituloDelVideo })}
+            />
           ) : null}
 
-          {/* EL PROGRAMA DEL DÍA: una fila por ejercicio, con su técnica. */}
-          {day.exercises.length > 0 ? (
-            <TablaDeEntreno
-              day={day}
-              medidaDe={medidaDe}
-              objetivoDe={(ex) => (ve.objetivo ? textoDePrescripcion(ex, planPrescrito) : null)}
-              videoDe={(ex) => videoByExercise[ex.exerciseId]}
-              onVideo={(url, titulo) => setVideoAbierto({ url, titulo })}
-              conCuentaAtras
-              sinDescansos={!!diaEmom || !!diaGtg}
-            />
-          ) : (
-            <Card style={styles.aviso}>
-              <Text style={styles.avisoTexto}>Luis aún no ha puesto ejercicios en este día.</Text>
-            </Card>
-          )}
+          {bloque ? (
+            <FadeIn key={`${day.id}-${bloque.inicio}`}>
+              <EjercicioActual
+                ejercicios={ejerciciosDelDia}
+                bloque={bloque}
+                hechas={hechas}
+                datos={datos}
+                onMarca={setMarcando}
+              />
+            </FadeIn>
+          ) : null}
 
-          {/* EL EMOM: su contador, justo debajo de lo que se hace en cada ronda. */}
+          {/* EL EMOM: su contador, encima de lo que se hace en cada ronda. */}
           {diaEmom ? <ContadorEmom day={diaEmom} medidaDe={medidaDe} /> : null}
 
-          {/* APUNTAR UNA MARCA, A LA VISTA. Era un enlace pequeño con
-              "Opcional" al lado, y es justo lo que se usa al batir un récord:
-              ahora es el botón grande de la pantalla, en el dorado de la marca. */}
-          {day.exercises.length > 0 && profile ? (
-            <Pressable
-              onPress={() => setApuntando(true)}
-              style={({ pressed }) => [styles.apuntar, pressed && styles.apuntarPulsado]}
-              accessibilityRole="button"
-              accessibilityLabel={t('Apuntar una marca')}
-            >
-              <LinearGradient
-                colors={gradients.marca}
-                start={{ x: 0, y: 0 }}
-                end={{ x: 1, y: 1 }}
-                style={styles.apuntarFondo}
-              >
-                <View style={styles.apuntarIcono}>
-                  <Ionicons name="trophy" size={22} color={colors.primaryBright} />
-                </View>
-                <View style={{ flex: 1 }}>
-                  <Text style={styles.apuntarTexto}>Apuntar una marca</Text>
-                  <Text style={styles.apuntarHint}>¿Nuevo récord? Apúntalo y míralo en tu progreso</Text>
-                </View>
-                <Ionicons name="add-circle" size={26} color={colors.onPrimary} />
-              </LinearGradient>
-            </Pressable>
-          ) : null}
-        </FadeIn>
+          {/* Lo demás del día, en una línea cada uno. */}
+          <View style={bloque ? styles.resto : undefined}>
+            <ListaDelDia
+              ejercicios={ejerciciosDelDia}
+              hechas={porSeries ? hechas : undefined}
+              datos={datos}
+              actual={bloque?.inicio}
+              onElegir={porSeries ? setElegido : undefined}
+              onMarca={setMarcando}
+            />
+          </View>
+        </>
       )}
-
-      {/* Hueco para que el descanso flotando (components/GlobalRestTimer) no
-          tape lo último de la pantalla. */}
-      <View style={{ height: 96 }} />
 
       <VisorDeVideo
         visible={videoAbierto !== null}
@@ -422,6 +469,28 @@ export default function WorkoutScreen() {
         profile={profile}
         onCerrar={() => setVideoAbierto(null)}
       />
+
+      {/* Los otros días del plan, y por cuál va. */}
+      <Sheet visible={diasAbiertos} onClose={() => setDiasAbiertos(false)} titulo={t('Tu plan')} descripcion={routine.name}>
+        <FilasDeDias
+          dias={routine.days}
+          nombre={nombreDelDia}
+          esHoy={esHoy}
+          activo={selectedDayId}
+          onElegir={verDia}
+        />
+        {esCiclo ? (
+          <Button
+            title="Cambiar el día de hoy"
+            variant="secondary"
+            onPress={() => {
+              setDiasAbiertos(false);
+              setDayPickerOpen(true);
+            }}
+            style={{ marginTop: spacing.md }}
+          />
+        ) : null}
+      </Sheet>
 
       {esCiclo ? (
         <Sheet
@@ -444,13 +513,14 @@ export default function WorkoutScreen() {
 
       {day && profile ? (
         <ApuntarMarca
-          visible={apuntando}
-          onClose={() => setApuntando(false)}
+          visible={marcando !== null}
+          onClose={() => setMarcando(null)}
           profile={profile}
           routine={routine}
           dayName={day.name}
           ejercicios={ejerciciosDelDia}
           medidaDe={medidaDe}
+          inicial={marcando?.exerciseId}
           logs={logs}
           onGuardada={setLogs}
         />
@@ -459,89 +529,151 @@ export default function WorkoutScreen() {
   );
 }
 
+/** Volver, qué día es y los demás días del plan. */
+function Cabecera({
+  titulo,
+  subtitulo,
+  onVolver,
+  onDias,
+}: {
+  titulo: string;
+  subtitulo?: string;
+  onVolver: () => void;
+  onDias?: () => void;
+}) {
+  return (
+    <View style={styles.cabecera}>
+      <Pressable
+        onPress={onVolver}
+        style={styles.icono}
+        hitSlop={8}
+        accessibilityRole="button"
+        accessibilityLabel={t('Volver a Hoy')}
+      >
+        <Ionicons name="chevron-back" size={26} color={colors.text} />
+      </Pressable>
+      <View style={styles.cabeceraTextos}>
+        <Text style={styles.cabeceraTitulo} numberOfLines={1}>
+          {titulo}
+        </Text>
+        {subtitulo ? <Text style={styles.cabeceraSub}>{subtitulo}</Text> : null}
+      </View>
+      {onDias ? (
+        <Pressable
+          onPress={onDias}
+          style={styles.icono}
+          hitSlop={8}
+          accessibilityRole="button"
+          accessibilityLabel={t('Ver los otros días')}
+        >
+          <Ionicons name="calendar-outline" size={23} color={colors.text} />
+        </Pressable>
+      ) : (
+        <View style={styles.icono} />
+      )}
+    </View>
+  );
+}
+
+function FilasDeDias({
+  dias,
+  nombre,
+  esHoy,
+  activo,
+  onElegir,
+}: {
+  dias: RoutineDay[];
+  nombre: (d: RoutineDay, i: number) => string;
+  esHoy: (d: RoutineDay, i: number) => boolean;
+  activo: string | null;
+  onElegir: (id: string) => void;
+}) {
+  return (
+    <View>
+      {dias.map((d, i) => (
+        <Pressable
+          key={d.id}
+          onPress={() => onElegir(d.id)}
+          style={({ pressed }) => [styles.filaDia, pressed && { opacity: 0.6 }]}
+          accessibilityRole="button"
+          aria-selected={activo === d.id}
+        >
+          <View style={{ flex: 1 }}>
+            <Text style={[styles.filaDiaNombre, d.isRest && styles.filaDiaDescanso]}>{nombre(d, i)}</Text>
+            <Text style={styles.filaDiaSub}>
+              {[
+                d.weekday !== undefined ? t(WEEKDAY_NAMES[d.weekday]) : null,
+                d.optionalRest
+                  ? t('descanso opcional')
+                  : d.isRest
+                    ? t('descanso')
+                    : d.exercises.length === 1
+                      ? t('1 ejercicio')
+                      : frase`${d.exercises.length} ejercicios`,
+              ]
+                .filter(Boolean)
+                .join(' · ')}
+            </Text>
+          </View>
+          {esHoy(d, i) ? <Text style={styles.hoy}>Hoy</Text> : null}
+          {activo === d.id ? <Ionicons name="checkmark" size={20} color={colors.text} /> : null}
+        </Pressable>
+      ))}
+    </View>
+  );
+}
+
 const styles = StyleSheet.create({
-  pausaAviso: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.sm,
-    backgroundColor: colors.primaryMuted,
-    borderWidth: 1,
-    borderColor: colors.hairline,
-    borderRadius: radius.md,
-    paddingHorizontal: spacing.md,
-    paddingVertical: spacing.sm,
-    marginBottom: spacing.md,
-  },
-  pausaAvisoTexto: { ...typography.small, color: colors.textMuted, flex: 1, lineHeight: 18 },
-  cambiarDia: { flexDirection: 'row', alignItems: 'center', gap: 5, alignSelf: 'flex-start', paddingVertical: spacing.xs, marginBottom: spacing.sm },
-  cambiarDiaTexto: { ...typography.small, color: colors.primary },
-  aviso: { marginBottom: spacing.md },
-  avisoCab: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, marginBottom: spacing.xs },
-  avisoTitulo: { ...typography.h3, color: colors.primaryBright },
-  avisoTexto: { ...typography.small, color: colors.textMuted, lineHeight: 19 },
-  diaCab: { marginTop: spacing.xs, marginBottom: spacing.md },
-  diaNombre: { ...typography.h2, color: colors.text },
-  diaSub: { ...typography.small, color: colors.textMuted, marginTop: 2 },
-  warmupCard: {
-    backgroundColor: colors.surfaceAlt,
-    borderWidth: 1,
-    borderColor: colors.border,
-    borderRadius: radius.md,
-    paddingHorizontal: spacing.md,
-    paddingVertical: spacing.sm,
-    marginBottom: spacing.md,
-  },
-  warmupHead: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs },
-  warmupTitle: { ...typography.small, color: colors.text, fontFamily: fonts.semiBold, flex: 1 },
-  warmupList: { marginTop: spacing.sm, gap: spacing.sm },
-  warmupStep: { flexDirection: 'row', gap: spacing.sm, alignItems: 'center' },
-  warmupNum: {
-    width: 22,
-    height: 22,
-    borderRadius: 11,
-    backgroundColor: colors.primaryMuted,
+  cabecera: { flexDirection: 'row', alignItems: 'center', marginBottom: spacing.md, marginTop: -spacing.sm },
+  icono: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
+  cabeceraTextos: { flex: 1, alignItems: 'center' },
+  cabeceraTitulo: { ...typography.h3, color: colors.text },
+  cabeceraSub: { ...typography.small, color: colors.textMuted, textAlign: 'center' },
+  pausa: { ...typography.body, color: colors.textMuted, marginBottom: spacing.md },
+  grande: { ...typography.hero, color: colors.text, marginTop: spacing.lg },
+  texto: { ...typography.body, color: colors.textMuted, marginTop: spacing.sm },
+  resto: { marginTop: spacing.xl },
+  pie: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm + 4, paddingVertical: spacing.sm },
+  deshacer: {
+    width: 64,
+    height: 64,
+    borderRadius: radius.full,
     borderWidth: 1,
     borderColor: colors.hairline,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  warmupNumText: { ...typography.small, color: colors.primary, fontFamily: fonts.semiBold, fontSize: 12 },
-  warmupText: { ...typography.small, color: colors.textMuted, flex: 1, lineHeight: 18 },
-  warmupCuanto: { color: colors.text, fontFamily: fonts.semiBold },
-  warmupNota: { ...typography.small, color: colors.text, lineHeight: 18 },
-  warmupVideo: {
-    flexDirection: 'row',
+  boton: {
+    flex: 1,
+    height: 64,
+    borderRadius: radius.full,
+    backgroundColor: colors.primary,
     alignItems: 'center',
-    gap: spacing.sm,
-    paddingVertical: spacing.sm,
+    justifyContent: 'center',
     paddingHorizontal: spacing.md,
-    borderRadius: radius.md,
-    backgroundColor: colors.primaryMuted,
   },
-  warmupVideoTexto: { ...typography.small, color: colors.text, fontFamily: fonts.semiBold, flex: 1 },
-  apuntar: {
-    marginTop: spacing.md,
-    marginBottom: spacing.md,
-    borderRadius: radius.lg,
-    overflow: 'hidden',
-  },
-  apuntarPulsado: { opacity: 0.85, transform: [{ scale: 0.99 }] },
-  apuntarFondo: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.md,
-    paddingVertical: spacing.md,
-    paddingHorizontal: spacing.md,
-    minHeight: 72,
-  },
-  apuntarIcono: {
-    width: 44,
-    height: 44,
-    borderRadius: 22,
-    backgroundColor: colors.onPrimary,
+  botonHecho: {
+    flex: 1,
+    height: 64,
+    borderRadius: radius.full,
+    borderWidth: 1,
+    borderColor: colors.hairline,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  apuntarTexto: { ...typography.h3, color: colors.onPrimary, fontFamily: fonts.heading },
-  apuntarHint: { ...typography.small, color: 'rgba(10,10,10,0.72)', fontFamily: fonts.medium, marginTop: 2 },
+  botonPulsado: { opacity: 0.85, transform: [{ scale: 0.985 }] },
+  botonTexto: { ...typography.h3, color: colors.onPrimary, ...tabularNums },
+  filaDia: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.sm + 4,
+    minHeight: 64,
+    paddingVertical: spacing.sm,
+    borderTopWidth: 1,
+    borderTopColor: colors.hairlineFaint,
+  },
+  filaDiaNombre: { ...typography.h3, color: colors.text, fontFamily: fonts.semiBold },
+  filaDiaDescanso: { color: colors.textMuted },
+  filaDiaSub: { ...typography.small, color: colors.textMuted },
+  hoy: { ...typography.small, color: colors.text, fontFamily: fonts.semiBold },
 });

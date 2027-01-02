@@ -1,6 +1,7 @@
 import React from 'react';
-import { Pressable, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
-import { colors, radius, shadows, spacing, surfaceHighlight } from '../lib/theme';
+import { Pressable, StyleSheet, type StyleProp, type ViewStyle } from 'react-native';
+import { useSinTarjetas } from './Card';
+import { colors, radius, spacing } from '../lib/theme';
 
 interface CardButtonProps {
   children: React.ReactNode;
@@ -8,7 +9,7 @@ interface CardButtonProps {
   /** Mantener pulsado: atajo a las acciones rápidas de esa tarjeta. */
   onLongPress?: () => void;
   delayLongPress?: number;
-  /** Tarjeta destacada: filo dorado en lugar del borde neutro. */
+  /** Destacada: una línea más clara. */
   accent?: boolean;
   style?: StyleProp<ViewStyle>;
   disabled?: boolean;
@@ -36,6 +37,8 @@ export function CardButton({
   style,
   disabled,
 }: CardButtonProps) {
+  // Del lado del alumno, una fila entre líneas (ver Card.tsx).
+  const plana = useSinTarjetas();
   return (
     <Pressable
       onPress={onPress}
@@ -44,15 +47,14 @@ export function CardButton({
       disabled={disabled}
       role="button"
       style={({ pressed, hovered }: { pressed: boolean; hovered?: boolean }) => [
-        styles.card,
+        plana ? styles.plana : styles.card,
         accent && styles.accent,
-        hovered && !disabled && styles.hovered,
-        pressed && !disabled && styles.pressed,
+        hovered && !disabled && (plana ? styles.planaTocada : styles.hovered),
+        pressed && !disabled && (plana ? styles.planaTocada : styles.pressed),
         disabled && styles.disabled,
         style,
       ]}
     >
-      <View style={styles.highlight} pointerEvents="none" />
       {children}
     </Pressable>
   );
@@ -65,9 +67,13 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: colors.border,
     padding: spacing.md,
-    ...shadows.card,
   },
-  highlight: surfaceHighlight,
+  plana: {
+    borderTopWidth: 1,
+    borderColor: colors.hairlineFaint,
+    paddingVertical: spacing.md,
+  },
+  planaTocada: { opacity: 0.7 },
   accent: { borderColor: colors.hairline },
   hovered: {
     backgroundColor: colors.surfaceAlt,

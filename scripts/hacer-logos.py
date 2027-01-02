@@ -16,6 +16,11 @@ blanco, con sus sombras, sobre negro puro. De ahí sale lo demás:
  - EN UN CÍRCULO NEGRO, para lo que va sobre claro: el PDF y la pestaña del
    navegador. Blanco sobre una hoja blanca no se vería.
 
+ - LA CINTA GRANDE (assets/cinta.webp), para el fondo de las pantallas. El logo
+   original mide 400 px y ampliado salía borroso y dentado: se amplía cuatro
+   veces y se afila cada borde entre SU claro y SU oscuro, para no romper los
+   pliegues, que son sombras suaves. Va sobre negro puro, el de la app.
+
 En lo muy pequeño (la pestaña) se aclaran las sombras: a 16 px las puntas y los
 pliegues oscuros desaparecían y quedaban dos manchas sueltas.
 """
@@ -24,7 +29,7 @@ import io
 from pathlib import Path
 
 import numpy as np
-from PIL import Image, ImageDraw
+from PIL import Image, ImageDraw, ImageFilter
 
 RAIZ = Path(__file__).resolve().parent.parent
 ASSETS = RAIZ / 'assets'
@@ -85,6 +90,44 @@ def en_texto(img):
     return 'data:image/png;base64,' + base64.b64encode(b.getvalue()).decode()
 
 
+def suave(x, s):
+    """Desenfoque gaussiano en coma flotante (Pillow lo redondea a 8 bits y hace escalones)."""
+    r = int(s * 3) + 1
+    k = np.exp(-.5 * (np.arange(-r, r + 1) / s) ** 2)
+    k /= k.sum()
+
+    def pasa(v):
+        return np.convolve(np.pad(v, r, mode='edge'), k, 'valid')
+
+    return np.apply_along_axis(pasa, 1, np.apply_along_axis(pasa, 0, x))
+
+
+def cinta(ancho_final):
+    """La cinta del logo a gran tamaño, sobre negro puro."""
+    k = 4
+    luz = np.asarray(Image.open(ASSETS / 'logo-original.png').convert('L')).astype('float32')
+    luz[luz < 5] = 0
+    ys, xs = np.where(luz > 8)
+    luz = luz[max(ys.min() - 12, 0):ys.max() + 13, max(xs.min() - 12, 0):xs.max() + 13]
+    grande = Image.fromarray(luz, 'F').resize((luz.shape[1] * k, luz.shape[0] * k), Image.BICUBIC)
+    v = np.clip(suave(np.asarray(grande).astype(float), 3.1), 0, 255)
+    imagen = Image.fromarray(v.astype('uint8'))
+    claro = suave(np.asarray(imagen.filter(ImageFilter.MaxFilter(17))).astype(float), 3)
+    oscuro = suave(np.asarray(imagen.filter(ImageFilter.MinFilter(17))).astype(float), 3)
+    salto = np.maximum(claro - oscuro, 1)
+    t = np.clip(((v - oscuro) / salto - .32) / .36, 0, 1)
+    afilada = oscuro + salto * t * t * (3 - 2 * t)
+    # Solo donde hay un borde de verdad: las sombras suaves se quedan como están.
+    hay_borde = np.clip((salto - 26) / 50, 0, 1)
+    v = v * (1 - hay_borde) + afilada * hay_borde
+    # El grano fino del original, más en los medios tonos.
+    grano = suave(np.random.default_rng(3).normal(0, 1, v.shape), .75)
+    tono = np.clip(v / 255, 0, 1)
+    v += grano / grano.std() * 15 * np.sqrt(tono * (1 - tono)) * (tono > .015)
+    out = Image.fromarray(np.clip(v, 0, 255).astype('uint8'))
+    return out.resize((ancho_final, round(ancho_final * out.height / out.width)), LANCZOS)
+
+
 # Lo que ocupa la S de alto en los iconos: la punta más lejana queda dentro del
 # círculo del 80 % que Android garantiza al recortar.
 EN_ICONO = 0.66
@@ -96,6 +139,11 @@ m = marca(S.height)
 sin_fondo = Image.new('RGBA', m.size, (255, 255, 255, 0))
 sin_fondo.putalpha(m)
 guarda(sin_fondo, ASSETS / 'emblema.png')
+
+# El fondo de las pantallas
+c = cinta(1400).convert('RGB')
+c.save(ASSETS / 'cinta.webp', quality=84, method=6)
+print(f'assets/cinta.webp  {c.size[0]}×{c.size[1]}  {(ASSETS / "cinta.webp").stat().st_size // 1024} KB')
 
 # Iconos
 for ruta, lado in [(ASSETS / 'icon.png', 1024), (ASSETS / 'splash-icon.png', 1024)]:

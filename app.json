@@ -55,7 +55,7 @@
       [
         "expo-notifications",
         {
-          "color": "#A2968B"
+          "color": "#F5F5F5"
         }
       ],
       "expo-apple-authentication",

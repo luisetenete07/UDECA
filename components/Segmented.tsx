@@ -226,17 +226,17 @@ export function Segmented<T extends string>({
 
 const PADDING = 4;
 const BORDE = 1;
-const ALTO = 40;
+const ALTO = 44;
 const ALTO_COMPACTO = 34;
 
 const styles = StyleSheet.create({
   caja: {
     flexDirection: 'row',
     flexWrap: 'wrap',
-    backgroundColor: colors.surfaceAlt,
-    borderRadius: radius.md,
+    backgroundColor: 'transparent',
+    borderRadius: radius.lg,
     borderWidth: BORDE,
-    borderColor: colors.border,
+    borderColor: colors.hairlineFaint,
     padding: PADDING,
     marginBottom: spacing.md,
   },
@@ -248,7 +248,7 @@ const styles = StyleSheet.create({
     top: 0,
     left: 0,
     backgroundColor: colors.primary,
-    borderRadius: radius.sm,
+    borderRadius: radius.lg - PADDING,
   },
   segmento: {
     flex: 1,

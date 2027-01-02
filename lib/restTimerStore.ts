@@ -1,17 +1,16 @@
 import { useSyncExternalStore } from 'react';
 
 /**
- * Estado GLOBAL del crono de descanso.
+ * Estado GLOBAL del descanso.
  *
- * Vive fuera de la pantalla de entreno para que el cronómetro no se pare ni se
- * reinicie al cambiar de sección. En la pantalla de entreno se pinta DENTRO,
- * debajo de las series (components/RestTimer.tsx, `enLinea`); en las demás
- * pestañas, como capa flotante (components/GlobalRestTimer.tsx).
+ * Vive fuera de las pantallas para que la cuenta atrás no se pare ni se
+ * reinicie al cambiar de sección. Se pinta encima de todo
+ * (components/GlobalRestTimer.tsx): a pantalla completa, o encogido en una
+ * barra si se quiere mirar otra cosa mientras.
  *
  * Por eso la hora a la que acaba está AQUÍ y no dentro del componente: al
- * pasar de una pantalla a otra se desmonta uno y se monta el otro, y los dos
- * tienen que contar lo mismo. Si cada uno guardara su propio final, al volver
- * a la pantalla de entreno el descanso empezaría otra vez de cero.
+ * encogerlo se desmonta una vista y se monta la otra, y las dos tienen que
+ * contar lo mismo.
  */
 export interface ActiveRest {
   /** Identificador único del descanso (cambia con cada descanso nuevo). */
@@ -21,6 +20,17 @@ export interface ActiveRest {
   title?: string;
   /** Momento absoluto (ms) en que termina. */
   endsAt: number;
+  /** Lo que viene al acabar: se lee mientras se descansa. */
+  despues?: LoQueViene;
+  /** A pantalla completa, o encogido abajo. */
+  grande: boolean;
+}
+
+export interface LoQueViene {
+  /** "Dominadas lastradas". */
+  nombre: string;
+  /** "Serie 3 de 5 · 6 repeticiones". */
+  detalle?: string;
 }
 
 let current: ActiveRest | null = null;
@@ -31,8 +41,8 @@ function emit() {
   listeners.forEach((l) => l());
 }
 
-export function startRest(seconds: number, title?: string) {
-  current = { id: nextId++, seconds, title, endsAt: Date.now() + seconds * 1000 };
+export function startRest(seconds: number, title?: string, despues?: LoQueViene) {
+  current = { id: nextId++, seconds, title, despues, grande: true, endsAt: Date.now() + seconds * 1000 };
   emit();
 }
 
@@ -44,6 +54,13 @@ export function alargarDescanso(extra: number) {
     seconds: Math.max(1, current.seconds + extra),
     endsAt: Math.max(Date.now(), current.endsAt + extra * 1000),
   };
+  emit();
+}
+
+/** Encogerlo (para mirar otra cosa) o volver a ponerlo a pantalla completa. */
+export function verDescansoEnGrande(grande: boolean) {
+  if (!current || current.grande === grande) return;
+  current = { ...current, grande };
   emit();
 }
 
