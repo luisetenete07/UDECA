@@ -48,7 +48,7 @@ console.log('\nDónde sale');
   const sinRutina = w.slice(w.indexOf('if (!routine || routine.days.length === 0) {'), w.indexOf('const esHoy ='));
   ok('en Entreno, sin rutina: este temporizador (no hay descansos del entrenador)', /<CronoDeDescanso \/>/.test(sinRutina));
   const d = lee('app/(client)/dashboard.tsx');
-  ok('y en el inicio, solo si no tiene rutina', /\{!loading && !routine \? \(\s*<FadeIn delay=\{80\}>\s*<CronoDeDescanso \/>/.test(d));
+  ok('y en el inicio, solo si no tiene rutina', /\{!routine \? <CronoDeDescanso \/> : null\}/.test(d));
 }
 
 console.log(fallos === 0 ? '\n✔ Temporizador de descanso suelto' : `\n${fallos} fallo(s)`);

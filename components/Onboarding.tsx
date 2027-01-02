@@ -1,16 +1,17 @@
 import React, { useMemo, useState } from 'react';
 import { frase, t } from '../lib/idioma';
-import { Image, Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { Platform, Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { Text } from './Texto';
 import { Ionicons } from '@expo/vector-icons';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Button } from './Button';
+import { Cinta } from './Cinta';
 import { FadeIn } from './FadeIn';
 import { MacroCalculator } from './MacroCalculator';
 import { TextField } from './TextField';
 import type { Goal, MacroResult } from '../lib/nutritionCalc';
 import { Chip, ChipRow } from './Chip';
-import { colors, fonts, radius, spacing, typography } from '../lib/theme';
+import { colors, fonts, spacing, typography } from '../lib/theme';
 
 /** Sugerencias rápidas de objetivo (calistenia) para el paso del onboarding. */
 const GOAL_SUGGESTIONS = [
@@ -23,13 +24,12 @@ const GOAL_SUGGESTIONS = [
 ];
 
 /**
- * Bienvenida del alumno (se muestra UNA vez por dispositivo): 4 pasos breves
- * que explican lo esencial y, en web, cómo instalar la app en la pantalla de
- * inicio (el paso se omite si ya está instalada como PWA o es app nativa).
+ * Bienvenida del alumno (se muestra UNA vez): lo justo para saber usar la app.
+ * Qué toca, cómo se entrena y dónde se apunta; en web, además, cómo instalarla
+ * (se omite si ya lo está). Con la cinta del logo detrás, como la portada.
  */
 
 interface Slide {
-  icon: keyof typeof Ionicons.glyphMap;
   title: string;
   lines: string[];
 }
@@ -65,36 +65,27 @@ export function Onboarding({
    */
   onDone: (targets?: MacroResult, goal?: Goal, mainGoal?: string) => void;
 }) {
+  const { height } = useWindowDimensions();
   const slides = useMemo<Slide[]>(() => {
     const base: Slide[] = [
       {
-        icon: 'flame',
         title: name ? frase`Bienvenido a SENSE, ${name.split(' ')[0]}` : t('Bienvenido a SENSE'),
+        lines: ['Tu plan, tus marcas y tus cursos con Luis, en un solo sitio.'],
+      },
+      {
+        title: 'Hoy te dice qué toca',
         lines: [
-          'Luis te acompaña desde aquí: rutina, progreso y comunicación en un solo sitio.',
-          'Este es tu campo base. Vamos a verlo en 20 segundos.',
+          'Toca “Empezar a entrenar” y verás un ejercicio en grande.',
+          'Al acabar cada serie, toca el botón: arranca tu descanso y pasa sola al siguiente.',
         ],
       },
       {
-        icon: 'barbell',
-        title: 'Entrena con el modo enfocado',
-        lines: [
-          'En Entreno, dale al día que toca: un ejercicio por pantalla, marca cada serie con ✓ y el crono de descanso arranca solo.',
-          'Apunta reps o segundos según el ejercicio; si algo cambia, deja una nota a Luis.',
-        ],
-      },
-      {
-        icon: 'trending-up',
-        title: 'Registra tu progreso',
-        lines: [
-          'Peso, fotos y tus entrenos quedan guardados en Progreso, mes a mes.',
-          'Luis ve cómo va tu semana y ajusta tu plan sin que tengas que pedírselo.',
-        ],
+        title: 'Con el + apuntas',
+        lines: ['Una marca, tu peso con foto o tus objetivos. Luis lo ve y ajusta tu plan.'],
       },
     ];
     if (!isInstalled()) {
       base.push({
-        icon: 'download',
         title: 'Instálala como app',
         lines: isIOSWeb()
           ? [
@@ -130,17 +121,14 @@ export function Onboarding({
   if (isCalculator) {
     return (
       <SafeAreaView style={styles.safe} edges={['top']}>
-        <ScrollView contentContainerStyle={styles.calcContent} showsVerticalScrollIndicator={false}>
-          <View style={styles.iconWrap}>
-            <Ionicons name="nutrition" size={30} color={colors.primary} />
-          </View>
-          <Text style={styles.title}>Tus macros en 30 segundos</Text>
-          <Text style={styles.line}>
-            Calcula tus calorías y macros y los tendrás listos en Nutrición. Podrás
-            recalcularlos cuando quieras.
-          </Text>
-          {Dots}
-          <View style={{ alignSelf: 'stretch' }}>
+        <ScrollView contentContainerStyle={styles.formulario} showsVerticalScrollIndicator={false}>
+          <View style={styles.columna}>
+            <Text style={styles.title}>Tus macros en 30 segundos</Text>
+            <Text style={styles.line}>
+              Calcula tus calorías y macros y los tendrás en Progreso, en Nutrición. Podrás
+              recalcularlos cuando quieras.
+            </Text>
+            {Dots}
             <MacroCalculator
               submitLabel="Guardar y empezar"
               onDone={(result, goal) => onDone(result, goal, goalArg)}
@@ -154,16 +142,13 @@ export function Onboarding({
   if (isGoalStep) {
     return (
       <SafeAreaView style={styles.safe} edges={['top']}>
-        <ScrollView contentContainerStyle={styles.calcContent} showsVerticalScrollIndicator={false}>
-          <View style={styles.iconWrap}>
-            <Ionicons name="flag" size={30} color={colors.primary} />
-          </View>
-          <Text style={styles.title}>¿Cuál es tu objetivo?</Text>
-          <Text style={styles.line}>
-            Defínelo para que Luis lo tenga presente. Podrás cambiarlo cuando quieras desde tu perfil.
-          </Text>
-          {Dots}
-          <View style={{ alignSelf: 'stretch', maxWidth: 420, width: '100%' }}>
+        <ScrollView contentContainerStyle={styles.formulario} showsVerticalScrollIndicator={false}>
+          <View style={styles.columna}>
+            <Text style={styles.title}>¿Cuál es tu objetivo?</Text>
+            <Text style={styles.line}>
+              El próximo, el que vas a conseguir sí o sí. Podrás cambiarlo cuando quieras con el +.
+            </Text>
+            {Dots}
             <TextField
               label="Mi objetivo"
               value={mainGoal}
@@ -177,11 +162,7 @@ export function Onboarding({
                 <Chip key={g} texto={g} activo={mainGoal === g} onPress={() => setMainGoal(g)} />
               ))}
             </ChipRow>
-            <Button
-              title="Siguiente"
-              onPress={() => setStep((s) => s + 1)}
-              style={{ marginTop: spacing.md }}
-            />
+            <Button title="Siguiente" onPress={() => setStep((s) => s + 1)} style={{ marginTop: spacing.lg }} />
             <Pressable onPress={() => setStep((s) => s + 1)} hitSlop={8} style={styles.skip}>
               <Text style={styles.skipText}>Definirlo más tarde</Text>
             </Pressable>
@@ -193,32 +174,24 @@ export function Onboarding({
 
   const slide = slides[step];
   return (
-    <SafeAreaView style={styles.safe} edges={['top']}>
-      <View style={styles.container}>
-        <Image source={require('../assets/emblema.png')} style={styles.logo} resizeMode="contain" />
-
-        <FadeIn key={step} style={styles.slide}>
-          <View style={styles.iconWrap}>
-            <Ionicons name={slide.icon} size={34} color={colors.primary} />
-          </View>
-          <Text style={styles.title}>{slide.title}</Text>
-          {slide.lines.map((l) => (
-            <Text key={l} style={styles.line}>
-              {l}
-            </Text>
-          ))}
-        </FadeIn>
-
-        {Dots}
-
-        <Button
-          title={isLastSlide ? 'Definir mi objetivo' : 'Siguiente'}
-          onPress={() => setStep((s) => s + 1)}
-          style={{ alignSelf: 'stretch' }}
-        />
-        <Pressable onPress={() => onDone(undefined, undefined, goalArg)} hitSlop={8} style={styles.skip}>
-          <Text style={styles.skipText}>Saltar</Text>
-        </Pressable>
+    <SafeAreaView style={styles.safe} edges={['top', 'bottom']}>
+      <Cinta tipo="portada" alto={Math.round(height * 0.6)} />
+      <View style={styles.pantalla}>
+        <View style={styles.columna}>
+          <FadeIn key={step}>
+            <Text style={styles.titleGrande}>{slide.title}</Text>
+            {slide.lines.map((l) => (
+              <Text key={l} style={styles.line}>
+                {l}
+              </Text>
+            ))}
+          </FadeIn>
+          {Dots}
+          <Button title={isLastSlide ? 'Definir mi objetivo' : 'Siguiente'} onPress={() => setStep((s) => s + 1)} />
+          <Pressable onPress={() => onDone(undefined, undefined, goalArg)} hitSlop={8} style={styles.skip}>
+            <Text style={styles.skipText}>Saltar</Text>
+          </Pressable>
+        </View>
       </View>
     </SafeAreaView>
   );
@@ -226,53 +199,16 @@ export function Onboarding({
 
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.background },
-  container: {
-    flex: 1,
-    padding: spacing.xl,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  calcContent: {
-    padding: spacing.xl,
-    alignItems: 'center',
-    paddingBottom: 48,
-  },
-  // Sin fondo: un brillo aquí dibujaría un recuadro alrededor de la S.
-  logo: { width: 84, height: 84, marginBottom: spacing.xl },
-  slide: { alignItems: 'center', minHeight: 240 },
-  iconWrap: {
-    width: 72,
-    height: 72,
-    borderRadius: 36,
-    backgroundColor: colors.primaryMuted,
-    borderWidth: 1,
-    borderColor: colors.hairline,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginBottom: spacing.lg,
-  },
-  title: {
-    ...typography.h1,
-    color: colors.text,
-    textAlign: 'center',
-    marginBottom: spacing.md,
-  },
-  line: {
-    ...typography.body,
-    color: colors.textMuted,
-    textAlign: 'center',
-    lineHeight: 22,
-    marginBottom: spacing.sm,
-    maxWidth: 340,
-  },
-  dots: { flexDirection: 'row', gap: 8, marginVertical: spacing.lg },
-  dot: {
-    width: 8,
-    height: 8,
-    borderRadius: 4,
-    backgroundColor: colors.border,
-  },
-  dotActive: { backgroundColor: colors.primary, width: 22 },
-  skip: { marginTop: spacing.md },
-  skipText: { ...typography.small, color: colors.textFaint, fontFamily: fonts.semiBold },
+  // Lo que se lee y lo que se toca, abajo: al alcance del pulgar.
+  pantalla: { flex: 1, justifyContent: 'flex-end', alignItems: 'center', padding: spacing.lg },
+  formulario: { alignItems: 'center', padding: spacing.lg, paddingTop: spacing.xl, paddingBottom: 48 },
+  columna: { width: '100%', maxWidth: 460 },
+  titleGrande: { fontSize: 44, lineHeight: 47, letterSpacing: -1.6, color: colors.text, fontFamily: fonts.display, marginBottom: spacing.md },
+  title: { ...typography.hero, color: colors.text, marginBottom: spacing.sm },
+  line: { ...typography.body, fontSize: 17, lineHeight: 25, color: colors.textMuted, marginBottom: spacing.xs },
+  dots: { flexDirection: 'row', gap: 6, marginVertical: spacing.lg },
+  dot: { width: 22, height: 4, borderRadius: 2, backgroundColor: 'rgba(255,255,255,0.2)' },
+  dotActive: { backgroundColor: colors.primary },
+  skip: { minHeight: 48, alignItems: 'center', justifyContent: 'center', marginTop: spacing.xs },
+  skipText: { ...typography.body, color: colors.textMuted, fontFamily: fonts.semiBold },
 });

@@ -65,8 +65,7 @@ export default function ClientCoursesScreen() {
         load();
       }}
     >
-      <Text style={styles.title}>Academia</Text>
-      <Text style={styles.subtitle}>Cursos exclusivos de tu coaching</Text>
+      <Text style={styles.title}>Cursos</Text>
 
       {courses.length === 0 ? (
         <EmptyState
@@ -87,9 +86,7 @@ export default function ClientCoursesScreen() {
               {course.coverURL ? (
                 <Image source={{ uri: course.coverURL }} style={styles.coverThumb} resizeMode="cover" />
               ) : (
-                <View style={styles.thumb}>
-                  <Ionicons name="play-circle" size={30} color={colors.primary} />
-                </View>
+                <Ionicons name="play-circle" size={44} color={colors.text} />
               )}
               <View style={{ flex: 1 }}>
                 <Text style={styles.courseTitle}>{course.title}</Text>
@@ -162,34 +159,24 @@ export default function ClientCoursesScreen() {
 }
 
 const styles = StyleSheet.create({
-  title: { ...typography.h1, color: colors.text },
-  subtitle: { ...typography.body, color: colors.textMuted, marginBottom: spacing.lg },
+  title: { ...typography.hero, color: colors.text, marginBottom: spacing.md },
   card: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, marginBottom: spacing.sm },
-  coverThumb: { width: 84, height: 52, borderRadius: radius.sm },
-  thumb: {
-    width: 56,
-    height: 56,
-    borderRadius: radius.md,
-    backgroundColor: colors.primaryMuted,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
+  coverThumb: { width: 112, height: 70, borderRadius: radius.sm },
   courseTitle: { ...typography.h3, color: colors.text },
   courseDesc: { ...typography.small, color: colors.textMuted, marginTop: 2 },
   siguiente: {
     ...typography.small,
     color: colors.primary,
     fontFamily: fonts.semiBold,
-    fontSize: 12,
     marginTop: 3,
   },
-  courseMeta: { ...typography.small, color: colors.textFaint, marginTop: 4 },
+  courseMeta: { ...typography.small, color: colors.textMuted, marginTop: 4 },
   vipFila: { flexDirection: 'row', alignItems: 'center', gap: 4, marginTop: 4 },
-  vipTexto: { ...typography.small, color: colors.primary, fontFamily: fonts.semiBold, fontSize: 12 },
+  vipTexto: { ...typography.small, color: colors.primary, fontFamily: fonts.semiBold },
   barra: {
     height: 4,
     borderRadius: 2,
-    backgroundColor: colors.surfaceAlt,
+    backgroundColor: 'rgba(255,255,255,0.16)',
     overflow: 'hidden',
     marginTop: spacing.sm,
   },

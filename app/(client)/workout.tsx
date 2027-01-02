@@ -1,6 +1,6 @@
 import React, { useCallback, useMemo, useState } from 'react';
 import { frase, t } from '../../lib/idioma';
-import { diaLargo } from '../../lib/fechas';
+import { diaYMes } from '../../lib/fechas';
 import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { Text } from '../../components/Texto';
@@ -154,7 +154,8 @@ export default function WorkoutScreen() {
         if (rutina && rutina.days.length > 0) {
           // Se abre el día que toca hoy, sea de entrenar o de descansar: la
           // portada dice lo mismo, y dos pantallas que cuentan días distintos
-          // hacen dudar del plan. Con "a elección", la primera rutina.
+          // hacen dudar del plan. Con "a elección" no se abre ninguno: salen
+          // todos para que elija, que es lo que le ha prometido la portada.
           const hoy = resolveTodaySession(rutina, { alumno: anchor, pausas: profile.planPauses });
           const porDefecto = rutina.days.find((d) => !d.isRest) ?? rutina.days[0];
           const existe = (id?: string | null) => (id && rutina.days.some((d) => d.id === id) ? id : null);
@@ -162,8 +163,7 @@ export default function WorkoutScreen() {
             (prev) =>
               existe(diaPedido) ??
               existe(prev) ??
-              (rutina.schedule === 'flex' ? null : hoy.day?.id ?? hoy.diaDeHoy?.id) ??
-              porDefecto.id
+              (rutina.schedule === 'flex' ? null : (hoy.day?.id ?? hoy.diaDeHoy?.id ?? porDefecto.id))
           );
         }
         setLoading(false);
@@ -383,7 +383,7 @@ export default function WorkoutScreen() {
       {/* Plan en pausa: se dice, pero el programa se sigue pudiendo ver. */}
       {enPausa ? (
         <Text style={styles.pausa}>
-          Tu plan está en pausa hasta el {diaLargo(enPausa.hasta)}. Hoy no se espera nada.
+          Tu plan está en pausa hasta el {diaYMes(enPausa.hasta)}. Hoy no se espera nada.
         </Text>
       ) : null}
 
@@ -424,7 +424,11 @@ export default function WorkoutScreen() {
         </FadeIn>
       ) : (
         <>
-          {cal ? (
+          {/* Con las series sueltas de todo el día no se calienta: lo que manda
+              es cómo se reparten, y eso lo escribe Luis. */}
+          {diaGtg && day.gtgIndicaciones?.trim() ? <Text style={styles.indicaciones}>{day.gtgIndicaciones.trim()}</Text> : null}
+
+          {cal && !diaGtg ? (
             <CalentamientoDelDia
               key={day.id}
               cal={cal}
@@ -633,6 +637,7 @@ const styles = StyleSheet.create({
   grande: { ...typography.hero, color: colors.text, marginTop: spacing.lg },
   texto: { ...typography.body, color: colors.textMuted, marginTop: spacing.sm },
   resto: { marginTop: spacing.xl },
+  indicaciones: { ...typography.body, fontSize: 17, lineHeight: 25, color: colors.text, marginBottom: spacing.lg },
   pie: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm + 4, paddingVertical: spacing.sm },
   deshacer: {
     width: 64,

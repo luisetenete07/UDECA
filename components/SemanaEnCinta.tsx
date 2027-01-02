@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 import Svg, { Circle, Defs, LinearGradient, Path, Stop } from 'react-native-svg';
 import { Text } from './Texto';
 import { diaDeLaSemana } from '../lib/fechas';
@@ -19,8 +19,17 @@ const FINO = 0.75;
  * Un solo trazo de lunes a domingo que ondula como la S. Donde ha entrenado,
  * la cinta se ensancha; donde no, queda en un hilo. Hoy lleva un aro y los
  * días que tocan, un punto hueco. Se entiende sin leer: más cinta, más semana.
+ *
+ * Los días que ya han pasado se tocan para marcarlos (o quitarlos): quien
+ * entrenó sin el móvil no pierde su día. Los que aún no han llegado, no.
  */
-export function SemanaEnCinta({ dias }: { dias: DiaDeLaSemana[] }) {
+export function SemanaEnCinta({
+  dias,
+  onTocar,
+}: {
+  dias: DiaDeLaSemana[];
+  onTocar?: (dia: DiaDeLaSemana) => void;
+}) {
   const [ancho, setAncho] = useState(0);
   const margen = 15;
   const paso = ancho > 0 ? (ancho - margen * 2) / 6 : 0;
@@ -86,27 +95,41 @@ export function SemanaEnCinta({ dias }: { dias: DiaDeLaSemana[] }) {
           </Svg>
         ) : null}
       </View>
-      <View style={styles.letras}>
+      <View style={styles.letras} aria-hidden>
         {dias.map((d, i) => (
-          <View
-            key={i}
-            style={[styles.dia, { left: ancho > 0 ? x(i) - 15 : 0 }]}
-            accessible
-            accessibilityLabel={`${diaDeLaSemana(d.ts)}: ${
-              d.hecho ? t('hecho') : d.toca ? t('toca entrenar') : t('descanso')
-            }${d.esHoy ? `, ${t('hoy')}` : ''}`}
-          >
+          <View key={i} style={[styles.dia, { left: ancho > 0 ? x(i) - 15 : 0 }]}>
             <Text style={[styles.letra, d.hecho && styles.letraHecha, d.esHoy && styles.letraHoy]}>
               {WEEKDAY_LABELS[i]}
             </Text>
           </View>
         ))}
       </View>
+      {/* Lo que se toca: cada día de arriba abajo, cinta y letra juntas. */}
+      <View style={styles.toques}>
+        {dias.map((d, i) => {
+          const seToca = !!onTocar && (d.pasado || d.esHoy);
+          return (
+            <Pressable
+              key={i}
+              onPress={seToca ? () => onTocar(d) : undefined}
+              disabled={!seToca}
+              style={({ pressed }) => [styles.toque, pressed && { opacity: 0.5 }]}
+              accessibilityRole={seToca ? 'checkbox' : undefined}
+              aria-checked={seToca ? d.hecho : undefined}
+              accessibilityLabel={`${diaDeLaSemana(d.ts)}: ${
+                d.hecho ? t('hecho') : d.toca ? t('toca entrenar') : t('descanso')
+              }${d.esHoy ? `, ${t('hoy')}` : ''}`}
+            />
+          );
+        })}
+      </View>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
+  toques: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, flexDirection: 'row' },
+  toque: { flex: 1 },
   letras: { height: 22, marginTop: 2 },
   dia: { position: 'absolute', width: 30, alignItems: 'center' },
   letra: { ...typography.small, color: colors.textFaint, fontFamily: fonts.medium },

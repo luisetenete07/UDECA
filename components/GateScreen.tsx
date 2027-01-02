@@ -1,11 +1,12 @@
 import React from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, useWindowDimensions } from 'react-native';
 import { Text } from './Texto';
 import { Ionicons } from '@expo/vector-icons';
-import { Card } from './Card';
+import { SinTarjetas } from './Card';
+import { Cinta } from './Cinta';
 import { Logo } from './Logo';
 import { ScreenContainer } from './ScreenContainer';
-import { colors, radius, shadows, spacing, typography } from '../lib/theme';
+import { colors, spacing, typography } from '../lib/theme';
 
 /**
  * La pantalla que dice "todavía no puedes entrar", y solo hay una.
@@ -50,20 +51,19 @@ export function GateScreen({
   salida?: string;
   onSalir: () => void;
 }) {
+  const { height } = useWindowDimensions();
   return (
-    <ScreenContainer contentStyle={styles.contenido} maxWidth={560}>
-      <View style={styles.cabecera}>
-        <Logo compact />
-      </View>
-
-      <Card accent style={styles.tarjeta}>
-        <View style={styles.icono}>
-          <Ionicons name={icono} size={30} color={colors.primary} />
-        </View>
-        <Text style={styles.titulo}>{titulo}</Text>
-        {typeof texto === 'string' ? <Text style={styles.texto}>{texto}</Text> : texto}
-        {children}
-      </Card>
+    <ScreenContainer
+      contentStyle={styles.contenido}
+      maxWidth={520}
+      portada={<Cinta tipo="portada" alto={Math.round(height * 0.62)} />}
+    >
+      <Logo />
+      <Ionicons name={icono} size={30} color={colors.text} style={styles.icono} />
+      <Text style={styles.titulo}>{titulo}</Text>
+      {typeof texto === 'string' ? <Text style={styles.texto}>{texto}</Text> : texto}
+      {/* Sin caja: como el resto de la app del alumno. */}
+      <SinTarjetas>{children}</SinTarjetas>
 
       {nota ? <Text style={styles.nota}>{nota}</Text> : null}
 
@@ -83,37 +83,12 @@ export function GateText({ children }: { children: React.ReactNode }) {
 }
 
 const styles = StyleSheet.create({
-  contenido: { flexGrow: 1, justifyContent: 'center' },
-  cabecera: { alignItems: 'center', marginBottom: spacing.lg },
-  tarjeta: { padding: spacing.lg, alignItems: 'center' },
-  icono: {
-    width: 64,
-    height: 64,
-    borderRadius: radius.full,
-    backgroundColor: colors.primaryMuted,
-    borderWidth: 1,
-    borderColor: colors.hairline,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginBottom: spacing.md,
-    ...shadows.brillo,
-  },
-  titulo: { ...typography.h2, color: colors.text, textAlign: 'center' },
-  texto: {
-    ...typography.body,
-    color: colors.textMuted,
-    textAlign: 'center',
-    marginTop: spacing.xs,
-    lineHeight: 21,
-  },
-  nota: {
-    ...typography.small,
-    color: colors.textFaint,
-    textAlign: 'center',
-    marginTop: spacing.md,
-    paddingHorizontal: spacing.md,
-    lineHeight: 17,
-  },
-  salida: { alignSelf: 'center', marginTop: spacing.xl, padding: spacing.sm },
-  salidaTexto: { ...typography.small, color: colors.textFaint, textDecorationLine: 'underline' },
+  // Abajo, al alcance del pulgar; la cinta respira arriba.
+  contenido: { flexGrow: 1, justifyContent: 'flex-end' },
+  icono: { marginBottom: spacing.sm },
+  titulo: { ...typography.hero, color: colors.text },
+  texto: { ...typography.body, fontSize: 17, lineHeight: 25, color: colors.textMuted, marginTop: spacing.xs },
+  nota: { ...typography.small, color: colors.textMuted, marginTop: spacing.md },
+  salida: { minHeight: 48, alignItems: 'center', justifyContent: 'center', marginTop: spacing.md },
+  salidaTexto: { ...typography.body, color: colors.textMuted },
 });

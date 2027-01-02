@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useRef } from 'react';
 import { diaMes } from '../lib/fechas';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { Text } from './Texto';
@@ -68,6 +68,7 @@ export function LineChart({
   showSummary = true,
   alto = CHART_HEIGHT,
 }: LineChartProps) {
+  const tira = useRef<ScrollView>(null);
   if (points.length < 2) {
     return (
       <View style={styles.emptyContainer}>
@@ -86,11 +87,14 @@ export function LineChart({
   const perPoint = labelAll ? 74 : 48;
   const chartWidth = Math.max(points.length * perPoint, 280);
   // Con etiquetas dejamos más aire arriba (valor) y abajo (fecha).
-  const paddingTop = conEtiquetas ? 26 : 16;
+  const paddingTop = conEtiquetas ? 30 : 16;
   const paddingBottom = conEtiquetas ? 30 : 16;
 
   const coords = points.map((point, index) => {
-    const x = (index / (points.length - 1)) * (chartWidth - 24) + 12;
+    // Con fechas, más margen a los lados: "11 dic" centrado en el primer punto
+    // se cortaba por el borde.
+    const lado = conEtiquetas ? 24 : 12;
+    const x = (index / (points.length - 1)) * (chartWidth - lado * 2) + lado;
     const y =
       alto -
       paddingBottom -
@@ -124,7 +128,13 @@ export function LineChart({
           <SummaryStat label="Mín / Máx" value={`${formatValue(min)} / ${formatValue(max)}`} />
         </View>
       ) : null}
-      <ScrollView horizontal showsHorizontalScrollIndicator={false}>
+      {/* Se abre por lo último: es lo que se viene a mirar. */}
+      <ScrollView
+        ref={tira}
+        horizontal
+        showsHorizontalScrollIndicator={false}
+        onContentSizeChange={() => tira.current?.scrollToEnd({ animated: false })}
+      >
         <Svg width={chartWidth} height={alto}>
           <Line
             x1={0}
@@ -150,8 +160,8 @@ export function LineChart({
                   <>
                     <SvgText
                       x={p.x}
-                      y={Math.max(11, p.y - 9)}
-                      fontSize={10}
+                      y={Math.max(13, p.y - 10)}
+                      fontSize={13}
                       fontFamily={fonts.semiBold}
                       fill={colors.primaryBright}
                       textAnchor="middle"
@@ -161,8 +171,9 @@ export function LineChart({
                     <SvgText
                       x={p.x}
                       y={alto - 8}
-                      fontSize={9}
-                      fill={colors.textFaint}
+                      fontSize={12}
+                      fontFamily={fonts.body}
+                      fill={colors.textMuted}
                       textAnchor="middle"
                     >
                       {diaMes(points[i].date)}

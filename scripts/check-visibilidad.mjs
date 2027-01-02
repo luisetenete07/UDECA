@@ -63,7 +63,7 @@ console.log('\nY el alumno solo ve lo que le dejan');
   ok('la intensidad del día', /ve\.intensidad && !diaGtg\s*\?\s*\(?/.test(entreno));
   ok('el objetivo del ejercicio', /ve\.objetivo \? textoDePrescripcion\(ex, planPrescrito\)/.test(entreno));
   const inicio = sinComentar(lee('app/(client)/dashboard.tsx'));
-  ok('la tarjeta de hoy del inicio', /queVeElAlumno\(routine\)\.intensidad &&/.test(inicio));
+  ok('lo de hoy en el inicio', /queVeElAlumno\(routine\)\.intensidad \? textoIntensidad\(/.test(inicio));
 }
 
 console.log('\nY el entrenador tampoco lo ve mientras esté apagado');

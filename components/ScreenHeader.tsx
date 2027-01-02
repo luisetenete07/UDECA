@@ -1,5 +1,6 @@
 import React from 'react';
 import { StyleSheet, View } from 'react-native';
+import { useSinTarjetas } from './Card';
 import { Text } from './Texto';
 import { useLayout } from '../lib/responsive';
 import { colors, spacing, typography } from '../lib/theme';
@@ -26,7 +27,9 @@ interface ScreenHeaderProps {
  */
 export function ScreenHeader({ title, subtitle, eyebrow, actions }: ScreenHeaderProps) {
   const layout = useLayout();
-  const size = layout.isPhone ? 28 : layout.bp === 'tablet' ? 32 : 36;
+  // Del lado del alumno, el título manda más: no hay tarjetas que lo sujeten.
+  const plana = useSinTarjetas();
+  const size = plana ? 36 : layout.isPhone ? 28 : layout.bp === 'tablet' ? 32 : 36;
 
   return (
     <View style={styles.row}>

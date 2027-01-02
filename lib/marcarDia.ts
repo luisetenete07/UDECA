@@ -88,14 +88,14 @@ export function useDiasHechos(): string[] {
   }, [guardados, sueltos]);
 }
 
-/** Marcar (o desmarcar) hoy como entrenado. */
+/** Marcar (o desmarcar) un día como entrenado. Sin fecha, hoy. */
 export function useMarcarDia() {
   const { profile, refreshProfile } = useAuth();
   const uid = profile?.uid;
   return useCallback(
-    (hecho: boolean) => {
+    (hecho: boolean, ts: number = Date.now()) => {
       if (!uid) return;
-      poner(uid, { ...deLaMemoria(uid), [claveDelDia(Date.now())]: hecho });
+      poner(uid, { ...deLaMemoria(uid), [claveDelDia(ts)]: hecho });
       subir(uid, refreshProfile).catch(() => {});
     },
     // eslint-disable-next-line react-hooks/exhaustive-deps

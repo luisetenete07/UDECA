@@ -1,9 +1,10 @@
 import React, { useCallback, useMemo, useState } from 'react';
-import { useFocusEffect, useRouter } from 'expo-router';
+import { useFocusEffect } from 'expo-router';
 import { Linking, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { Text } from '../../components/Texto';
 import { Card } from '../../components/Card';
+import { Atras } from '../../components/Atras';
 import { Button } from '../../components/Button';
 import { Dialogo } from '../../components/Dialogo';
 import { EmptyState } from '../../components/EmptyState';
@@ -56,7 +57,6 @@ import { colors, fonts, radius, spacing, tabularNums, typography } from '../../l
  */
 export default function ReservarLlamada() {
   const { profile } = useAuth();
-  const router = useRouter();
   const trainerId = profile?.trainerId;
   const [cargando, setCargando] = useState(true);
   const [ajustes, setAjustes] = useState<AjustesLlamadas | null>(null);
@@ -108,11 +108,7 @@ export default function ReservarLlamada() {
     );
   }
 
-  const volver = (
-    <Pressable onPress={() => router.push('/(client)/dashboard')} style={styles.atras} hitSlop={8}>
-      <Ionicons name="chevron-back" size={22} color={colors.text} />
-    </Pressable>
-  );
+  const volver = <Atras a="/(client)/luis" />;
 
   if (!ajustes || !suyo || !trainerId) {
     return (
@@ -208,9 +204,7 @@ export default function ReservarLlamada() {
       {misProximas.map((l) => (
         <Card key={l.id} accent style={styles.reservada}>
           <View style={styles.reservadaCab}>
-            <View style={styles.reservadaIcono}>
-              <Ionicons name={modoDe(l) === 'entreno' ? 'barbell' : 'call'} size={17} color={colors.success} />
-            </View>
+            <Ionicons name={modoDe(l) === 'entreno' ? 'barbell' : 'call'} size={24} color={colors.text} />
             <View style={{ flex: 1 }}>
               <Text style={styles.reservadaModo}>{loReservado(l).texto}</Text>
               <Text style={styles.reservadaDia}>{diaLargo(l.inicio)}</Text>
@@ -302,7 +296,6 @@ export default function ReservarLlamada() {
                 <Pressable key={d.dia} onPress={() => setDia(d.dia)} style={[styles.diaChip, sel && styles.diaChipSel]}>
                   <Text style={[styles.diaChipSemana, sel && styles.diaChipTextoSel]}>{diaDeLaSemana(d.dia)}</Text>
                   <Text style={[styles.diaChipNum, sel && styles.diaChipTextoSel]}>{new Date(d.dia).getDate()}</Text>
-                  <Text style={[styles.diaChipCuantos, sel && styles.diaChipTextoSel]}>{d.huecos.length}</Text>
                 </Pressable>
               );
             })}
@@ -369,52 +362,31 @@ export default function ReservarLlamada() {
 }
 
 const styles = StyleSheet.create({
-  atras: {
-    alignSelf: 'flex-start',
-    width: 40,
-    height: 40,
-    borderRadius: 20,
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: colors.surfaceAlt,
-    borderWidth: 1,
-    borderColor: colors.border,
-    marginBottom: spacing.sm,
-  },
-  titulo: { ...typography.h1, color: colors.text },
-  subtitulo: { ...typography.small, color: colors.textMuted, marginTop: 2, marginBottom: spacing.md, lineHeight: 18 },
+  titulo: { ...typography.hero, color: colors.text },
+  subtitulo: { ...typography.body, color: colors.textMuted, marginTop: 2, marginBottom: spacing.lg },
   seccion: { marginBottom: spacing.md },
-  seccionTitulo: { ...typography.body, color: colors.text, fontFamily: fonts.semiBold, marginBottom: spacing.sm },
+  seccionTitulo: { ...typography.h2, color: colors.text, marginBottom: spacing.sm },
   vacio: { ...typography.body, color: colors.textMuted, lineHeight: 21 },
   reservada: { marginBottom: spacing.md },
-  reservadaCab: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm + 2 },
-  reservadaIcono: {
-    width: 38,
-    height: 38,
-    borderRadius: 19,
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: colors.successMuted,
-  },
-  reservadaModo: { ...typography.small, color: colors.success, fontFamily: fonts.semiBold, fontSize: 12 },
-  reservadaDia: { ...typography.body, color: colors.text, fontFamily: fonts.semiBold },
-  reservadaHora: { ...typography.h3, color: colors.primaryBright, ...tabularNums },
+  reservadaCab: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
+  reservadaModo: { ...typography.small, color: colors.textMuted },
+  reservadaDia: { ...typography.h3, color: colors.text },
+  reservadaHora: { ...typography.body, color: colors.text, ...tabularNums },
   como: { ...typography.small, color: colors.textMuted, marginTop: spacing.sm },
   cancelar: { alignSelf: 'flex-start', marginTop: spacing.sm },
-  cancelarTexto: { ...typography.small, color: colors.textFaint, textDecorationLine: 'underline' },
-  noCancelar: { ...typography.small, color: colors.textFaint, marginTop: spacing.sm, fontSize: 12 },
+  cancelarTexto: { ...typography.small, color: colors.textMuted, textDecorationLine: 'underline' },
+  noCancelar: { ...typography.small, color: colors.textMuted, marginTop: spacing.sm },
   modos: { gap: spacing.sm, marginBottom: spacing.lg },
   modo: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.sm + 4,
     padding: spacing.md,
-    borderRadius: radius.md,
+    borderRadius: radius.lg,
     borderWidth: 1,
-    borderColor: colors.border,
-    backgroundColor: colors.surfaceAlt,
+    borderColor: colors.hairlineFaint,
   },
-  modoOn: { borderColor: colors.primary, backgroundColor: colors.primaryMuted },
+  modoOn: { borderColor: colors.primary },
   casilla: {
     width: 22,
     height: 22,
@@ -427,35 +399,33 @@ const styles = StyleSheet.create({
   casillaOn: { backgroundColor: colors.primary, borderColor: colors.primary },
   modoTexto: { ...typography.body, color: colors.text, fontFamily: fonts.semiBold },
   modoDuracion: { alignItems: 'center', gap: 2, minWidth: 46 },
-  modoMin: { ...typography.small, color: colors.textFaint, fontSize: 11, fontFamily: fonts.semiBold, ...tabularNums },
-  modoPista: { ...typography.small, color: colors.textMuted, marginTop: 1, lineHeight: 17 },
+  modoMin: { ...typography.small, color: colors.textMuted, fontFamily: fonts.semiBold, ...tabularNums },
+  modoPista: { ...typography.small, color: colors.textMuted, marginTop: 1 },
   dias: { gap: spacing.sm, paddingBottom: spacing.xs },
   diaChip: {
-    width: 56,
+    width: 62,
     alignItems: 'center',
-    paddingVertical: spacing.sm,
-    borderRadius: radius.md,
+    paddingVertical: spacing.sm + 2,
+    borderRadius: radius.lg,
     borderWidth: 1,
-    borderColor: colors.border,
-    backgroundColor: colors.surfaceAlt,
+    borderColor: colors.hairlineFaint,
   },
   diaChipSel: { backgroundColor: colors.primary, borderColor: colors.primary },
-  diaChipSemana: { ...typography.small, color: colors.textMuted, fontSize: 11, textTransform: 'uppercase' },
+  diaChipSemana: { ...typography.small, color: colors.textMuted },
   diaChipNum: { ...typography.h3, color: colors.text, ...tabularNums },
-  diaChipCuantos: { ...typography.small, color: colors.textFaint, fontSize: 10 },
   diaChipTextoSel: { color: colors.onPrimary },
   diaLargo: { ...typography.small, color: colors.textMuted, fontFamily: fonts.semiBold, marginTop: spacing.md },
   sinCupo: { ...typography.small, color: colors.warning, marginTop: spacing.sm },
   horas: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm, marginTop: spacing.sm },
   hora: {
-    width: '30%',
+    width: '31%',
+    minHeight: 50,
     alignItems: 'center',
-    paddingVertical: spacing.sm + 2,
-    borderRadius: radius.md,
+    justifyContent: 'center',
+    borderRadius: radius.full,
     borderWidth: 1,
     borderColor: colors.hairline,
-    backgroundColor: colors.primaryMuted,
   },
   horaTexto: { ...typography.body, color: colors.text, fontFamily: fonts.semiBold, ...tabularNums },
-  pie: { ...typography.small, color: colors.textFaint, marginTop: spacing.md, fontSize: 12 },
+  pie: { ...typography.small, color: colors.textMuted, marginTop: spacing.md },
 });

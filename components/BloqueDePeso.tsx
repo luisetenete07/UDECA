@@ -96,7 +96,7 @@ export function BloqueDePeso({
 
 const styles = StyleSheet.create({
   tarjeta: { marginBottom: spacing.md },
-  titulo: { ...typography.h3, color: colors.text, marginBottom: spacing.sm },
+  titulo: { ...typography.h2, color: colors.text, marginBottom: spacing.sm },
   subir: {
     flexDirection: 'row',
     alignItems: 'center',

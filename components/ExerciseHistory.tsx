@@ -7,7 +7,7 @@ import { Card } from './Card';
 import { LineChart } from './LineChart';
 import { exerciseProgression, exerciseRecord, exerciseSessions } from '../lib/stats';
 import { isHoldMeasure, type ExerciseMeasure, type WorkoutLog } from '../lib/types';
-import { colors, fonts, radius, spacing, typography } from '../lib/theme';
+import { colors, fonts, spacing, tabularNums, typography } from '../lib/theme';
 
 /** Número corto en español: sin decimales si no los tiene (7,5 / 10). */
 function num(n: number): string {
@@ -196,7 +196,7 @@ function Dato({ valor, etiqueta }: { valor: string; etiqueta: string }) {
 }
 
 const styles = StyleSheet.create({
-  card: { marginBottom: spacing.md },
+  card: { marginTop: spacing.lg },
   cabecera: {
     flexDirection: 'row',
     alignItems: 'flex-start',
@@ -204,18 +204,8 @@ const styles = StyleSheet.create({
     gap: spacing.sm,
   },
   nombre: { ...typography.h2, color: colors.text, flex: 1 },
-  recordPill: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 4,
-    backgroundColor: colors.primaryMuted,
-    borderWidth: 1,
-    borderColor: colors.hairlineFaint,
-    borderRadius: radius.full,
-    paddingHorizontal: spacing.sm,
-    paddingVertical: 3,
-  },
-  recordText: { ...typography.small, color: colors.primaryBright, fontSize: 11 },
+  recordPill: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingTop: 5 },
+  recordText: { ...typography.small, color: colors.text, fontFamily: fonts.semiBold },
 
   heroFila: {
     flexDirection: 'row',
@@ -225,12 +215,12 @@ const styles = StyleSheet.create({
     gap: spacing.md,
   },
   hero: { flexDirection: 'row', alignItems: 'baseline', gap: 6 },
-  heroValor: { fontSize: 46, lineHeight: 50, color: colors.text, fontFamily: fonts.heading },
+  heroValor: { fontSize: 64, lineHeight: 70, color: colors.text, fontFamily: fonts.display, letterSpacing: -2.5, ...tabularNums },
   heroUnidad: { ...typography.body, color: colors.textMuted },
   heroLado: { alignItems: 'flex-end' },
   cambioFila: { flexDirection: 'row', alignItems: 'center', gap: 4 },
   cambio: { ...typography.body, color: colors.textMuted, fontFamily: fonts.semiBold },
-  heroPie: { ...typography.small, color: colors.textFaint, fontSize: 11, marginTop: 1 },
+  heroPie: { ...typography.small, color: colors.textMuted },
 
   resumen: {
     flexDirection: 'row',
@@ -238,17 +228,7 @@ const styles = StyleSheet.create({
     marginTop: spacing.md,
     marginBottom: spacing.sm,
   },
-  dato: {
-    flex: 1,
-    backgroundColor: colors.surfaceAlt,
-    borderRadius: radius.md,
-    paddingVertical: spacing.sm,
-    alignItems: 'center',
-  },
-  datoValor: { ...typography.small, color: colors.text, fontFamily: fonts.semiBold },
-  datoEtiqueta: { ...typography.small, color: colors.textFaint, fontSize: 10, marginTop: 1 },
-
-
-  // En regresión: se ve, en ámbar, y nunca como la mejor del día.
-
+  dato: { flex: 1 },
+  datoValor: { ...typography.h3, color: colors.text },
+  datoEtiqueta: { ...typography.small, color: colors.textMuted },
 });

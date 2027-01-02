@@ -24,7 +24,7 @@ import { nombreDeCiclo, planCalendar, planSummary } from '../../lib/cyclePlan';
 import { activeCycle, cycleWeekInfo } from '../../lib/cycleStats';
 import { estaHecho, semanaDe } from '../../lib/diasHechos';
 import { cuentaDelDia, diaTerminado } from '../../lib/entrenoDelDia';
-import { diaLargo, diaYMes, inicioDeLaSemana, inicioDelDia } from '../../lib/fechas';
+import { diaDeLaSemana, diaYMes, inicioDeLaSemana, inicioDelDia } from '../../lib/fechas';
 import { getCyclesForClientSelf } from '../../lib/firestore/cycles';
 import {
   getHabitLogsForClient,
@@ -42,7 +42,7 @@ import { esGtg, objetivoDelDia } from '../../lib/gtg';
 import { frase, t } from '../../lib/idioma';
 import { textoIntensidad } from '../../lib/intensidad';
 import { fijadasAhora, type LlamadaGrupal } from '../../lib/llamadaGrupal';
-import { useDiasHechos } from '../../lib/marcarDia';
+import { useDiasHechos, useMarcarDia } from '../../lib/marcarDia';
 import { cancelarAvisosOlvido, notifyUser, programarAvisosDeGrupales } from '../../lib/notifications';
 import { objetivosDe } from '../../lib/objetivos';
 import { flushPendingWorkouts } from '../../lib/offlineQueue';
@@ -91,6 +91,7 @@ export default function HoyScreen() {
   const router = useRouter();
   const { guardado } = useApuntar();
   const diasHechos = useDiasHechos();
+  const marcarDia = useMarcarDia();
   const [reporting, setReporting] = useState(false);
   // Pinta al instante lo último conocido (caché de sesión) y refresca detrás.
   const cacheKey = `client-dash-${profile?.uid ?? ''}`;
@@ -240,12 +241,12 @@ export default function HoyScreen() {
     }
     if (enPausa) {
       return {
-        antes: t('Plan en pausa'),
-        grande: t('Hoy, nada'),
+        antes: enPausa.motivo || t('Hoy'),
+        grande: t('En pausa'),
         detalle:
           diasQueQuedan(enPausa) === 1
             ? t('Último día. Mañana vuelves al plan.')
-            : frase`Quedan ${diasQueQuedan(enPausa)} días. Vuelves el ${diaLargo(enPausa.hasta + 24 * 60 * 60 * 1000)}.`,
+            : frase`Quedan ${diasQueQuedan(enPausa)} días. Vuelves el ${diaYMes(enPausa.hasta + 24 * 60 * 60 * 1000)}.`,
         boton: null,
       };
     }
@@ -287,7 +288,7 @@ export default function HoyScreen() {
         intensidad && frase`Intensidad ${intensidad}`
       ),
       boton: gtg
-        ? t('Ver el programa')
+        ? t('Ver el entreno')
         : llevaHoy && llevaHoy.hechas > 0
           ? frase`Seguir · ${llevaHoy.hechas} de ${llevaHoy.total} series`
           : t('Empezar a entrenar'),
@@ -479,7 +480,6 @@ export default function HoyScreen() {
             <Button
               title="Quiero renovar"
               variant="secondary"
-              compacto
               onPress={handleReportPayment}
               loading={reporting}
               style={{ marginTop: spacing.sm + 2, alignSelf: 'flex-start' }}
@@ -500,7 +500,15 @@ export default function HoyScreen() {
         <View style={styles.semana}>
           {fase ? <Text style={styles.rotulo}>{fase.texto}</Text> : null}
           {fase?.objetivo ? <Text style={styles.faseObjetivo}>{fase.objetivo}</Text> : null}
-          <SemanaEnCinta dias={semana} />
+          <SemanaEnCinta
+            dias={semana}
+            onTocar={(d) => {
+              marcarDia(!d.hecho, d.ts);
+              showToast(
+                d.hecho ? frase`${diaDeLaSemana(d.ts)}: quitado` : frase`${diaDeLaSemana(d.ts)}: entreno hecho`
+              );
+            }}
+          />
         </View>
       ) : null}
 

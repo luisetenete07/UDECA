@@ -1,9 +1,11 @@
 import { diaMes, inicioDeLaSemana } from '../lib/fechas';
-import React, { useCallback, useMemo, useState } from 'react';
+import { t } from '../lib/idioma';
+import React, { useCallback, useMemo, useRef, useState } from 'react';
 import { Animated, Modal, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { Text } from './Texto';
 import { Ionicons } from '@expo/vector-icons';
-import { Card } from './Card';
+import { Card, useSinTarjetas } from './Card';
+import { Chip, ChipRow } from './Chip';
 import { EmptyState } from './EmptyState';
 import { showToast } from './Toast';
 import {
@@ -20,7 +22,7 @@ import type { WorkoutLog } from '../lib/types';
 const NAME_W = 132;
 const CELL_W = 74;
 const HEADER_H = 46;
-const ROW_H = 52;
+const ROW_H = 56;
 
 interface ProgressMatrixProps {
   logs: WorkoutLog[];
@@ -64,6 +66,8 @@ export function ProgressMatrix({
   onViewChange,
 }: ProgressMatrixProps) {
   const [range, setRange] = useState<4 | 8 | 12 | 'total'>(8);
+  const plana = useSinTarjetas();
+  const semanas = useRef<ScrollView>(null);
   // Selección guardada de ejercicios. null = todos (comportamiento por defecto).
   const [tracked, setTracked] = useState<string[] | null>(null);
   const [pickerOpen, setPickerOpen] = useState(false);
@@ -208,20 +212,16 @@ export function ProgressMatrix({
 
   return (
     <View>
-      <View style={styles.weekToggle}>
+      <ChipRow scroll>
         {OPTIONS.map((o) => (
-          <Pressable
+          <Chip
             key={String(o.v)}
+            texto={o.v === 'total' ? `${t(o.label)} (${totalWeeks})` : o.label}
+            activo={range === o.v}
             onPress={() => setRange(o.v)}
-            style={[styles.weekBtn, range === o.v && styles.weekBtnOn]}
-          >
-            <Text style={[styles.weekBtnText, range === o.v && styles.weekBtnTextOn]}>
-              {o.label}
-              {o.v === 'total' ? ` (${totalWeeks})` : ''}
-            </Text>
-          </Pressable>
+          />
         ))}
-      </View>
+      </ChipRow>
 
       {matrix.rows.length === 0 ? (
         <Card style={{ marginTop: spacing.md }}>
@@ -232,11 +232,11 @@ export function ProgressMatrix({
           />
         </Card>
       ) : (
-        <Card style={styles.tableCard}>
+        <Card style={[styles.tableCard, plana && styles.tablePlana]}>
           <View style={styles.tableRow}>
             {/* Columna fija: nombres de ejercicio */}
             <View style={styles.nameCol}>
-              <View style={[styles.headerCell, styles.nameHeader]}>
+              <View style={[styles.headerCell, styles.nameHeader, plana && !puedeEditar && styles.sinMargen]}>
                 <Text style={styles.headerText}>Ejercicio</Text>
               </View>
               {matrix.rows.map((r, index) => (
@@ -246,6 +246,7 @@ export function ProgressMatrix({
                   {...drag.handlersFor(index)}
                   style={[
                     styles.nameCell,
+                    plana && !puedeEditar && styles.sinMargen,
                     filaStyle(index),
                     drag.isDragging(index) && styles.rowLifted,
                   ]}
@@ -282,7 +283,14 @@ export function ProgressMatrix({
             </View>
 
             {/* Columnas de semanas: scroll horizontal */}
-            <ScrollView horizontal showsHorizontalScrollIndicator={false}>
+            {/* Se abre por esta semana, no por la más antigua: en el móvil
+                caben tres, y las primeras suelen estar vacías. */}
+            <ScrollView
+              ref={semanas}
+              horizontal
+              showsHorizontalScrollIndicator={false}
+              onContentSizeChange={() => semanas.current?.scrollToEnd({ animated: false })}
+            >
               <View>
                 <View style={styles.headerRow}>
                   {matrix.weekStarts.map((w, i) => (
@@ -472,29 +480,16 @@ const styles = StyleSheet.create({
     gap: spacing.sm,
     paddingVertical: spacing.sm + 2,
     borderBottomWidth: 1,
-    borderBottomColor: colors.border,
+    borderBottomColor: colors.hairlineFaint,
   },
   pickerRowText: { ...typography.body, color: colors.text, flex: 1 },
-  weekToggle: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    alignSelf: 'stretch',
-    backgroundColor: colors.surfaceAlt,
-    borderRadius: radius.md,
-    padding: 4,
-    borderWidth: 1,
-    borderColor: colors.border,
-    marginBottom: spacing.md,
-    gap: 4,
-  },
-  weekBtn: { paddingHorizontal: spacing.md, paddingVertical: spacing.sm, borderRadius: radius.sm },
-  weekBtnOn: { backgroundColor: colors.primary },
-  weekBtnText: { ...typography.small, color: colors.textMuted, fontFamily: fonts.semiBold },
-  weekBtnTextOn: { color: colors.onPrimary },
-  tableCard: { padding: 0, overflow: 'hidden' },
+  tableCard: { padding: 0, paddingTop: 0, paddingBottom: 0, overflow: 'hidden', marginTop: spacing.md },
+  tablePlana: { borderTopWidth: 0 },
   tableRow: { flexDirection: 'row' },
-  nameCol: { width: NAME_W, borderRightWidth: 1, borderRightColor: colors.border },
-  nameHeader: { alignItems: 'flex-start', paddingLeft: spacing.md },
+  nameCol: { width: NAME_W, borderRightWidth: 1, borderRightColor: colors.hairlineFaint },
+  nameHeader: { width: NAME_W, alignItems: 'flex-start', paddingLeft: spacing.md },
+  // Sin caja no hay borde que esquivar: los nombres, alineados con el título.
+  sinMargen: { paddingLeft: 0 },
   headerRow: { flexDirection: 'row' },
   headerCell: {
     width: CELL_W,
@@ -502,18 +497,18 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     borderBottomWidth: 1,
-    borderBottomColor: colors.border,
+    borderBottomColor: colors.hairlineFaint,
   },
   headerText: {
     ...typography.small,
     color: colors.textMuted,
     fontFamily: fonts.semiBold,
-    fontSize: 12,
+    fontSize: 13,
   },
   weekHeadText: {
     ...typography.small,
-    color: colors.textFaint,
-    fontSize: 11,
+    color: colors.textMuted,
+    fontSize: 13,
     fontFamily: fonts.medium,
   },
   weekHeadNow: { color: colors.primaryBright, fontFamily: fonts.semiBold },
@@ -527,9 +522,9 @@ const styles = StyleSheet.create({
     paddingRight: spacing.sm,
     paddingLeft: spacing.md,
     borderBottomWidth: 1,
-    borderBottomColor: colors.border,
+    borderBottomColor: colors.hairlineFaint,
   },
-  nameText: { ...typography.small, color: colors.text, fontFamily: fonts.medium, fontSize: 12 },
+  nameText: { ...typography.small, color: colors.text, fontFamily: fonts.semiBold, fontSize: 14, lineHeight: 18 },
   dataRow: { flexDirection: 'row' },
   dataCell: {
     width: CELL_W,
@@ -539,14 +534,14 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     gap: 3,
     borderBottomWidth: 1,
-    borderBottomColor: colors.border,
+    borderBottomColor: colors.hairlineFaint,
   },
   cellInner: { alignItems: 'center', justifyContent: 'center', gap: 1 },
   cellLine: { flexDirection: 'row', alignItems: 'center', gap: 3 },
-  cellValue: { ...typography.small, color: colors.text, fontFamily: fonts.semiBold, fontSize: 13 },
-  cellAlt: { ...typography.small, color: colors.textMuted, fontSize: 11 },
+  cellValue: { ...typography.small, color: colors.text, fontFamily: fonts.semiBold, fontSize: 15 },
+  cellAlt: { ...typography.small, color: colors.textMuted, fontSize: 12 },
   markBadge: { flexDirection: 'row', alignItems: 'center', gap: 1 },
-  markText: { ...typography.small, color: colors.primary, fontFamily: fonts.semiBold, fontSize: 9 },
+  markText: { ...typography.small, color: colors.primary, fontFamily: fonts.semiBold, fontSize: 11 },
   cellEmpty: { ...typography.small, color: colors.textFaint },
   trendSpace: { width: 12 },
   legend: {
@@ -557,6 +552,6 @@ const styles = StyleSheet.create({
     marginTop: spacing.md,
   },
   legendItem: { flexDirection: 'row', alignItems: 'center', gap: 4 },
-  legendText: { ...typography.small, color: colors.textMuted, fontSize: 12 },
-  legendNote: { ...typography.small, color: colors.textFaint, fontSize: 11, marginLeft: 'auto' },
+  legendText: { ...typography.small, color: colors.textMuted, fontSize: 13 },
+  legendNote: { ...typography.small, color: colors.textFaint, fontSize: 12 },
 });

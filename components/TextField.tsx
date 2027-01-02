@@ -114,6 +114,9 @@ const styles = StyleSheet.create({
     // 16 y no menos: por debajo, el iPhone amplía la página al tocar el campo.
     fontSize: 16,
     width: '100%',
+    // El navegador dibuja su propio recuadro al enfocar, encima del borde que
+    // ya se ilumina, y en las hojas salía cortado por los lados.
+    outlineWidth: 0,
   },
   inputFocused: {
     backgroundColor: colors.surface,

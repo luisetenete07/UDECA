@@ -1,12 +1,9 @@
 /**
  * El entreno, más sencillo, y la vista en tabla.
  *
- *  - Entrenando: lo que toca en una línea (no siete pastillas), técnica y
- *    última vez en una fila, cada serie con su ✓ y nada más, el esfuerzo al
- *    acabar el ejercicio y el descanso con "+15 s" y "Seguir".
- *  - En tabla (lo elige el entrenador, alumno por alumno): el plan del día
- *    ordenado como una hoja de cálculo, para entrenar sin la app, y al acabar
- *    "Lo he hecho".
+ *  - Entrenando: el ejercicio de ahora en grande con un solo botón, y el
+ *    descanso a pantalla completa con "−15 s", "Saltar" y "+15 s" (lo demás,
+ *    en check-entreno-en-grande.mjs).
  *  - El editor de rutinas: lo que no es montar la rutina, en "Más".
  *
  *   node --experimental-strip-types --import ./scripts/_ts-hook.mjs scripts/check-entreno-sencillo.mjs
@@ -33,22 +30,16 @@ console.log('\nEntrenando, menos cosas a la vista');
   ok('sin la pregunta del esfuerzo "al acabar" (ni del ejercicio ni de la superserie)',
     !/Al acabar: ¿cuánto te ha costado cada uno\?/.test(w) && !/updateExerciseEsfuerzo/.test(w));
   const descanso = lee('components/RestTimer.tsx');
-  ok('el descanso: "+15 s" y "Seguir", sin "−15 s"', /alargarDescanso\(15\)/.test(descanso) && !/(addTime|alargarDescanso)\(-15\)/.test(descanso) && />Seguir</.test(descanso));
+  ok('el descanso: "−15 s", "Saltar" y "+15 s" (lo eligió Luis)', /alargarDescanso\(15\)/.test(descanso) && /alargarDescanso\(-15\)/.test(descanso) && />Saltar</.test(descanso));
 }
 
-console.log('\nEl descanso, dentro de la pantalla de entreno');
+console.log('\nEl descanso, encima de lo que se esté mirando');
 {
-  // Flotando abajo tapaba "Anterior" y "Siguiente".
-  const enLinea = (w.match(/<RestTimer key=\{activeRest\.id\} rest=\{activeRest\} enLinea \/>/g) ?? []).length;
-  // Y una tercera para el alumno sin rutina, con su temporizador suelto (lib/cronoLibre.ts).
   ok('sin el hueco de abajo que se reservaba para el flotante', !/restSpacer/.test(w));
+  // A pantalla completa manda el descanso; encogido, una barra que no tapa el
+  // botón de "Serie hecha".
   const flotante = lee('components/GlobalRestTimer.tsx');
-  const patron = flotante.match(/return (\/.*\/)\.test\(ruta/);
-  const esEntreno = patron ? new Function(`return ${patron[1]}`)() : null;
-  // Sin entreno en directo (lib/modoDeEntreno.ts) Entreno es el programa, y
-  // ahí flota también: se pone la cuenta atrás y se sigue leyendo.
-  ok('en la pantalla de entreno, solo con el entreno en directo deja de flotar', /if \(!rest \|\| \(SE_APUNTA_EL_ENTRENO && enLaPantallaDeEntreno\(ruta\)\)\) return null;/.test(flotante) && !!esEntreno && esEntreno.test('/workout'));
-  ok('en las demás pestañas, sí', !!esEntreno && !esEntreno.test('/progress') && !esEntreno.test('/dashboard') && !esEntreno.test('/workouts-history'));
+  ok('sale en cualquier pantalla, también en la de entreno', /if \(!rest\) return null;\s*const abajo = enLaPantallaDeEntreno\(ruta\) \? ALTO_DEL_BOTON/.test(flotante));
 
   // La hora a la que acaba vive en el estado, no en el componente: al pasar de
   // la pantalla de entreno a otra pestaña no vuelve a empezar.
@@ -67,27 +58,11 @@ console.log('\nEl descanso, dentro de la pantalla de entreno');
   stopRest();
 }
 
-console.log('\nEn tabla, si el entrenador lo elige');
+console.log('\nLo que elige el entrenador para cada alumno');
 {
   ok('sin elegir, en la app (como estaba todo el mundo)', modoDelAlumno(undefined) === 'app' && modoDelAlumno({}) === 'app');
   ok('con "tabla", en tabla', modoDelAlumno({ modoAlumno: 'tabla' }) === 'tabla');
   ok('algo raro cuenta como la app', modoDelAlumno({ modoAlumno: 'excel' }) === 'app');
-  ok('el alumno ve su día en la tabla, siempre', /<TablaDeEntreno\s*\n\s*day=\{day\}/.test(w));
-  const tabla = lee('components/TablaDeEntreno.tsx');
-  ok('la tabla: ejercicio, series, reps y descanso', />Ejercicio</.test(tabla) && />Series</.test(tabla) && />Reps</.test(tabla) && />Descanso</.test(tabla));
-  /*
-   * Y QUE SE LEA EN EL MÓVIL. Era la tabla del ordenador encogida: cuatro
-   * columnas de números dejaban al nombre y a las notas una tira de 100 px. En
-   * el móvil, una tarjeta por ejercicio con los números grandes y su rótulo; la
-   * tabla clásica, solo cuando hay ancho.
-   */
-  ok('en el móvil, una tarjeta por ejercicio; la tabla, solo con ancho',
-    /const enTabla = ancho >= ANCHO_DE_TABLA;/.test(tabla) && /onLayout=\{\(e\) => setAncho\(/.test(tabla) && /styles\.franja/.test(tabla));
-  ok('cada número con su rótulo encima', /<Text style=\{styles\.rotulo\} numberOfLines=\{1\}>/.test(tabla));
-  ok('las columnas casan también en una superserie', /d\.columnaDeDescanso && styles\.colDescanso/.test(tabla));
-  ok('el objetivo, solo si alguno lo lleva', /const conObjetivo = ejercicios\.some/.test(tabla));
-  ok('las superseries, juntas y con su letra', /esSuperserie\(b\)/.test(tabla) && /styles\.filaEnlazada/.test(tabla));
-  ok('y las notas del entrenador', /ex\.notes \?[\s\S]{0,240}<Text style=\{styles\.nota\}>\{ex\.notes\}<\/Text>/.test(tabla));
   const editor = lee('app/(trainer)/clients/[id]/routine.tsx');
   ok('el entrenador lo elige en la rutina de cada alumno', /\{ valor: 'tabla', texto: 'En tabla'/.test(editor) && /modoAlumno,/.test(editor));
 }

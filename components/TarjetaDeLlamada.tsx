@@ -6,7 +6,7 @@ import { CardButton } from './CardButton';
 import { diaLargo, horaCorta } from '../lib/fechas';
 import { frase } from '../lib/idioma';
 import { delMes, loQueTiene, modoDe, proximas, type AjustesLlamadas, type Llamada } from '../lib/llamadas';
-import { colors, fonts, spacing, typography } from '../lib/theme';
+import { colors, spacing, typography } from '../lib/theme';
 
 /**
  * La llamada con el entrenador, en el inicio del alumno.
@@ -33,13 +33,11 @@ export function TarjetaDeLlamada({
   const quedan = Math.max(0, suyo.llamadasAlMes - delMes(mias, Date.now()));
   return (
     <CardButton onPress={onPress} style={styles.tarjeta}>
-      <View style={styles.icono}>
-        <Ionicons
-          name={!siguiente ? 'call-outline' : modoDe(siguiente) === 'entreno' ? 'barbell' : 'call'}
-          size={18}
-          color={colors.success}
-        />
-      </View>
+      <Ionicons
+        name={!siguiente ? 'call-outline' : modoDe(siguiente) === 'entreno' ? 'barbell' : 'call'}
+        size={24}
+        color={colors.text}
+      />
       <View style={{ flex: 1, minWidth: 0 }}>
         <Text style={styles.titulo}>
           {!siguiente
@@ -58,21 +56,13 @@ export function TarjetaDeLlamada({
                 : 'Ya has usado las de este mes'}
         </Text>
       </View>
-      <Ionicons name="chevron-forward" size={16} color={colors.textFaint} />
+      <Ionicons name="chevron-forward" size={22} color={colors.textMuted} />
     </CardButton>
   );
 }
 
 const styles = StyleSheet.create({
   tarjeta: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, marginBottom: spacing.md },
-  icono: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: colors.successMuted,
-  },
-  titulo: { ...typography.body, color: colors.text, fontFamily: fonts.semiBold },
-  detalle: { ...typography.small, color: colors.textMuted, marginTop: 2 },
+  titulo: { ...typography.h3, color: colors.text },
+  detalle: { ...typography.body, color: colors.textMuted },
 });

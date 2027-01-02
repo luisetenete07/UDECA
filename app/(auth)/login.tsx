@@ -1,16 +1,15 @@
 import React, { useEffect, useState } from 'react';
 import { Link } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
-import { Platform, Pressable, StyleSheet, View } from 'react-native';
+import { Platform, Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { Text } from '../../components/Texto';
 import { sendPasswordResetEmail, type AuthCredential } from 'firebase/auth';
-import { LinearGradient } from 'expo-linear-gradient';
 import { Avatar } from '../../components/Avatar';
 import { PressableScale } from '../../components/PressableScale';
 import { BotonApple } from '../../components/BotonApple';
 import { BotonGoogle, Separador } from '../../components/BotonGoogle';
 import { Button } from '../../components/Button';
-import { Card } from '../../components/Card';
+import { Cinta } from '../../components/Cinta';
 import { Logo } from '../../components/Logo';
 import { ScreenContainer } from '../../components/ScreenContainer';
 import { emailFieldProps, TextField } from '../../components/TextField';
@@ -34,7 +33,7 @@ import {
   NOMBRE_DEL_PROVEEDOR,
   type RememberedAccount,
 } from '../../lib/rememberedAccounts';
-import { colors, fieldLabel, fonts, gradients, radius, spacing, typography } from '../../lib/theme';
+import { colors, fieldLabel, fonts, spacing, typography } from '../../lib/theme';
 
 /**
  * Entrar en CALICO: con Google o con Apple, y nada más.
@@ -52,6 +51,7 @@ import { colors, fieldLabel, fonts, gradients, radius, spacing, typography } fro
  * misma cuenta. Sin eso, esa gente se quedaría fuera con sus datos dentro.
  */
 export default function LoginScreen() {
+  const { height } = useWindowDimensions();
   const t = useT();
   const google = useGoogleSignIn();
   const apple = useAppleSignIn();
@@ -172,15 +172,24 @@ export default function LoginScreen() {
     }
   };
 
+  // La cinta arriba y lo que se toca abajo, al alcance del pulgar.
+  // Con el formulario de correo abierto el texto sube hasta ella, así que pasa
+  // a tenue: blanco sobre blanco no se lee.
+  const cinta = correoAbierto ? (
+    <Cinta tipo="fondo" />
+  ) : (
+    <Cinta tipo="portada" alto={Math.round(height * 0.62)} />
+  );
+
   // ---- El rescate ocupa la pantalla entera: es un camino, no un extra ----
   if (rescate) {
     return (
-      <ScreenContainer contentStyle={styles.content} maxWidth={560}>
+      <ScreenContainer contentStyle={styles.content} maxWidth={520} portada={cinta}>
         <View style={styles.header}>
           <Logo />
           <Text style={styles.title}>Un paso y ya está</Text>
         </View>
-        <Card accent style={styles.formCard}>
+        <View>
           <Text style={styles.rescateTexto}>
             Tu cuenta <Text style={styles.rescateCorreo}>{rescate.email}</Text> se creó con
             contraseña. Escríbela una última vez y la dejamos unida a tu cuenta de Google: no
@@ -213,25 +222,20 @@ export default function LoginScreen() {
           >
             <Text style={styles.volver}>Volver</Text>
           </Pressable>
-        </Card>
+        </View>
       </ScreenContainer>
     );
   }
 
   return (
-    <ScreenContainer contentStyle={styles.content} maxWidth={560}>
+    <ScreenContainer contentStyle={styles.content} maxWidth={520} portada={cinta}>
       <View style={styles.header}>
-        <LinearGradient
-          colors={gradients.haloSuave}
-          style={styles.heroGlow}
-          pointerEvents="none"
-        />
         <Logo />
         <Text style={styles.title}>Bienvenido de nuevo</Text>
         <Text style={styles.subtitle}>Entra y sigue con tu entrenamiento</Text>
       </View>
 
-      <Card accent style={styles.formCard}>
+      <View>
         {/* Tus cuentas: un toque y dentro.
 
             Antes esto era una lista informativa con el CORREO de cada una y un
@@ -318,7 +322,7 @@ export default function LoginScreen() {
           =============================================================== */}
         {conCorreo ? (
           correoAbierto ? (
-            <View style={styles.hueco}>
+            <View style={styles.correo}>
               <TextField
                 label={t('Correo')}
                 {...emailFieldProps}
@@ -358,7 +362,7 @@ export default function LoginScreen() {
         <Text style={styles.legal}>
           Al entrar aceptas los términos y la política de privacidad de SENSE.
         </Text>
-      </Card>
+      </View>
 
       <View style={styles.footer}>
         <Text style={styles.footerText}>{t('¿No tienes cuenta?')}</Text>
@@ -371,30 +375,14 @@ export default function LoginScreen() {
 }
 
 const styles = StyleSheet.create({
-  content: {
-    flexGrow: 1,
-    justifyContent: 'center',
-  },
-  heroGlow: {
-    position: 'absolute',
-    // Banda, no óvalo. Se desborda a los lados de la columna
-    // de contenido para que su borde quede fuera de pantalla en cualquier
-    // ancho realista; abajo se apaga a transparente y no deja costura.
-    top: -spacing.lg,
-    left: -600,
-    right: -600,
-    height: 380,
-  },
-  header: {
-    alignItems: 'center',
-    marginBottom: spacing.xl,
-  },
+  content: { flexGrow: 1, justifyContent: 'flex-end' },
+  header: { marginBottom: spacing.lg },
   pickTitle: fieldLabel,
   accRow: {
     flexDirection: 'row',
     alignItems: 'center',
     borderTopWidth: 1,
-    borderTopColor: colors.border,
+    borderTopColor: colors.hairlineFaint,
   },
   accBoton: {
     flex: 1,
@@ -407,21 +395,9 @@ const styles = StyleSheet.create({
   accMeta: { ...typography.small, color: colors.textMuted, marginTop: 1 },
   accRemove: { padding: 6 },
   hueco: { marginTop: spacing.sm },
-  title: {
-    ...typography.h2,
-    color: colors.text,
-    marginTop: spacing.lg,
-    marginBottom: spacing.xs,
-    textAlign: 'center',
-  },
-  subtitle: {
-    ...typography.body,
-    color: colors.textMuted,
-    textAlign: 'center',
-  },
-  formCard: {
-    padding: spacing.lg,
-  },
+  correo: { marginTop: spacing.lg },
+  title: { ...typography.hero, color: colors.text },
+  subtitle: { ...typography.body, fontSize: 17, color: colors.textMuted },
   error: {
     ...typography.small,
     color: colors.danger,

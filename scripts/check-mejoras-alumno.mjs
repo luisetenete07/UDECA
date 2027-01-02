@@ -82,10 +82,10 @@ console.log('\n4. El récord con su historia');
   ok('en una línea', contextoEnUnaLinea(c, '8 reps') === '+3 reps · antes 8 reps, hace 6 semanas');
 }
 
-console.log('\n5. Los hábitos, en la tarjeta del día');
+console.log('\n5. Los hábitos, en Hoy');
 {
   const d = lee('app/(client)/dashboard.tsx');
-  ok('van dentro, con su cuenta', /styles\.habitosFila/.test(d) && /habitosHechos/.test(d));
+  ok('cada uno en su línea, a un toque', /habits\.map\(\(h\) =>/.test(d) && /onPress=\{\(\) => toggleHabit\(h\)\}/.test(d) && /aria-checked=\{hecho\}/.test(d));
   ok('y ya no en una tarjeta aparte', !/Hábitos de hoy/.test(d));
 }
 

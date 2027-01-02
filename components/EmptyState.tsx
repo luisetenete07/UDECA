@@ -2,6 +2,7 @@ import React from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { Text } from './Texto';
 import { Ionicons } from '@expo/vector-icons';
+import { useSinTarjetas } from './Card';
 import { PopIn } from './FadeIn';
 import { colors, fonts, radius, spacing, typography } from '../lib/theme';
 
@@ -20,17 +21,19 @@ interface EmptyStateProps {
  * acción opcional. Sin icono ni acción se comporta como antes (compatible).
  */
 export function EmptyState({ title, subtitle, icon, actionLabel, onAction }: EmptyStateProps) {
+  const plana = useSinTarjetas();
+  // Del lado del alumno, como todo lo demás: a la izquierda y sin adornos.
   return (
-    <View style={styles.container}>
-      {icon ? (
+    <View style={[styles.container, plana && styles.plana]}>
+      {icon && !plana ? (
         <PopIn>
           <View style={styles.iconWrap}>
             <Ionicons name={icon} size={30} color={colors.primary} />
           </View>
         </PopIn>
       ) : null}
-      <Text style={styles.title}>{title}</Text>
-      {subtitle ? <Text style={styles.subtitle}>{subtitle}</Text> : null}
+      <Text style={[styles.title, plana && styles.izquierda]}>{title}</Text>
+      {subtitle ? <Text style={[styles.subtitle, plana && styles.subtituloPlano]}>{subtitle}</Text> : null}
       {actionLabel && onAction ? (
         <Pressable onPress={onAction} style={styles.action} hitSlop={6}>
           <Text style={styles.actionText}>{actionLabel}</Text>
@@ -47,6 +50,9 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: spacing.sm,
   },
+  plana: { alignItems: 'flex-start', paddingVertical: spacing.md, gap: spacing.xs },
+  izquierda: { textAlign: 'left' },
+  subtituloPlano: { ...typography.body, textAlign: 'left', maxWidth: 420 },
   iconWrap: {
     width: 64,
     height: 64,

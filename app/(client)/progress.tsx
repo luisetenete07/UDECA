@@ -1,8 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { useFocusEffect, useLocalSearchParams } from 'expo-router';
-import { StyleSheet, View } from 'react-native';
+import { StyleSheet } from 'react-native';
 import { Text } from '../../components/Texto';
-import { Ionicons } from '@expo/vector-icons';
 import { Button } from '../../components/Button';
 import { Card } from '../../components/Card';
 import { EmptyState } from '../../components/EmptyState';
@@ -12,6 +11,7 @@ import { ScreenContainer } from '../../components/ScreenContainer';
 import { PanelDeNutricion } from '../../components/PanelDeNutricion';
 import { buildClientReportHtml } from '../../lib/report';
 import { printReportHtml } from '../../lib/printReport';
+import { useApuntar } from '../../lib/apuntarStore';
 import { useAuth } from '../../lib/auth-context';
 import { showToast } from '../../components/Toast';
 import { ProgressMatrix } from '../../components/ProgressMatrix';
@@ -49,6 +49,7 @@ interface ProgressData {
 
 export default function ProgressScreen() {
   const { profile } = useAuth();
+  const { guardado } = useApuntar();
   // Se puede llegar pidiendo una pestaña concreta: el peso del inicio abre
   // directamente la de Nutrición, que si no habría que buscarla a mano.
   const { tab: tabPedida } = useLocalSearchParams<{ tab?: string }>();
@@ -161,7 +162,9 @@ export default function ProgressScreen() {
   useFocusEffect(
     useCallback(() => {
       load();
-    }, [load])
+      // `guardado`: al apuntar algo desde el "+", se vuelve a leer.
+      // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [load, guardado])
   );
 
   // Exportar a PDF es OPCIONAL: la tabla se consulta dentro de la app. El
@@ -222,7 +225,7 @@ export default function ProgressScreen() {
         load();
       }}
     >
-      <Text style={styles.title}>Mi progreso</Text>
+      <Text style={styles.title}>Progreso</Text>
 
       <Segmented
         opciones={[
@@ -239,8 +242,8 @@ export default function ProgressScreen() {
           <Card style={styles.section}>
             <EmptyState
               icon="barbell-outline"
-              title="Aún no hay entrenamientos"
-              subtitle="Apunta una marca desde Entreno y aquí verás tu progreso, semana a semana."
+              title="Aún no hay marcas"
+              subtitle="Toca el + y apunta una marca: aquí verás tu progreso, semana a semana."
             />
           </Card>
           </>
@@ -273,10 +276,7 @@ export default function ProgressScreen() {
                 Luis. Antes estaba detrás de una fila que abría otra pantalla;
                 ahora se lee aquí mismo, sin tocar nada. Debajo, el PDF. */}
             <Card style={styles.section}>
-              <View style={styles.completoCab}>
-                <Ionicons name="grid-outline" size={18} color={colors.primary} />
-                <Text style={styles.completoTitulo}>Tu progreso completo</Text>
-              </View>
+              <Text style={styles.completoTitulo}>Tu progreso completo</Text>
               <Text style={styles.completoPista}>La misma tabla que ve Luis.</Text>
               {profile ? (
                 <ProgressMatrix
@@ -302,10 +302,7 @@ export default function ProgressScreen() {
                 Cada ejercicio con su gráfica de marcas (la mejor de cada día
                 que se apuntó). */}
             <Card style={styles.section}>
-              <View style={styles.completoCab}>
-                <Ionicons name="trending-up-outline" size={18} color={colors.primary} />
-                <Text style={styles.completoTitulo}>Ejercicios</Text>
-              </View>
+              <Text style={styles.completoTitulo}>Ejercicios</Text>
               <Text style={styles.completoPista}>Elige uno para ver cómo mejora.</Text>
               {exercisesInLogs.length === 0 ? (
                 <Text style={styles.completoPista}>Aún no hay marcas por ejercicio.</Text>
@@ -352,9 +349,8 @@ export default function ProgressScreen() {
 }
 
 const styles = StyleSheet.create({
-  title: { ...typography.h1, color: colors.text, marginBottom: spacing.md },
-  completoCab: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
-  completoTitulo: { ...typography.h3, color: colors.text, flex: 1 },
-  completoPista: { ...typography.small, color: colors.textMuted, marginTop: 2, marginBottom: spacing.md },
-  section: { marginBottom: spacing.md },
+  title: { ...typography.hero, color: colors.text, marginBottom: spacing.md },
+  completoTitulo: { ...typography.h2, color: colors.text },
+  completoPista: { ...typography.body, color: colors.textMuted, marginBottom: spacing.md },
+  section: { marginTop: spacing.lg },
 });

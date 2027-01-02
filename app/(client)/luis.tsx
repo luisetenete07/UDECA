@@ -4,6 +4,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { Text } from '../../components/Texto';
 import { Card } from '../../components/Card';
+import { Cinta } from '../../components/Cinta';
 import { ScreenContainer } from '../../components/ScreenContainer';
 import { ListSkeleton } from '../../components/Skeleton';
 import { useAuth } from '../../lib/auth-context';
@@ -122,7 +123,7 @@ export default function LuisScreen() {
   }
 
   return (
-    <ScreenContainer maxWidth={620}>
+    <ScreenContainer fondo={<Cinta tipo="fondo" />} maxWidth={620}>
       <Text style={styles.titulo}>Luis</Text>
 
       {/* Las llamadas grupales que tiene por delante: tienen fecha, van primero. */}

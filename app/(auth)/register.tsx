@@ -1,19 +1,18 @@
 import React, { useEffect, useState } from 'react';
 import { frase } from '../../lib/idioma';
 import { Link } from 'expo-router';
-import { StyleSheet, View } from 'react-native';
+import { StyleSheet, useWindowDimensions, View } from 'react-native';
 import { Text } from '../../components/Texto';
-import { LinearGradient } from 'expo-linear-gradient';
 import { BotonApple } from '../../components/BotonApple';
 import { BotonGoogle } from '../../components/BotonGoogle';
-import { Card } from '../../components/Card';
+import { Cinta } from '../../components/Cinta';
 import { Logo } from '../../components/Logo';
 import { ScreenContainer } from '../../components/ScreenContainer';
 import { useAppleSignIn } from '../../lib/appleAuth';
 import { useGoogleSignIn } from '../../lib/googleAuth';
 import { mensajeDeEntrada } from '../../lib/enlazarCuenta';
 import { trackOnce } from '../../lib/analytics';
-import { colors, fonts, gradients, spacing, typography } from '../../lib/theme';
+import { colors, fonts, spacing, typography } from '../../lib/theme';
 
 /**
  * Crear cuenta: con Google o con Apple, y ya.
@@ -30,6 +29,7 @@ import { colors, fonts, gradients, spacing, typography } from '../../lib/theme';
  */
 
 export default function RegisterScreen() {
+  const { height } = useWindowDimensions();
   const google = useGoogleSignIn();
   const apple = useAppleSignIn();
   const [error, setError] = useState<string | null>(null);
@@ -52,19 +52,18 @@ export default function RegisterScreen() {
   };
 
   return (
-    <ScreenContainer contentStyle={styles.content} maxWidth={560}>
+    <ScreenContainer
+      contentStyle={styles.content}
+      maxWidth={520}
+      portada={<Cinta tipo="portada" alto={Math.round(height * 0.62)} />}
+    >
       <View style={styles.header}>
-        <LinearGradient
-          colors={gradients.haloSuave}
-          style={styles.heroGlow}
-          pointerEvents="none"
-        />
         <Logo />
         <Text style={styles.title}>Crea tu cuenta</Text>
         <Text style={styles.subtitle}>En un toque. Sin contraseñas que recordar.</Text>
       </View>
 
-      <Card accent style={styles.formCard}>
+      <View>
         {error ? <Text style={styles.error}>{error}</Text> : null}
 
         {google.disponible ? (
@@ -95,7 +94,7 @@ export default function RegisterScreen() {
         <Text style={styles.legal}>
           Al crear tu cuenta aceptas los términos y la política de privacidad de SENSE.
         </Text>
-      </Card>
+      </View>
 
       {/* Qué pasa después, dicho antes: quien crea la cuenta y se encuentra una
           pantalla de espera sin aviso cree que algo ha fallado. */}
@@ -114,24 +113,10 @@ export default function RegisterScreen() {
 }
 
 const styles = StyleSheet.create({
-  content: { flexGrow: 1, justifyContent: 'center' },
-  heroGlow: {
-    position: 'absolute',
-    top: -spacing.lg,
-    left: -600,
-    right: -600,
-    height: 380,
-  },
-  header: { alignItems: 'center', marginBottom: spacing.xl },
-  title: {
-    ...typography.h2,
-    color: colors.text,
-    marginTop: spacing.lg,
-    marginBottom: spacing.xs,
-    textAlign: 'center',
-  },
-  subtitle: { ...typography.body, color: colors.textMuted, textAlign: 'center' },
-  formCard: { padding: spacing.lg },
+  content: { flexGrow: 1, justifyContent: 'flex-end' },
+  header: { marginBottom: spacing.lg },
+  title: { ...typography.hero, color: colors.text },
+  subtitle: { ...typography.body, fontSize: 17, color: colors.textMuted },
   hueco: { marginTop: spacing.sm },
   error: { ...typography.small, color: colors.danger, marginBottom: spacing.md, lineHeight: 19 },
   legal: {

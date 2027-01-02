@@ -122,40 +122,28 @@ console.log('\nLa pantalla de Entreno');
 {
   const w = lee('app/(client)/workout.tsx');
   ok('el entreno en directo ya no está: ni "Empezar entreno" ni series', !/Empezar entreno|Lo he hecho|FilaDeSerie|handleSave/.test(w));
-  ok('ni esconde las pestañas', !/tabBarStyle: \{ display: 'none' \}/.test(w));
-  ok('el día en la tabla, con la técnica de cada ejercicio', /<TablaDeEntreno[\s\S]*videoDe=\{\(ex\) => videoByExercise\[ex\.exerciseId\]\}[\s\S]*onVideo=/.test(w));
+  ok('el ejercicio de ahora en grande, y el resto en lista', /<EjercicioActual/.test(w) && /<ListaDelDia/.test(w) && w.indexOf('<EjercicioActual') < w.lastIndexOf('<ListaDelDia'));
+  ok('con la técnica de cada ejercicio', /videoDe: \(ex\) => videoByExercise\[ex\.exerciseId\]/.test(w) && /onVideo/.test(w));
   ok('ni cronómetro ni cuenta atrás que elegir: los tiempos son los del entrenador', !/RelojesDelEntreno|Cronometro|<IntervalTimer/.test(w) && !existsSync('components/RelojesDelEntreno.tsx') && !existsSync('components/Cronometro.tsx'));
-  ok('el descanso de cada ejercicio, de un toque', /<TablaDeEntreno[\s\S]*conCuentaAtras[\s\S]*sinDescansos=\{!!diaEmom \|\| !!diaGtg\}/.test(w));
   ok('en un día EMOM, su contador', /const diaEmom = day && !diaGtg && day\.showIntervalTimer/.test(w) && /\{diaEmom \? <ContadorEmom day=\{diaEmom\} medidaDe=\{medidaDe\} \/> : null\}/.test(w));
-  ok('apuntar una marca, a mano y opcional', /Apuntar una marca/.test(w) && /<ApuntarMarca/.test(w));
+  ok('ni en EMOM ni en series sueltas se cuentan series', /const porSeries = seEntrena && !diaGtg && !diaEmom;/.test(w));
+  ok('con series sueltas de todo el día, lo que escribió el entrenador', /\{diaGtg && day\.gtgIndicaciones\?\.trim\(\) \?/.test(w));
+  ok('apuntar una marca, a mano y opcional', /<ApuntarMarca/.test(w) && /onMarca=\{setMarcando\}/.test(w));
   ok('se abre el día que toca hoy', /hoy\.day\?\.id \?\? hoy\.diaDeHoy\?\.id/.test(w));
-  ok('el calentamiento antes de la tabla', w.indexOf('Calentamiento') > 0 && w.indexOf('Calentamiento') < w.indexOf('<TablaDeEntreno'));
-  const tabla = lee('components/TablaDeEntreno.tsx');
-  ok('la técnica, debajo de su ejercicio', /onVideo\(video, ex\.name\)/.test(tabla));
-  ok('el descanso que se cuenta es el que puso el entrenador', /segundosDeDescanso = ultimoDelBloque \? ex\.restSeconds \?\? 0 : 0/.test(tabla) && /onPress=\{\(\) => descansar\(segundosDeDescanso, i, ex\.name\)\}/.test(tabla) && /startRest\(segundos,/.test(tabla));
-  ok('en una superserie, al final del bloque', /const ultimoDelBloque = !enSuperserie \|\| i === b\.fin;/.test(tabla));
-  ok('la superserie se ve como bloque, con su letra', /Superserie ·/.test(tabla) && /String\.fromCharCode\(65 \+ bloqueIndice/.test(tabla));
-  ok('y el clúster, que cambia cómo se hace la serie', /En clúster: \$\{clusterBlocks\(ex\.cluster\)\} bloques/.test(tabla));
-  // Tocar el descanso cuenta una serie (lo pidió Luis), con su deshacer.
-  ok('tocar el descanso apunta una serie', /if \(cuenta\) contar\(fila, 1\);/.test(tabla));
-  ok('en una superserie, una vuelta para todo el bloque', /for \(let k = b\.inicio; k <= b\.fin; k\+\+\)/.test(tabla));
-  ok('la columna dice cuántas lleva ("2/5")', /valor: `\$\{llevadas\}\/\$\{total\}`/.test(tabla));
-  ok('y se puede deshacer', /onPress=\{\(\) => contar\(i, -1\)\}/.test(tabla));
-  ok('se guarda por día y por día del plan', /mastery-series-\$\{day\.id\}-\$\{inicioDelDia\(Date\.now\(\)\)\}/.test(tabla));
-  ok('sin descanso en el bloque, la serie se marca a mano', /Marcar una serie/.test(tabla));
-  const flotante = lee('components/GlobalRestTimer.tsx');
-  ok('la cuenta atrás flota también en Entreno', /SE_APUNTA_EL_ENTRENO && enLaPantallaDeEntreno\(ruta\)/.test(flotante));
+  ok('y si elige él, salen todos para elegir', /rutina\.schedule === 'flex' \? null :/.test(w) && /¿Qué haces hoy\?/.test(w));
+  ok('el calentamiento antes del ejercicio', w.indexOf('<CalentamientoDelDia') > 0 && w.indexOf('<CalentamientoDelDia') < w.indexOf('<EjercicioActual'));
+  ok('un solo botón: serie hecha y su descanso', /Serie hecha · descansa \$\{textoCorto\(descanso\)\}/.test(w) && /startRest\(/.test(w));
+  ok('y se puede deshacer', /onPress=\{quitarUna\}/.test(w));
+  ok('el descanso sigue a la vista en Entreno y fuera', /<RestTimer/.test(lee('components/GlobalRestTimer.tsx')) && /<GlobalRestTimer/.test(lee('app/(client)/_layout.tsx')));
 }
 
 console.log('\nNada sigue contando entrenos que ya no se apuntan');
 {
   ok('el modo está puesto', SE_APUNTA_EL_ENTRENO === false);
   const inicio = lee('app/(client)/dashboard.tsx');
-  ok('sin aviso de "se te ha olvidado registrar"', /if \(SE_APUNTA_EL_ENTRENO && profile\.missedWorkoutRemindersEnabled\)/.test(inicio));
-  ok('sin racha', /const streak = !SE_APUNTA_EL_ENTRENO \? 0 :/.test(inicio));
-  ok('sin anillo de sesiones de la semana', /SE_APUNTA_EL_ENTRENO && targetSessions > 0 \?/.test(inicio));
-  ok('sin "Entreno de otro día": se apunta una marca suelta', /\{SE_APUNTA_EL_ENTRENO \? <RegistrarOtroDia compacto \/> : null\}/.test(inicio));
-  ok('sin "Completa tu primer entrenamiento"', /SE_APUNTA_EL_ENTRENO\s*\?\s*\{ key: 'workout'/.test(inicio));
+  ok('sin aviso de "se te ha olvidado registrar" (y se quitan los de antes)', !/programarAvisosOlvido/.test(inicio) && /cancelarAvisosOlvido\(\)/.test(inicio));
+  ok('ni racha, ni anillo de sesiones, ni "Entreno de otro día"', !/streak|targetSessions|RegistrarOtroDia/.test(inicio));
+  ok('ni "Completa tu primer entrenamiento"', !/key: 'workout'/.test(inicio));
   const perfil = lee('app/(client)/profile.tsx');
   ok('sin el interruptor de "Insistir si se me olvida"', /\{SE_APUNTA_EL_ENTRENO \? \(\s*<>\s*<View style=\{styles\.reminderTopRow\}>/.test(perfil));
   const panel = lee('app/(trainer)/dashboard.tsx');

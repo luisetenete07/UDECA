@@ -5,6 +5,7 @@ import { useFocusEffect, useRouter } from 'expo-router';
 import { Alert, Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { Text } from '../../components/Texto';
 import { Ionicons } from '@expo/vector-icons';
+import { Atras } from '../../components/Atras';
 import { Avatar } from '../../components/Avatar';
 import { Button } from '../../components/Button';
 import { Card } from '../../components/Card';
@@ -33,7 +34,7 @@ import {
   type Objetivos,
 } from '../../lib/objetivos';
 import { Chip, ChipRow } from '../../components/Chip';
-import { colors, fieldLabel, fonts, radius, spacing, tabularNums, typography } from '../../lib/theme';
+import { colors, fieldLabel, fonts, spacing, typography } from '../../lib/theme';
 import { SE_APUNTA_EL_ENTRENO } from '../../lib/modoDeEntreno';
 import { EXPERIENCE_LEVELS, type ExperienceLevel } from '../../lib/types';
 
@@ -209,7 +210,8 @@ export default function ClientProfileScreen() {
   const nameChanged = name.trim() !== '' && name.trim() !== profile?.name;
 
   return (
-    <ScreenContainer>
+    <ScreenContainer maxWidth={620}>
+      <Atras a="/(client)/dashboard" />
       <View style={styles.hero}>
         <Pressable onPress={handleChangePhoto} style={styles.avatarWrap}>
           <Avatar name={profile?.name} photoURL={profile?.photoURL} size={104} />
@@ -229,11 +231,6 @@ export default function ClientProfileScreen() {
           </Text>
         ) : null}
         <Text style={styles.email}>{profile?.email}</Text>
-        {profile?.level ? (
-          <View style={styles.levelBadge}>
-            <Text style={styles.levelBadgeText}>{profile.level}</Text>
-          </View>
-        ) : null}
       </View>
 
       <SelectorDeIdioma />
@@ -365,7 +362,6 @@ export default function ClientProfileScreen() {
           </>
         ) : (
           <View style={[styles.reminderHeader, { marginBottom: spacing.md }]}>
-            <Ionicons name="notifications-outline" size={18} color={colors.primary} />
             <Text style={styles.sectionTitle}>Avisos</Text>
           </View>
         )}
@@ -439,24 +435,10 @@ const styles = StyleSheet.create({
     borderWidth: 3,
     borderColor: colors.background,
   },
-  nombre: { ...typography.h2, color: colors.text, textAlign: 'center' },
-  email: { ...typography.small, color: colors.textMuted, marginTop: 2 },
-  levelBadge: {
-    marginTop: spacing.sm,
-    paddingHorizontal: spacing.md,
-    paddingVertical: 4,
-    borderRadius: radius.full,
-    borderWidth: 1,
-    borderColor: colors.primary,
-    backgroundColor: colors.primaryMuted,
-  },
-  levelBadgeText: {
-    ...typography.label,
-    color: colors.primary,
-    textTransform: 'uppercase',
-  },
+  nombre: { ...typography.hero, color: colors.text, textAlign: 'center' },
+  email: { ...typography.body, color: colors.textMuted },
   section: { marginBottom: spacing.md },
-  sectionTitle: { ...typography.h3, color: colors.text },
+  sectionTitle: { ...typography.h2, color: colors.text },
   textarea: { height: 78, textAlignVertical: 'top' },
   fieldLabel: fieldLabel,
   objetivoCab: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: spacing.sm, marginBottom: 6 },
@@ -466,24 +448,24 @@ const styles = StyleSheet.create({
   nameHint: { ...typography.small, color: colors.textMuted, flex: 1, lineHeight: 17 },
   reminderTopRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   reminderHeader: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs },
-  reminderSegunda: { paddingTop: spacing.md, borderTopWidth: 1, borderTopColor: colors.border },
+  reminderSegunda: { paddingTop: spacing.md, borderTopWidth: 1, borderTopColor: colors.hairlineFaint },
   reminderSubtitulo: { ...typography.body, color: colors.text, fontFamily: fonts.semiBold },
-  reminderHint: { ...typography.small, color: colors.textMuted, marginTop: spacing.xs, marginBottom: spacing.md },
+  reminderHint: { ...typography.body, color: colors.textMuted, marginTop: 2, marginBottom: spacing.md },
   switch: {
-    width: 48,
-    height: 28,
-    borderRadius: 14,
-    backgroundColor: colors.surfaceAlt,
+    width: 54,
+    height: 32,
+    borderRadius: 16,
+    backgroundColor: 'rgba(255,255,255,0.12)',
     borderWidth: 1,
-    borderColor: colors.border,
+    borderColor: colors.hairlineFaint,
     padding: 3,
     justifyContent: 'center',
   },
   switchOn: { backgroundColor: colors.primary, borderColor: colors.primary },
   switchKnob: {
-    width: 20,
-    height: 20,
-    borderRadius: 10,
+    width: 24,
+    height: 24,
+    borderRadius: 12,
     backgroundColor: colors.textMuted,
     alignSelf: 'flex-start',
   },

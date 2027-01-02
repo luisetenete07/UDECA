@@ -79,12 +79,14 @@ console.log('\nAl guardar');
 
 console.log('\nEn el inicio, con su realismo');
 {
-  // Luis los quiso a la vista en el inicio del alumno, y editables desde ahí
-  // (components/ObjetivosDelAlumno.tsx). El realismo se lee como un número:
+  // En el inicio, solo el próximo, en una línea (lo eligió Luis); al tocarlo
+  // salen los tres, editables (components/HojaDeObjetivos.tsx). El realismo se lee como un número:
   // "Realista 3/3", "2/3", "1/3", de corto a largo.
   const { readFileSync } = await import('node:fs');
   const inicio = readFileSync(new URL('../app/(client)/dashboard.tsx', import.meta.url), 'utf8');
-  comprueba('el inicio enseña los objetivos', /<ObjetivosDelAlumno\b/.test(inicio));
+  comprueba('el inicio enseña el próximo, y al tocarlo los tres', /Tu próximo objetivo/.test(inicio) && /abrirApuntar\('objetivos'\)/.test(inicio));
+  const hoja = readFileSync(new URL('../components/HojaDeObjetivos.tsx', import.meta.url), 'utf8');
+  comprueba('los tres, cada uno con su realismo', /PLAZOS\.map/.test(hoja) && /<Realismo\b/.test(hoja));
   comprueba('realismo 3/3, 2/3, 1/3, de corto a largo',
     PLAZOS.map((p) => p.comoDeRealista).join(' | ') === 'Realista 3/3 | Realista 2/3 | Realista 1/3',
     PLAZOS.map((p) => p.comoDeRealista).join(' | '));

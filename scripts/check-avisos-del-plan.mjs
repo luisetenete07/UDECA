@@ -146,12 +146,13 @@ console.log('\nEn las pantallas y los datos');
   ok('y solo avisa si cambió algo', /if \(nuevo \|\| !conDetalle \|\| hayCambios\(cambios\)\)/.test(editor) && /apuntarAvisoDelPlan\(\{ trainerId: profile\.uid, clientId, routineId: guardadaId/.test(editor));
   ok('el aviso del móvil dice los días y abre las notificaciones', /textoDelAviso\(name, cambios, nuevo\)/.test(editor) && (editor.match(/\{ abrir: 'notificaciones' \}/g) ?? []).length === 2);
   ok('aplicar a otros: para ellos, plan nuevo', /cambiosDelPlan\(null, planComoSeGuarda\(dias\), medidaDe\)/.test(editor));
-  const inicio = lee('app/(client)/dashboard.tsx');
-  ok('la campana del inicio, con las nuevas', /router\.push\('\/\(client\)\/notificaciones'\)/.test(inicio) && /avisosSinVer\(avisos, profile\.avisosVistos\)/.test(inicio));
-  const pantalla = lee('app/(client)/notificaciones.tsx');
+  // La campana del inicio es ahora el número de la pestaña "Luis".
+  const menu = lee('app/(client)/_layout.tsx');
+  ok('la pestaña "Luis", con las nuevas', /useCosasSinVer\(profile\)/.test(menu) && /avisosSinVer\(datos\.avisos, profile\?\.avisosVistos\)/.test(lee('lib/sinVer.ts')));
+  const pantalla = lee('app/(client)/luis.tsx');
   ok('la pantalla: cada día, con lo que cambió', /a\.dias\.map\(\(d\) =>/.test(pantalla) && /textoDelCambio\(e\)/.test(pantalla) && /nombreDelDiaDelAviso\(d\)/.test(pantalla));
   ok('y al entrar, todo visto', /updateUserProfile\(uid, \{ avisosVistos: hasta \}\)/.test(pantalla));
-  ok('registrada sin pestaña', /<Tabs\.Screen name="notificaciones" options=\{\{ href: null \}\} \/>/.test(lee('app/(client)/_layout.tsx')));
+  ok('la dirección de antes lleva a la de ahora', /\(client\)\/luis/.test(lee('app/(client)/notificaciones.tsx')) && /<Tabs\.Screen name="notificaciones" options=\{\{ href: null \}\} \/>/.test(lee('app/(client)/_layout.tsx')));
   ok('tocar el aviso del móvil la abre', /data\?\.abrir !== 'notificaciones'/.test(lee('components/AbrirDesdeAviso.tsx')));
   const reglas = lee('firestore.rules');
   ok('las reglas: las apunta su entrenador, con la hora del servidor', /match \/avisosDelPlan\/\{id\}/.test(reglas) && /\$\(request\.resource\.data\.clientId\)\)\.data\.get\('trainerId', ''\) == request\.auth\.uid/.test(reglas));

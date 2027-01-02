@@ -71,8 +71,9 @@ console.log('\n1. El calentamiento');
   ok('y puede ponerlo en todos los días', /calentamientoEnTodos\(day\.id\)/.test(editor));
   ok('se guarda limpio', /calentamiento: calentamientoParaGuardar\(d\.calentamiento\)/.test(editor));
   const w = lee('app/(client)/workout.tsx');
-  ok('el alumno lo ve: el vídeo, y el de cada ejercicio', /const cal = day && !day\.isRest \? calentamientoParaVer\(day\) : null;/.test(w) && /setVideoAbierto\(\{ url: cal\.video!/.test(w) && /setVideoAbierto\(\{ url: paso\.video!/.test(w));
-  ok('el del entrenador sale abierto', /const calAbierto = cal \? \(cal\.propio \? !warmupOpen : warmupOpen\) : false;/.test(w));
+  const c = lee('components/CalentamientoDelDia.tsx');
+  ok('el alumno lo ve: el vídeo, y el de cada ejercicio', /const cal = day && !day\.isRest \? calentamientoParaVer\(day\) : null;/.test(w) && /<CalentamientoDelDia/.test(w) && /onVideo\(cal\.video/.test(c) && /onVideo\(paso\.video/.test(c));
+  ok('el del entrenador sale abierto, hasta que empieza', /useState\(cal\.propio && !empezado\)/.test(c));
 }
 
 // 2. "Deshacer una serie marcada sin querer" se fue con el entreno en directo

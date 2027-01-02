@@ -5,7 +5,6 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as Haptics from 'expo-haptics';
 import { useKeepAwake } from 'expo-keep-awake';
 import { Text } from './Texto';
-import { Card } from './Card';
 import { frase, t } from '../lib/idioma';
 import { playBeep, playTick, primeAudio } from '../lib/sound';
 import { programarAvisosDelEmom, quitarAvisosDelEmom, TOPE_AVISOS_EMOM } from '../lib/notifications';
@@ -176,16 +175,10 @@ export function ContadorEmom({
   const progreso = terminado ? 1 : momento.fase === 'ronda' ? (momento.ronda + 1 - momento.quedanMs / (intervalo * 1000)) / total : 0;
 
   return (
-    <Card accent style={styles.tarjeta}>
-      <View style={styles.cabecera}>
-        <Ionicons name="timer-outline" size={18} color={colors.primaryBright} />
-        <View style={{ flex: 1 }}>
-          <Text style={styles.titulo}>EMOM</Text>
-          <Text style={styles.subtitulo}>
-            {frase`${resumenDelEmom(total, intervalo)} · ${mmss(total * intervalo)} en total`}
-          </Text>
-        </View>
-      </View>
+    <View style={styles.tarjeta}>
+      <Text style={styles.subtitulo}>
+        {frase`${resumenDelEmom(total, intervalo)} · ${mmss(total * intervalo)} en total`}
+      </Text>
 
       <Text
         style={[styles.tiempo, ultimos && styles.tiempoUltimos, (sinEmpezar || terminado) && styles.tiempoQuieto]}
@@ -253,43 +246,35 @@ export function ContadorEmom({
       ) : null}
 
       {corriendo ? <PantallaEncendida /> : null}
-    </Card>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
   tarjeta: { marginBottom: spacing.md },
-  cabecera: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.sm },
-  titulo: { ...typography.body, color: colors.text, fontFamily: fonts.semiBold },
-  subtitulo: { ...typography.small, color: colors.textMuted, marginTop: 1 },
+  subtitulo: { ...typography.body, color: colors.textMuted, marginTop: spacing.md },
   tiempo: {
-    textAlign: 'center',
     color: colors.primaryBright,
-    fontSize: 72,
-    lineHeight: 80,
-    fontFamily: fonts.heading,
-    marginTop: spacing.md,
+    fontSize: 112,
+    lineHeight: 118,
+    letterSpacing: -4,
+    fontFamily: fonts.display,
     ...tabularNums,
   },
   tiempoUltimos: { color: colors.warning },
   tiempoQuieto: { color: colors.text },
-  rotulo: { ...typography.label, color: colors.textMuted, textAlign: 'center', textTransform: 'uppercase' },
-  pista: { height: 4, borderRadius: 2, backgroundColor: colors.border, overflow: 'hidden', marginTop: spacing.md },
-  relleno: { height: '100%', borderRadius: 2, backgroundColor: colors.primary },
+  rotulo: { ...typography.h3, color: colors.text },
+  pista: { height: 6, borderRadius: 3, backgroundColor: 'rgba(255,255,255,0.16)', overflow: 'hidden', marginTop: spacing.md },
+  relleno: { height: '100%', borderRadius: 3, backgroundColor: colors.primary },
   ahora: {
-    marginTop: spacing.md,
-    padding: spacing.md,
-    borderRadius: radius.md,
-    backgroundColor: colors.surfaceAlt,
-    borderWidth: 1,
-    borderColor: colors.border,
+    marginTop: spacing.lg,
     gap: 2,
   },
-  ahoraRotulo: { ...typography.label, color: colors.textMuted, textTransform: 'uppercase', marginBottom: 2 },
-  ahoraTexto: { ...typography.h3, color: colors.text },
-  despues: { ...typography.small, color: colors.textMuted, marginTop: spacing.xs },
-  ayuda: { ...typography.small, color: colors.textFaint, fontSize: 12, marginTop: 2 },
-  hecho: { ...typography.body, color: colors.text, textAlign: 'center', marginTop: spacing.md },
+  ahoraRotulo: { ...typography.body, color: colors.textMuted },
+  ahoraTexto: { ...typography.h2, color: colors.text },
+  despues: { ...typography.body, color: colors.textMuted, marginTop: spacing.xs },
+  ayuda: { ...typography.small, color: colors.textMuted, marginTop: 2 },
+  hecho: { ...typography.body, color: colors.text, marginTop: spacing.md },
   botones: { flexDirection: 'row', gap: spacing.sm, marginTop: spacing.md },
   secundario: {
     flex: 1,
@@ -297,11 +282,10 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     gap: 6,
-    height: 48,
-    borderRadius: radius.md,
+    height: 56,
+    borderRadius: radius.full,
     borderWidth: 1,
-    borderColor: colors.border,
-    backgroundColor: colors.surfaceAlt,
+    borderColor: colors.hairline,
   },
   secundarioTexto: { ...typography.body, color: colors.text, fontFamily: fonts.semiBold },
   principal: {
@@ -310,11 +294,11 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     gap: 6,
-    height: 48,
-    borderRadius: radius.md,
+    height: 56,
+    borderRadius: radius.full,
     backgroundColor: colors.primary,
   },
-  principalPausa: { backgroundColor: colors.surfaceAlt, borderWidth: 1, borderColor: colors.border },
+  principalPausa: { backgroundColor: 'transparent', borderWidth: 1, borderColor: colors.hairline },
   principalTexto: { ...typography.body, color: colors.onPrimary, fontFamily: fonts.semiBold },
-  nota: { ...typography.small, color: colors.textFaint, fontSize: 12, textAlign: 'center', marginTop: spacing.sm },
+  nota: { ...typography.small, color: colors.textMuted, marginTop: spacing.sm },
 });

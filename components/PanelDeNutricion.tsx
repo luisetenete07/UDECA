@@ -8,6 +8,7 @@ import { Card } from './Card';
 import { EmptyState } from './EmptyState';
 import { CardsSkeleton } from './Skeleton';
 import { showToast } from './Toast';
+import { useApuntar } from '../lib/apuntarStore';
 import { useAuth } from '../lib/auth-context';
 import { frase } from '../lib/idioma';
 import { getActiveNutritionPlanForClient } from '../lib/firestore/nutrition';
@@ -48,6 +49,7 @@ import { type MealBook, type NutritionPlan } from '../lib/types';
  */
 export function PanelDeNutricion() {
   const { profile, refreshProfile } = useAuth();
+  const { guardado } = useApuntar();
   const [plan, setPlan] = useState<NutritionPlan | null>(null);
   const [books, setBooks] = useState<MealBook[]>([]);
   const [loading, setLoading] = useState(true);
@@ -106,7 +108,9 @@ export function PanelDeNutricion() {
   useFocusEffect(
     useCallback(() => {
       load();
-    }, [load])
+      // `guardado`: el peso también se apunta desde el "+" del menú.
+      // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [load, guardado])
   );
 
   // Objetivos del día: manda el último que habló, y en empate el alumno. El
@@ -390,12 +394,12 @@ const styles = StyleSheet.create({
   porKgPorKg: { ...typography.small, color: colors.textFaint },
   porKgGramos: { ...typography.small, color: colors.primaryBright, fontFamily: fonts.semiBold, minWidth: 78, textAlign: 'right' },
   section: { marginBottom: spacing.md },
-  sectionTitle: { ...typography.h3, color: colors.text, marginBottom: spacing.sm },
-  recalcPista: { ...typography.small, color: colors.textFaint, fontSize: 11, marginTop: 2 },
+  sectionTitle: { ...typography.h2, color: colors.text, marginBottom: spacing.sm },
+  recalcPista: { ...typography.small, color: colors.textMuted, marginTop: spacing.sm },
   // Las secciones de dentro de la tarjeta de hoy se separan con una línea, no
   // con hueco: así se lee como una sola tarjeta con partes y no como tres
   // tarjetas metidas a la fuerza en una.
-  hint: { ...typography.small, color: colors.textFaint, marginBottom: spacing.sm, lineHeight: 18 },
+  hint: { ...typography.body, color: colors.textMuted, marginBottom: spacing.sm },
   hoyHeader: {
     flexDirection: 'row',
     justifyContent: 'space-between',
@@ -403,16 +407,17 @@ const styles = StyleSheet.create({
     marginBottom: spacing.sm,
   },
   planName: { ...typography.small, color: colors.primaryBright, fontFamily: fonts.semiBold },
-  calSummary: { alignItems: 'center', marginBottom: spacing.md },
+  calSummary: { flexDirection: 'row', alignItems: 'baseline', gap: spacing.sm, marginBottom: spacing.sm },
   calBig: {
     ...typography.h1,
     ...tabularNums,
-    color: colors.primaryBright,
-    fontFamily: fonts.heading,
-    fontSize: 44,
-    lineHeight: 48,
+    color: colors.text,
+    fontFamily: fonts.display,
+    fontSize: 64,
+    lineHeight: 70,
+    letterSpacing: -2.5,
   },
-  calUnit: { ...typography.label, color: colors.textMuted, textTransform: 'uppercase', letterSpacing: 0.5 },
+  calUnit: { ...typography.body, color: colors.textMuted },
   zoomBackdrop: {
     flex: 1,
     backgroundColor: 'rgba(0,0,0,0.92)',
@@ -438,35 +443,31 @@ const styles = StyleSheet.create({
   zoomClose: { position: 'absolute', top: 44, right: 20 },
   // Los tres macros en filas: en tres columnas, en un móvil estrecho
   // "Carbohidratos" no cabía y uno se quedaba solo en otra línea.
-  macroGrid: {
-    gap: spacing.xs + 2,
-  },
+  macroGrid: {},
   macroTile: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    backgroundColor: colors.surfaceAlt,
-    borderWidth: 1,
-    borderColor: colors.border,
-    borderRadius: radius.md,
-    padding: spacing.sm,
+    minHeight: 52,
+    borderTopWidth: 1,
+    borderTopColor: colors.hairlineFaint,
   },
-  macroLabel: { ...typography.small, color: colors.textMuted, fontFamily: fonts.semiBold },
+  macroLabel: { ...typography.body, color: colors.textMuted },
   macroValue: {},
-  macroConsumed: { ...typography.body, color: colors.text, fontFamily: fonts.semiBold },
+  macroConsumed: { ...typography.h3, color: colors.text, ...tabularNums },
   macroTarget: { ...typography.small, color: colors.textFaint },
   mutedText: { ...typography.small, color: colors.textFaint },
   bookBlock: {
     paddingTop: spacing.sm,
     borderTopWidth: 1,
-    borderTopColor: colors.border,
+    borderTopColor: colors.hairlineFaint,
     marginTop: spacing.sm,
   },
-  bookTitle: { ...typography.body, color: colors.text, fontFamily: fonts.semiBold, marginBottom: spacing.sm },
+  bookTitle: { ...typography.h3, color: colors.text, marginBottom: spacing.sm },
   bookPhotoWrap: { marginRight: spacing.sm, width: 130 },
   bookPhoto: { width: 130, height: 165, borderRadius: radius.md, backgroundColor: colors.surfaceAlt },
-  bookCaption: { ...typography.small, color: colors.textMuted, marginTop: 4, fontSize: 11, lineHeight: 14 },
-  bookCaptionMas: { ...typography.small, color: colors.primary, fontSize: 10, marginTop: 2 },
+  bookCaption: { ...typography.small, color: colors.textMuted, marginTop: 4 },
+  bookCaptionMas: { ...typography.small, color: colors.primary, marginTop: 2 },
   bookDescripcion: {
     ...typography.small,
     color: colors.textMuted,

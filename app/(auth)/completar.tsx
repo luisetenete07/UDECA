@@ -1,12 +1,14 @@
 import React, { useState } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { Text } from '../../components/Texto';
 import { Button } from '../../components/Button';
+import { Cinta } from '../../components/Cinta';
+import { Logo } from '../../components/Logo';
 import { ScreenContainer } from '../../components/ScreenContainer';
 import { TextField } from '../../components/TextField';
 import { useAuth } from '../../lib/auth-context';
 import { nombreParaEmpezar, nombreRecordado } from '../../lib/nombreDelProveedor';
-import { colors, fonts, radius, spacing, typography } from '../../lib/theme';
+import { colors, fonts, spacing, typography } from '../../lib/theme';
 
 /**
  * El último paso de entrar con Google o con Apple.
@@ -21,6 +23,7 @@ import { colors, fonts, radius, spacing, typography } from '../../lib/theme';
  */
 
 export default function CompletarCuentaScreen() {
+  const { height } = useWindowDimensions();
   const { firebaseUser, completarPerfilDeGoogle, signOut } = useAuth();
   /*
    * EL NOMBRE NO SE PIDE. NUNCA. ES LA NORMA 4 DE APPLE.
@@ -98,7 +101,12 @@ export default function CompletarCuentaScreen() {
   };
 
   return (
-    <ScreenContainer contentStyle={styles.contenido}>
+    <ScreenContainer
+      contentStyle={styles.contenido}
+      maxWidth={520}
+      portada={<Cinta tipo="portada" alto={Math.round(height * 0.62)} />}
+    >
+      <Logo />
       <Text style={styles.titulo}>Ya casi</Text>
       <Text style={styles.subtitulo}>
         {/* Ni "Google" ni "Apple" a fuego: aquí se llega por los dos, y decir
@@ -151,8 +159,8 @@ export default function CompletarCuentaScreen() {
 }
 
 const styles = StyleSheet.create({
-  contenido: { flexGrow: 1, justifyContent: 'center' },
-  titulo: { ...typography.h1, color: colors.text, textAlign: 'center' },
+  contenido: { flexGrow: 1, justifyContent: 'flex-end' },
+  titulo: { ...typography.hero, color: colors.text },
   // El nombre ya sabido: se enseña como un dato, no como un formulario. La
   // altura es parecida a la del campo para que la pantalla no dé un salto al
   // pulsar "Cambiar".
@@ -160,25 +168,22 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.sm,
-    backgroundColor: colors.surfaceAlt,
-    borderWidth: 1,
-    borderColor: colors.border,
-    borderRadius: radius.md,
+    borderTopWidth: 1,
+    borderTopColor: colors.hairlineFaint,
     paddingVertical: spacing.md,
-    paddingHorizontal: spacing.md,
-    marginBottom: spacing.md,
   },
-  nombreEtiqueta: { ...typography.small, color: colors.textFaint, fontSize: 11 },
+  nombreEtiqueta: { ...typography.small, color: colors.textMuted },
   nombreValor: { ...typography.body, color: colors.text, fontFamily: fonts.semiBold, marginTop: 1 },
   nombreCambiar: { ...typography.small, color: colors.primary, fontFamily: fonts.semiBold },
   subtitulo: {
     ...typography.body,
+    fontSize: 17,
+    lineHeight: 25,
     color: colors.textMuted,
-    textAlign: 'center',
     marginTop: spacing.xs,
     marginBottom: spacing.lg,
   },
   error: { ...typography.small, color: colors.danger, marginTop: spacing.sm },
   salir: { alignSelf: 'center', paddingVertical: spacing.md },
-  salirTexto: { ...typography.small, color: colors.textFaint },
+  salirTexto: { ...typography.body, color: colors.textMuted },
 });

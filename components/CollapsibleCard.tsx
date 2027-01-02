@@ -4,7 +4,7 @@ import { Text } from './Texto';
 import { Ionicons } from '@expo/vector-icons';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as Haptics from 'expo-haptics';
-import { Card } from './Card';
+import { Card, useSinTarjetas } from './Card';
 import { colors, fonts, spacing, typography } from '../lib/theme';
 
 /**
@@ -40,6 +40,7 @@ export function CollapsibleCard({
   /** Para separarla de lo que venga después (o del final de la pantalla). */
   style?: StyleProp<ViewStyle>;
 }) {
+  const plana = useSinTarjetas();
   const [abierto, setAbierto] = useState(defaultOpen);
   const [listo, setListo] = useState(false);
   const giro = useRef(new Animated.Value(defaultOpen ? 1 : 0)).current;
@@ -79,7 +80,7 @@ export function CollapsibleCard({
   return (
     <Card style={style}>
       <Pressable onPress={alternar} style={styles.cabecera} hitSlop={6}>
-        <Ionicons name={icon} size={16} color={colors.primary} />
+        {plana ? null : <Ionicons name={icon} size={16} color={colors.primary} />}
         {/* El título arriba y la pista DEBAJO, no al lado.
             Compitiendo por el mismo renglón perdían los dos. Al lado, con la
             pista quieta, el título se cortaba: "Actividad (12 sema…". Y al
@@ -88,11 +89,11 @@ export function CollapsibleCard({
             una raya. No hay reparto bueno de 177 píxeles entre dos textos.
             Uno debajo del otro caben enteros los dos, en cualquier móvil. */}
         <View style={styles.textos}>
-          <Text style={styles.titulo} numberOfLines={2}>
+          <Text style={[styles.titulo, plana && styles.tituloGrande]} numberOfLines={2}>
             {title}
           </Text>
           {!visible && hint ? (
-            <Text style={styles.hint} numberOfLines={1}>
+            <Text style={[styles.hint, plana && styles.hintGrande]} numberOfLines={1}>
               {hint}
             </Text>
           ) : null}
@@ -109,7 +110,7 @@ export function CollapsibleCard({
             ],
           }}
         >
-          <Ionicons name="chevron-down" size={17} color={colors.textFaint} />
+          <Ionicons name="chevron-down" size={plana ? 22 : 17} color={plana ? colors.textMuted : colors.textFaint} />
         </Animated.View>
       </Pressable>
       {visible ? <View style={styles.cuerpo}>{children}</View> : null}
@@ -133,5 +134,7 @@ const styles = StyleSheet.create({
     marginTop: 1,
     fontFamily: fonts.medium,
   },
+  tituloGrande: { ...typography.h2 },
+  hintGrande: { ...typography.body, color: colors.textMuted },
   cuerpo: { marginTop: spacing.md },
 });

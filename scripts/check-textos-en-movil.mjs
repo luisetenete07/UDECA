@@ -37,7 +37,7 @@ console.log('\nLas piezas que se repiten en toda la app');
   const col = lee('components/CollapsibleCard.tsx');
   // Título y pista, uno encima del otro: al lado no caben los dos.
   ok('el panel plegable apila título y pista', /<View style=\{styles\.textos\}>[\s\S]{0,400}styles\.hint/.test(col));
-  ok('y el título puede ocupar dos líneas', /styles\.titulo\}[\s\S]{0,60}numberOfLines=\{2\}/.test(col));
+  ok('y el título puede ocupar dos líneas', /styles\.titulo\b[\s\S]{0,80}numberOfLines=\{2\}/.test(col));
 
   const btn = lee('components/Button.tsx');
   // Se pide a mano: un botón envuelto casi siempre es un texto demasiado largo.
@@ -57,9 +57,11 @@ console.log('\nLas pantallas donde se cortaba algo');
   ok('y el distintivo baja si no cabe', /metaFila: \{[\s\S]{0,400}?flexWrap: 'wrap',/.test(cursos));
 
   const inicio = lee('app/(client)/dashboard.tsx');
-  // "INTENSIFICACIÓN · SEMANA 6 DE 8" no cabe en una línea al lado del anillo
-  // de la semana (la fase va ahora en esa tarjeta, no en una aparte).
-  ok('la fase y la semana pueden ir en dos filas', /<Text style=\{styles\.sectionLabel\} numberOfLines=\{2\}>\s*\{semanaDelPlan/.test(inicio));
+  // "Intensificación · Semana 6 de 8" va sola en su línea, encima de la cinta
+  // de la semana, y baja a la siguiente si no cabe.
+  ok('la fase y la semana no se cortan', /\{fase \? <Text style=\{styles\.rotulo\}>\{fase\.texto\}<\/Text> : null\}/.test(inicio));
+  // El nombre del día va enorme: se encoge antes que partir una palabra.
+  ok('el nombre del día se encoge si es largo', /tamanoDelTitulo\(portada\.grande\)/.test(inicio));
 
   // El título de una tarea lo escribe el entrenador y suele ser una frase. Las
   // tareas del inicio viven ahora en la semana (components/SemanaDelCoach.tsx).
@@ -105,14 +107,15 @@ console.log('\nLa ficha de nutrición del alumno');
   // (El contador de pasos, con su selector y su campo, se quitó de la app.)
 
   const peso = lee('components/BloqueDePeso.tsx');
+  const formulario = lee('components/FormularioDePeso.tsx');
   /*
    * El peso ya no lleva campo y botón en la misma fila: primero "Subir foto",
    * y con la foto elegida, el peso y el comentario cada uno en su línea. El
    * ejemplo, corto, para que quepa al lado de la foto en 320 px.
    */
-  ok('el ejemplo del peso es corto', /placeholder="Ej\. 66,4"/.test(peso));
+  ok('el ejemplo del peso es corto', /placeholder="Ej\. 66,4"/.test(formulario));
   ok('primero la foto: un botón ancho', /accessibilityLabel=\{t\('Subir foto'\)\}/.test(peso) && /subir: \{[\s\S]{0,200}?flexDirection: 'row'/.test(peso));
-  ok('el campo del peso ocupa lo que deja la foto', /<View style=\{\{ flex: 1, gap: spacing\.xs \}\}>/.test(peso));
+  ok('el campo del peso ocupa lo que deja la foto', /<View style=\{\{ flex: 1, gap: spacing\.xs \}\}>/.test(formulario));
 
   /*
    * Y el título de una libreta de comidas: "Título (Ej. Recetas de desayuno)"

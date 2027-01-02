@@ -1,13 +1,12 @@
 import React from 'react';
 import { Linking, StyleSheet, View } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
 import { Text } from './Texto';
 import { Card } from './Card';
 import { Button } from './Button';
 import { diaLargo, horaCorta } from '../lib/fechas';
 import { frase, t } from '../lib/idioma';
 import { esHoraDeEntrar, faltaPara, finDe, type Falta, type LlamadaGrupal } from '../lib/llamadaGrupal';
-import { colors, fonts, radius, spacing, tabularNums, typography } from '../lib/theme';
+import { colors, fonts, spacing, tabularNums, typography } from '../lib/theme';
 
 /** "Faltan 6 días", "Mañana", "Empieza en 20 min", "En directo". */
 export function textoDeFalta(f: Falta): string {
@@ -39,14 +38,8 @@ export function LlamadaGrupalFijada({ llamada: l, ahora = Date.now() }: { llamad
   return (
     <Card accent style={styles.tarjeta}>
       <View style={styles.cabecera}>
-        <View style={styles.icono}>
-          <Ionicons name="people" size={18} color={colors.primaryBright} />
-        </View>
-        <View style={styles.etiquetaFila}>
-          <Ionicons name="pin" size={12} color={colors.textMuted} />
-          <Text style={styles.etiqueta}>Llamada grupal</Text>
-        </View>
-        <View style={[styles.falta, cerca && styles.faltaCerca]}>
+        <Text style={styles.etiqueta}>Llamada grupal</Text>
+        <View style={styles.falta}>
           {falta.cuando === 'directo' ? <View style={styles.enDirecto} /> : null}
           <Text style={[styles.faltaTexto, cerca && styles.faltaTextoCerca]}>{textoDeFalta(falta)}</Text>
         </View>
@@ -76,39 +69,14 @@ export function LlamadaGrupalFijada({ llamada: l, ahora = Date.now() }: { llamad
 const styles = StyleSheet.create({
   tarjeta: { marginBottom: spacing.md },
   cabecera: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
-  icono: {
-    width: 34,
-    height: 34,
-    borderRadius: 17,
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: colors.primaryMuted,
-  },
-  etiquetaFila: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 4 },
-  etiqueta: {
-    ...typography.small,
-    color: colors.textMuted,
-    fontFamily: fonts.semiBold,
-    textTransform: 'uppercase',
-    letterSpacing: 0.6,
-    fontSize: 11,
-  },
-  falta: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 5,
-    paddingHorizontal: 9,
-    paddingVertical: 3,
-    borderRadius: radius.sm,
-    backgroundColor: colors.surfaceAlt,
-  },
-  faltaCerca: { backgroundColor: colors.primaryMuted },
-  faltaTexto: { ...typography.small, color: colors.textMuted, fontFamily: fonts.semiBold, fontSize: 12, ...tabularNums },
-  faltaTextoCerca: { color: colors.primaryBright },
+  etiqueta: { ...typography.body, color: colors.textMuted, flex: 1 },
+  falta: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+  faltaTexto: { ...typography.body, color: colors.textMuted, fontFamily: fonts.semiBold, ...tabularNums },
+  faltaTextoCerca: { color: colors.text },
   enDirecto: { width: 7, height: 7, borderRadius: 4, backgroundColor: colors.danger },
-  titulo: { ...typography.h3, color: colors.text, marginTop: spacing.sm },
-  cuando: { ...typography.small, color: colors.primaryBright, fontFamily: fonts.semiBold, marginTop: 2, ...tabularNums },
-  nota: { ...typography.small, color: colors.textMuted, marginTop: spacing.sm, lineHeight: 19 },
+  titulo: { ...typography.h2, color: colors.text, marginTop: 2 },
+  cuando: { ...typography.body, color: colors.text, ...tabularNums },
+  nota: { ...typography.body, color: colors.textMuted, marginTop: spacing.sm },
   entrar: { marginTop: spacing.md },
-  sinEnlace: { ...typography.small, color: colors.textFaint, marginTop: spacing.sm },
+  sinEnlace: { ...typography.small, color: colors.textMuted, marginTop: spacing.sm },
 });

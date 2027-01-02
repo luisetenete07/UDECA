@@ -114,11 +114,11 @@ console.log('\nLo que escribe el entrenador');
 console.log('\nConectado en la app');
 {
   const d = lee('app/(client)/dashboard.tsx');
-  ok('el inicio del alumno las enseña fijadas', /grupalesFijadas\.map\(\(l\) =>[\s\S]{0,120}<LlamadaGrupalFijada llamada=\{l\}/.test(d));
-  ok('antes que la acción del día', d.indexOf('<LlamadaGrupalFijada') < d.indexOf("router.push('/(client)/workout')"));
-  ok('programa sus avisos y suma a la campana', /programarAvisosDeGrupales\(lista\)/.test(d) && /grupalesSinVer\(grupales, profile\?\.avisosVistos\)/.test(d));
-  const n = lee('app/(client)/notificaciones.tsx');
-  ok('y salen en sus notificaciones, que las dan por vistas', /<LlamadaGrupalFijada key=\{l\.id\} llamada=\{l\}/.test(n) && /ultimaEnLlegar\(deSuEntrenador\)/.test(n));
+  ok('el inicio del alumno las enseña fijadas', /grupalesFijadas\.map\(\(l\) =>[\s\S]{0,120}<LlamadaGrupalFijada key=\{l\.id\} llamada=\{l\}/.test(d));
+  ok('antes que su semana: tiene fecha y se pasa', d.indexOf('<LlamadaGrupalFijada') < d.indexOf('<SemanaEnCinta'));
+  ok('programa sus avisos y suma al número de la pestaña', /programarAvisosDeGrupales\(lista\)/.test(d) && /grupalesSinVer\(datos\.grupales, profile\?\.avisosVistos\)/.test(lee('lib/sinVer.ts')));
+  const n = lee('app/(client)/luis.tsx');
+  ok('y salen en la pestaña "Luis", que las dan por vistas', /<LlamadaGrupalFijada key=\{l\.id\} llamada=\{l\}/.test(n) && /ultimaEnLlegar\(deSuEntrenador\)/.test(n));
   const c = lee('app/(trainer)/llamadas.tsx');
   ok('el entrenador las programa, cambia y cancela', /crearLlamadaGrupal\(profile\.uid, b\)/.test(c) && /editarLlamadaGrupal\(antes\.id, b\)/.test(c) && /borrarLlamadaGrupal\(l\.id\)/.test(c));
   ok('y avisa a todos sus alumnos cuando toca', /if \(avisarAlCrear\(l\)\)/.test(c) && /for \(const x of alumnos\) sendPushNotification\(x\.pushToken/.test(c));

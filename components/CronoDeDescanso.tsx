@@ -3,7 +3,6 @@ import { Pressable, StyleSheet, TextInput, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Text } from './Texto';
-import { Card } from './Card';
 import { Button } from './Button';
 import { Chip, ChipRow } from './Chip';
 import { showToast } from './Toast';
@@ -45,18 +44,9 @@ export function CronoDeDescanso() {
   };
 
   return (
-    <Card style={styles.tarjeta}>
-      <View style={styles.cabecera}>
-        <View style={styles.icono}>
-          <Ionicons name="hourglass-outline" size={18} color={colors.primaryBright} />
-        </View>
-        <View style={{ flex: 1 }}>
-          <Text style={styles.titulo}>Temporizador de descanso</Text>
-          <Text style={styles.subtitulo}>
-            Elige cuánto quieres descansar entre series. Suena al terminar, aunque cambies de pantalla.
-          </Text>
-        </View>
-      </View>
+    <View style={styles.tarjeta}>
+      <Text style={styles.titulo}>Temporizador de descanso</Text>
+      <Text style={styles.subtitulo}>Suena al terminar, aunque cambies de pantalla.</Text>
 
       <View style={styles.reloj}>
         <Pressable
@@ -106,50 +96,41 @@ export function CronoDeDescanso() {
         onPress={() => startRest(segundos)}
         style={styles.empezar}
       />
-    </Card>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
   tarjeta: { marginBottom: spacing.md },
-  cabecera: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.sm + 2 },
-  icono: {
-    width: 36,
-    height: 36,
-    borderRadius: 18,
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: colors.primaryMuted,
-  },
-  titulo: { ...typography.body, color: colors.text, fontFamily: fonts.semiBold },
-  subtitulo: { ...typography.small, color: colors.textMuted, marginTop: 2, lineHeight: 18 },
+  titulo: { ...typography.h2, color: colors.text },
+  subtitulo: { ...typography.body, color: colors.textMuted },
   reloj: {
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'center',
-    gap: spacing.lg,
+    justifyContent: 'space-between',
     marginTop: spacing.lg,
   },
   paso: {
-    width: 48,
-    height: 48,
-    borderRadius: 24,
+    width: 56,
+    height: 56,
+    borderRadius: 28,
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 1,
-    borderColor: colors.border,
-    backgroundColor: colors.surfaceAlt,
+    borderColor: colors.hairline,
   },
   tiempo: {
-    minWidth: 132,
+    flex: 1,
+    minWidth: 0,
     paddingVertical: spacing.xs,
     borderRadius: radius.md,
     textAlign: 'center',
     color: colors.text,
-    fontSize: 48,
-    fontFamily: fonts.heading,
+    fontSize: 76,
+    letterSpacing: -3,
+    fontFamily: fonts.display,
     ...tabularNums,
   },
-  ayuda: { ...typography.small, color: colors.textFaint, textAlign: 'center', fontSize: 12, marginTop: 2, marginBottom: spacing.md },
+  ayuda: { ...typography.small, color: colors.textMuted, textAlign: 'center', marginTop: 2, marginBottom: spacing.md },
   empezar: { marginTop: spacing.md },
 });
