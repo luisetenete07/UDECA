@@ -2,7 +2,7 @@ import React from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { Text } from './Texto';
 import { Ionicons } from '@expo/vector-icons';
-import { colors, fonts, radius, spacing, typography } from '../lib/theme';
+import { colors, fonts, spacing, typography } from '../lib/theme';
 
 /**
  * Lista vertical de opciones con su punto de radio.
@@ -12,9 +12,9 @@ import { colors, fonts, radius, spacing, typography } from '../lib/theme';
  * `Opciones`: forzarlas a repartirse el ancho recorta los nombres, y un nombre
  * recortado en un selector es peor que ocupar tres líneas.
  *
- * La elegida se marca con un tinte suave y no con relleno dorado, al revés que
+ * La elegida se marca con un tinte suave y no con relleno blanco, al revés que
  * las pastillas: aquí el punto de radio ya dice cuál está elegida, y rellenar
- * una fila entera de dorado dentro de un formulario grita más de lo que informa.
+ * una fila entera de blanco dentro de un formulario grita más de lo que informa.
  *
  * Estaba escrita igual en los dos editores de ejercicio (el del coach y la
  * plantilla del admin) con los estilos llamados de dos maneras distintas.
@@ -58,19 +58,16 @@ export function ListaRadio<T extends string>({
 }
 
 const styles = StyleSheet.create({
-  lista: { gap: spacing.xs, marginBottom: spacing.md },
+  lista: { marginBottom: spacing.md },
   opcion: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: spacing.sm,
-    paddingVertical: spacing.sm + 2,
-    paddingHorizontal: spacing.md,
-    borderRadius: radius.md,
-    borderWidth: 1,
-    borderColor: colors.border,
-    backgroundColor: colors.surfaceAlt,
+    gap: spacing.md,
+    minHeight: 54,
+    borderTopWidth: 1,
+    borderTopColor: colors.hairlineFaint,
   },
-  activa: { borderColor: colors.hairline, backgroundColor: colors.primaryMuted },
+  activa: {},
   texto: { ...typography.body, color: colors.textMuted, flex: 1 },
   textoActivo: { color: colors.text, fontFamily: fonts.semiBold },
 });

@@ -3,13 +3,13 @@ import { StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 import { colors, radius, spacing } from '../lib/theme';
 
 /**
- * SIN CAJAS, DEL LADO DEL ALUMNO.
+ * SIN CAJAS.
  *
  * Luis eligió "Cinta negra": negro entero, letras grandes y nada de tarjetas.
  * Una pantalla con seis cajas son seis cosas pidiendo lo mismo, y dentro de
- * las cajas había más cajas. Con esto puesto (en app/(client)/_layout.tsx),
- * lo que era una tarjeta pasa a ser una sección: una línea fina arriba y aire.
- * El panel del entrenador sigue con las suyas hasta que le toque.
+ * las cajas había más cajas. Con esto puesto (en los marcos del
+ * alumno y de Luis), lo que era una tarjeta pasa a ser una sección: una línea
+ * fina arriba y aire. Las pantallas sueltas de fuera siguen con las suyas.
  */
 const SinCajas = createContext(false);
 

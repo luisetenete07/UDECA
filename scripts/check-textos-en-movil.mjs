@@ -54,7 +54,8 @@ console.log('\nLas pantallas donde se cortaba algo');
 
   const cursos = lee('app/(trainer)/courses/index.tsx');
   ok('el nombre del curso, a dos líneas', /styles\.courseTitle\}[\s\S]{0,40}numberOfLines=\{2\}/.test(cursos));
-  ok('y el distintivo baja si no cabe', /metaFila: \{[\s\S]{0,400}?flexWrap: 'wrap',/.test(cursos));
+  // "Publicado" y las lecciones van cada uno en su línea: juntos no cabían.
+  ok('y "Publicado" en su propia línea', /'Publicado' : 'Borrador'\}<\/Text>\s*<\/View>\s*<View>/.test(cursos));
 
   const inicio = lee('app/(client)/dashboard.tsx');
   // "Intensificación · Semana 6 de 8" va sola en su línea, encima de la cinta

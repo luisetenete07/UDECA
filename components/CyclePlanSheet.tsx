@@ -1,9 +1,10 @@
 import React, { useEffect, useState } from 'react';
 import { frase } from '../lib/idioma';
 import { diaMes, inicioDeLaSemana } from '../lib/fechas';
-import { Pressable, StyleSheet, Switch, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 import { Text } from './Texto';
 import { Ionicons } from '@expo/vector-icons';
+import { Interruptor } from './Interruptor';
 import { Button } from './Button';
 import { DateField, startOfToday } from './DateField';
 import { TextField } from './TextField';
@@ -265,11 +266,9 @@ export function CyclePlanSheet({ visible, trainerId, clientId, onClose, onSaved 
 
           <View style={styles.rowBetween}>
             <Text style={styles.switchLabel}>Última semana de descarga</Text>
-            <Switch
+            <Interruptor
               value={b.deloadLast}
               onValueChange={(v) => editarBloque(i, { deloadLast: v })}
-              trackColor={{ true: colors.primary, false: colors.surfaceAlt }}
-              thumbColor={colors.white}
             />
           </View>
         </View>
@@ -324,8 +323,8 @@ const styles = StyleSheet.create({
     marginBottom: spacing.xs,
     marginTop: spacing.sm,
   },
-  hint: { ...typography.small, color: colors.textFaint, marginBottom: spacing.sm },
-  hintInline: { ...typography.small, color: colors.textFaint, flex: 1 },
+  hint: { ...typography.small, color: colors.textMuted, marginBottom: spacing.sm },
+  hintInline: { ...typography.small, color: colors.textMuted, flex: 1 },
   tpl: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -337,7 +336,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.surfaceAlt,
     marginBottom: spacing.sm,
   },
-  tplActive: { borderColor: colors.primary, backgroundColor: colors.primaryMuted },
+  tplActive: { borderColor: colors.text },
   tplName: { ...typography.body, color: colors.text, fontFamily: fonts.semiBold },
   tplNameActive: { color: colors.primaryBright },
   tplHint: { ...typography.small, color: colors.textMuted, marginTop: 1 },
@@ -348,12 +347,11 @@ const styles = StyleSheet.create({
     marginBottom: spacing.sm,
   },
   stepBtn: {
-    width: 40,
-    height: 40,
-    borderRadius: radius.md,
+    width: 46,
+    height: 46,
+    borderRadius: 23,
     borderWidth: 1,
-    borderColor: colors.border,
-    backgroundColor: colors.surfaceAlt,
+    borderColor: colors.hairline,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -373,36 +371,32 @@ const styles = StyleSheet.create({
   },
   blockHead: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   blockIndex: {
-    ...typography.small,
-    color: colors.primaryBright,
-    fontFamily: fonts.heading,
-    width: 16,
+    ...typography.h3,
+    color: colors.text,
+    width: 20,
   },
   trash: { padding: 4 },
   rowBetween: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  switchLabel: { ...typography.small, color: colors.textMuted, flex: 1 },
+  switchLabel: { ...typography.body, color: colors.text, flex: 1 },
   addBlock: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
     gap: spacing.xs,
-    paddingVertical: spacing.md,
-    borderRadius: radius.md,
-    borderWidth: 1,
-    borderStyle: 'dashed',
-    borderColor: colors.border,
-  },
-  addBlockText: { ...typography.small, color: colors.primary, fontFamily: fonts.semiBold },
-  divider: { height: 1, backgroundColor: colors.border, marginVertical: spacing.md },
-  resumen: {
-    borderRadius: radius.md,
-    backgroundColor: colors.primaryMuted,
+    minHeight: 52,
+    borderRadius: radius.full,
     borderWidth: 1,
     borderColor: colors.hairline,
-    padding: spacing.md,
+  },
+  addBlockText: { ...typography.body, color: colors.text, fontFamily: fonts.semiBold },
+  divider: { height: 1, backgroundColor: colors.hairlineFaint, marginVertical: spacing.md },
+  resumen: {
+    borderTopWidth: 1,
+    borderTopColor: colors.hairlineFaint,
+    paddingTop: spacing.md,
     marginTop: spacing.sm,
   },
   resumenBig: { ...typography.h3, color: colors.text },
-  resumenText: { ...typography.small, color: colors.textMuted, marginTop: 2 },
+  resumenText: { ...typography.body, color: colors.textMuted, marginTop: 2 },
   actions: { flexDirection: 'row', gap: spacing.sm, marginTop: spacing.md },
 });

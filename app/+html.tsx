@@ -184,7 +184,7 @@ html, body {
 * { -webkit-tap-highlight-color: transparent; }
 ::selection { background: rgba(255,255,255,0.28); color: #fff; }
 input, textarea, button, select { font-family: inherit; }
-/* Enfoque accesible y premium: aro dorado suave en vez del contorno del navegador. */
+/* Enfoque accesible y premium: aro suave en vez del contorno del navegador. */
 :focus-visible { outline: 2px solid rgba(255,255,255,0.7); outline-offset: 2px; }
 /* Barra de scroll discreta a juego con el tema oscuro. */
 * { scrollbar-width: thin; scrollbar-color: #2A2A2A transparent; }

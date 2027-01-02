@@ -1,9 +1,10 @@
 import React, { useCallback, useState } from 'react';
 import { t, frase  } from '../../../../lib/idioma';
 import { Stack, useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
-import { Pressable, StyleSheet, Switch, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 import { Text } from '../../../../components/Texto';
 import { Ionicons } from '@expo/vector-icons';
+import { Interruptor } from '../../../../components/Interruptor';
 import { Avatar } from '../../../../components/Avatar';
 import { Button } from '../../../../components/Button';
 import { Card } from '../../../../components/Card';
@@ -95,7 +96,7 @@ export default function ClientDetailScreen() {
       style={styles.backBtn}
     >
       <Ionicons name="chevron-back" size={24} color={colors.primary} />
-      <Text style={styles.backText}>Clientes</Text>
+      <Text style={styles.backText}>Alumnos</Text>
     </Pressable>
   );
   const [client, setClient] = useState<UserProfile | null>(null);
@@ -333,7 +334,7 @@ export default function ClientDetailScreen() {
     return (
       <ScreenContainer>
         <Stack.Screen options={{ headerLeft: backToClients }} />
-        <EmptyState title="No se pudo cargar el cliente" subtitle={loadError} />
+        <EmptyState title="No se pudo cargar el alumno" subtitle={loadError} />
       </ScreenContainer>
     );
   }
@@ -341,7 +342,7 @@ export default function ClientDetailScreen() {
     return (
       <>
         <Stack.Screen options={{ headerLeft: backToClients }} />
-        <EmptyState title="Cliente no encontrado" />
+        <EmptyState title="Alumno no encontrado" />
       </>
     );
 
@@ -365,15 +366,13 @@ export default function ClientDetailScreen() {
     <ScreenContainer>
       <Stack.Screen options={{ headerLeft: backToClients }} />
       <View style={styles.header}>
-        <Avatar name={client.name} photoURL={client.photoURL} size={64} />
-        <View style={{ flex: 1 }}>
+        <Avatar name={client.name} photoURL={client.photoURL} size={72} />
+        <View style={{ flex: 1, minWidth: 0 }}>
           <Text style={styles.name}>{client.name}</Text>
-          <Text style={styles.email}>{client.email}</Text>
-          {client.level ? (
-            <View style={styles.levelBadge}>
-              <Text style={styles.levelBadgeText}>{client.level}</Text>
-            </View>
-          ) : null}
+          {client.level ? <Text style={styles.email}>{client.level}</Text> : null}
+          <Text style={styles.email} numberOfLines={1}>
+            {client.email}
+          </Text>
         </View>
       </View>
 
@@ -421,12 +420,11 @@ export default function ClientDetailScreen() {
               </View>
             ) : null}
             <Pressable style={styles.coachingFila} onPress={() => setCoachingAbierto(true)} hitSlop={4}>
-              <Ionicons name="calendar-outline" size={18} color={colors.primary} />
               <View style={{ flex: 1, minWidth: 0 }}>
                 {/* Una cosa por línea: al lado de "Alargar" quedan 150 px en
                     un móvil de 360, y tanto "Coaching hasta el 25 nov" como
                     "Coaching · Quedan 30 días" se cortaban. */}
-                <Text style={styles.miniLabel}>Coaching</Text>
+                <Text style={styles.sectionTitle}>Coaching</Text>
                 <Text style={styles.coachingTitulo} numberOfLines={1}>
                   {coaching.hasta ? frase`Hasta el ${diaMes(coaching.hasta)}` : 'Sin fecha de fin'}
                 </Text>
@@ -513,7 +511,7 @@ export default function ClientDetailScreen() {
             <Card style={styles.section}>
               {hayObjetivos(metas) ? (
                 <>
-                  <Text style={styles.miniLabel}>Sus objetivos</Text>
+                  <Text style={styles.sectionTitle}>Sus objetivos</Text>
                   {objetivosVisibles(metas).map((o) => (
                     <View key={o.etiqueta} style={styles.objetivoFila}>
                       <Text style={styles.objetivoPlazo}>{o.etiqueta}</Text>
@@ -594,7 +592,7 @@ export default function ClientDetailScreen() {
                   Ve también las clases que hayas marcado como VIP en tus cursos. El resto ni las ve.
                 </Text>
               </View>
-              <Switch
+              <Interruptor
                 value={client?.vip === true}
                 onValueChange={async (v) => {
                   if (!id || !client) return;
@@ -606,8 +604,6 @@ export default function ClientDetailScreen() {
                     showToast('No se pudo guardar');
                   }
                 }}
-                trackColor={{ true: colors.primary, false: colors.surfaceAlt }}
-                thumbColor={colors.white}
               />
             </View>
 
@@ -618,8 +614,8 @@ export default function ClientDetailScreen() {
             <View style={styles.zonaSalida}>
               <Text style={styles.ajusteTitulo}>Sacar del grupo</Text>
               <Text style={styles.mutedText}>
-                Deja de aparecer en tus clientes. No se borra su cuenta ni su
-                historial; podrá vincularse a otro entrenador con un código.
+                Deja de aparecer en tus alumnos. No se borra su cuenta ni su
+                historial: si quiere volver, te manda otra solicitud.
               </Text>
             {confirmRemove ? (
               <Text style={styles.confirmText}>
@@ -662,13 +658,12 @@ export default function ClientDetailScreen() {
                 </Text>
               </>
             ) : (
-              <Text style={styles.mutedText}>Este cliente no tiene una rutina activa.</Text>
+              <Text style={styles.mutedText}>Aún no tiene rutina.</Text>
             )}
             <Button
               title={activeRoutine ? 'Editar rutina' : 'Crear rutina'}
-              variant="secondary"
               onPress={() => router.push(`/(trainer)/clients/${id}/routine`)}
-              style={{ marginTop: spacing.md }}
+              style={{ marginTop: spacing.md, marginBottom: spacing.md }}
             />
 
             {/* La planificación por ciclos, aquí dentro. Era una tarjeta suya con
@@ -678,34 +673,34 @@ export default function ClientDetailScreen() {
               style={styles.pausaFila}
               onPress={() => router.push(`/(trainer)/clients/${id}/planning`)}
             >
-              <Ionicons name="calendar-outline" size={18} color={colors.primary} />
+              <Ionicons name="calendar-outline" size={24} color={colors.text} />
               <View style={{ flex: 1 }}>
                 <Text style={styles.navTitle}>Planificación por ciclos</Text>
                 <Text style={styles.navHint}>
                   Bloques, semanas y si los está cumpliendo.
                 </Text>
               </View>
-              <Ionicons name="chevron-forward" size={16} color={colors.textFaint} />
+              <Ionicons name="chevron-forward" size={20} color={colors.textMuted} />
             </Pressable>
 
             {/* Lo que ha entrenado y todo lo que se le ha ido cambiando, en
                 PDF. El historial de entrenos ya no está en la ficha: vive aquí. */}
             <Pressable style={styles.pausaFila} onPress={() => setInformeAbierto(true)}>
-              <Ionicons name="document-text-outline" size={18} color={colors.primary} />
+              <Ionicons name="document-text-outline" size={24} color={colors.text} />
               <View style={{ flex: 1 }}>
                 <Text style={styles.navTitle}>Rutinas realizadas y cambios (PDF)</Text>
                 <Text style={styles.navHint}>
                   Lo que ha entrenado y lo que le has cambiado, día a día.
                 </Text>
               </View>
-              <Ionicons name="chevron-forward" size={16} color={colors.textFaint} />
+              <Ionicons name="chevron-forward" size={20} color={colors.textMuted} />
             </Pressable>
 
             {/* Cambio de urgencia: unos días sin entrenar sin tocar la rutina.
                 Va dentro de esta tarjeta porque es lo que se hace cuando la rutina
                 asignada no encaja con la semana que tiene el alumno delante. */}
             <Pressable style={styles.pausaFila} onPress={() => setPausaAbierta(true)}>
-              <Ionicons name="pause-circle-outline" size={18} color={colors.primary} />
+              <Ionicons name="pause-circle-outline" size={24} color={colors.text} />
               <View style={{ flex: 1 }}>
                 <Text style={styles.navTitle}>
                   {pausaDelCliente ? 'Plan en pausa' : 'Pausar el plan unos días'}
@@ -718,18 +713,18 @@ export default function ClientDetailScreen() {
                     : 'Lesión o viaje: no pierde la racha y retoma donde lo dejó.'}
                 </Text>
               </View>
-              <Ionicons name="chevron-forward" size={16} color={colors.textFaint} />
+              <Ionicons name="chevron-forward" size={20} color={colors.textMuted} />
             </Pressable>
 
             {/* Sin hábitos puestos, una fila y no una tarjeta que dice "Ninguno". */}
             {habits.length === 0 && !ponerHabitos ? (
               <Pressable style={styles.pausaFila} onPress={() => setPonerHabitos(true)}>
-                <Ionicons name="checkmark-done-outline" size={18} color={colors.primary} />
+                <Ionicons name="checkmark-done-outline" size={24} color={colors.text} />
                 <View style={{ flex: 1 }}>
                   <Text style={styles.navTitle}>Hábitos diarios</Text>
                   <Text style={styles.navHint}>Cosas que marcará cada día desde su inicio.</Text>
                 </View>
-                <Ionicons name="add" size={18} color={colors.textFaint} />
+                <Ionicons name="add" size={22} color={colors.textMuted} />
               </Pressable>
             ) : null}
           </Card>
@@ -744,10 +739,7 @@ export default function ClientDetailScreen() {
           */}
           {profile && id ? (
             <Card style={styles.section}>
-              <View style={styles.titleRow}>
-                <Ionicons name="grid-outline" size={16} color={colors.primary} />
-                <Text style={styles.sectionTitle}>Su progreso completo</Text>
-              </View>
+              <Text style={styles.sectionTitle}>Su progreso completo</Text>
               {workoutLogs.length === 0 ? (
                 <Text style={styles.mutedText}>Aún no ha apuntado ninguna marca.</Text>
               ) : (
@@ -819,10 +811,7 @@ export default function ClientDetailScreen() {
             if (estados.length === 0) return null;
             return (
               <Card style={styles.section}>
-                <View style={styles.titleRow}>
-                  <Ionicons name="school-outline" size={16} color={colors.primary} />
-                  <Text style={styles.sectionTitle}>Cursos</Text>
-                </View>
+                <Text style={styles.sectionTitle}>Cursos</Text>
                 {estados.map((e) => (
                   <View key={e.courseId} style={styles.cursoFila}>
                     <View style={{ flex: 1 }}>
@@ -896,7 +885,7 @@ export default function ClientDetailScreen() {
                 </Text>
               </>
             ) : (
-              <Text style={styles.mutedText}>Este cliente no tiene un plan nutricional activo.</Text>
+              <Text style={styles.mutedText}>Aún no tiene plan nutricional.</Text>
             )}
             <Button
               title={nutritionPlan ? 'Editar plan' : client.nutritionTargets ? 'Ver plan' : 'Crear plan'}
@@ -949,74 +938,56 @@ export default function ClientDetailScreen() {
 const styles = StyleSheet.create({
   // El coaching en una línea: hasta cuándo, cuánto queda y "Alargar".
   coachingFila: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
-  coachingTitulo: { ...typography.body, color: colors.text, fontFamily: fonts.semiBold },
-  coachingDias: { ...typography.small, fontFamily: fonts.semiBold, marginTop: 1 },
+  coachingTitulo: { ...typography.h3, color: colors.text, fontFamily: fonts.semiBold },
+  coachingDias: { ...typography.body, fontFamily: fonts.semiBold, marginTop: 1 },
   coachingBoton: {
-    paddingHorizontal: spacing.md,
-    height: 36,
+    paddingHorizontal: spacing.lg,
+    height: 46,
     borderRadius: radius.full,
     borderWidth: 1,
     borderColor: colors.hairline,
-    backgroundColor: colors.primaryMuted,
     justifyContent: 'center',
   },
-  coachingBotonTexto: { ...typography.small, color: colors.primaryBright, fontFamily: fonts.semiBold },
+  coachingBotonTexto: { ...typography.body, color: colors.text, fontFamily: fonts.semiBold },
   // La última tarjeta se pegaba al borde de abajo: el botón de sacar del grupo
   // quedaba a ras del final de la pantalla, sin aire para pulsarlo tranquilo.
   ultimaTarjeta: { marginBottom: spacing.xl },
   pausaFila: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: spacing.sm + 2,
-    marginTop: spacing.md,
-    paddingTop: spacing.md,
+    gap: spacing.md,
+    minHeight: 72,
+    paddingVertical: spacing.sm + 4,
     borderTopWidth: 1,
-    borderTopColor: colors.border,
+    borderTopColor: colors.hairlineFaint,
   },
-  navTitle: { ...typography.body, color: colors.text, fontFamily: fonts.semiBold },
+  navTitle: { ...typography.h3, color: colors.text, fontFamily: fonts.semiBold },
   navHint: { ...typography.small, color: colors.textMuted, marginTop: 1 },
   rirRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
   backBtn: { flexDirection: 'row', alignItems: 'center', gap: 2, paddingRight: spacing.sm },
   backText: { ...typography.body, color: colors.primary, fontFamily: fonts.medium },
   header: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, marginBottom: spacing.md },
-  name: { ...typography.h2, color: colors.text },
-  email: { ...typography.small, color: colors.textMuted },
-  levelBadge: {
-    alignSelf: 'flex-start',
-    marginTop: spacing.xs,
-    paddingHorizontal: spacing.sm,
-    paddingVertical: 2,
-    borderRadius: radius.full,
-    borderWidth: 1,
-    borderColor: colors.primary,
-    backgroundColor: colors.primaryMuted,
-  },
-  levelBadgeText: { ...typography.label, color: colors.primary, textTransform: 'uppercase' },
+  name: { ...typography.h1, color: colors.text },
+  email: { ...typography.body, color: colors.textMuted },
   bio: {
     ...typography.body,
     color: colors.textMuted,
-    fontStyle: 'italic',
     marginBottom: spacing.md,
   },
   reportedBanner: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.sm,
-    marginTop: spacing.sm,
-    padding: spacing.sm,
-    borderRadius: radius.md,
-    borderWidth: 1,
-    borderColor: colors.hairline,
-    backgroundColor: colors.primaryMuted,
+    marginBottom: spacing.md,
   },
-  reportedText: { ...typography.small, color: colors.primaryBright, flex: 1, lineHeight: 18 },
+  reportedText: { ...typography.body, color: colors.text, fontFamily: fonts.semiBold, flex: 1 },
   cursoFila: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.md,
     marginTop: spacing.md,
   },
-  cursoNombre: { ...typography.small, color: colors.text, fontFamily: fonts.medium },
+  cursoNombre: { ...typography.body, color: colors.text, fontFamily: fonts.medium },
   cursoBarra: {
     height: 4,
     borderRadius: 2,
@@ -1026,7 +997,7 @@ const styles = StyleSheet.create({
   },
   cursoBarraFill: { height: '100%', backgroundColor: colors.primary, borderRadius: 2 },
   cursoPct: {
-    ...typography.small,
+    ...typography.body,
     color: colors.textMuted,
     fontFamily: fonts.semiBold,
     ...tabularNums,
@@ -1050,30 +1021,23 @@ const styles = StyleSheet.create({
     alignSelf: 'center',
     paddingVertical: spacing.sm,
   },
-  quitarFechaTexto: { ...typography.small, color: colors.textFaint },
+  quitarFechaTexto: { ...typography.body, color: colors.textMuted },
   // Relleno apagado y borde de color, no un bloque de color liso: en una
   // pantalla de negros reales un verde saturado se lleva la vista entera, y lo
   // que importa aquí no es el estado del cobro sino el alumno.
-  miniLabel: { ...typography.label, color: colors.textMuted, textTransform: 'uppercase' },
-  objetivoFila: {
-    flexDirection: 'row',
-    alignItems: 'flex-start',
-    gap: spacing.sm,
-    marginTop: spacing.sm,
-  },
-  objetivoPlazo: { ...typography.small, color: colors.textFaint, fontSize: 11, width: 78, paddingTop: 2 },
-  ajusteTitulo: { ...typography.body, color: colors.text, fontFamily: fonts.semiBold, marginBottom: 2 },
+  objetivoFila: { paddingVertical: spacing.sm },
+  objetivoPlazo: { ...typography.small, color: colors.textMuted },
+  ajusteTitulo: { ...typography.h3, color: colors.text, fontFamily: fonts.semiBold, marginBottom: 2 },
   zonaSalida: {
     marginTop: spacing.lg,
-    paddingTop: spacing.md,
+    paddingTop: spacing.lg,
     borderTopWidth: 1,
-    borderTopColor: colors.border,
+    borderTopColor: colors.hairlineFaint,
   },
-  objetivoCuerpo: { flex: 1, gap: 3 },
-  objetivoTexto: { ...typography.small, color: colors.text, lineHeight: 18 },
+  objetivoCuerpo: { gap: 4, marginTop: 1 },
+  objetivoTexto: { ...typography.h3, color: colors.text, fontFamily: fonts.semiBold },
   miniValue: { ...typography.body, color: colors.text, marginTop: 2 },
   section: { marginBottom: spacing.md },
-  titleRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs, marginBottom: spacing.sm },
   confirmText: {
     ...typography.small,
     color: colors.danger,
@@ -1085,17 +1049,17 @@ const styles = StyleSheet.create({
     color: colors.primary,
     marginTop: spacing.sm,
   },
-  sectionTitle: { ...typography.h3, color: colors.text, marginBottom: spacing.sm },
-  routineName: { ...typography.body, color: colors.text, fontFamily: fonts.heading, },
-  routineMeta: { ...typography.small, color: colors.textMuted },
-  mutedText: { ...typography.small, color: colors.textFaint },
+  sectionTitle: { ...typography.h2, color: colors.text, marginBottom: spacing.xs },
+  routineName: { ...typography.h3, color: colors.text, fontFamily: fonts.semiBold },
+  routineMeta: { ...typography.body, color: colors.textMuted },
+  mutedText: { ...typography.body, color: colors.textMuted },
   habitManageRow: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.sm,
     paddingVertical: spacing.sm,
     borderTopWidth: 1,
-    borderTopColor: colors.border,
+    borderTopColor: colors.hairlineFaint,
     marginTop: spacing.sm,
   },
   habitAddRow: {
@@ -1104,6 +1068,6 @@ const styles = StyleSheet.create({
     gap: spacing.sm,
     marginTop: spacing.md,
   },
-  logTitle: { ...typography.body, color: colors.text, fontFamily: fonts.semiBold, },
-  logDate: { ...typography.small, color: colors.textFaint },
+  logTitle: { ...typography.h3, color: colors.text, fontFamily: fonts.semiBold },
+  logDate: { ...typography.small, color: colors.textMuted },
 });

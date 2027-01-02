@@ -91,14 +91,13 @@ export function MacroSum({
 
 const styles = StyleSheet.create({
   caja: {
-    borderWidth: 1,
-    borderColor: colors.border,
-    borderRadius: radius.md,
-    padding: spacing.md,
+    borderTopWidth: 1,
+    borderTopColor: colors.hairlineFaint,
+    paddingTop: spacing.md,
     marginBottom: spacing.md,
   },
   cabecera: { flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between' },
-  rotulo: { ...typography.label, color: colors.textMuted, textTransform: 'uppercase' },
+  rotulo: { ...typography.body, color: colors.textMuted },
   cifra: { ...typography.h2, color: colors.text, ...tabularNums },
   barra: {
     flexDirection: 'row',
@@ -113,7 +112,6 @@ const styles = StyleSheet.create({
   punto: { width: 7, height: 7, borderRadius: 4 },
   leyendaTexto: {
     ...typography.small,
-    fontSize: 12,
     color: colors.textMuted,
     fontFamily: fonts.medium,
   },

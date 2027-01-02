@@ -1,7 +1,7 @@
 import { diaMes, inicioDeLaSemana } from '../lib/fechas';
 import { t } from '../lib/idioma';
 import React, { useCallback, useMemo, useRef, useState } from 'react';
-import { Animated, Modal, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { Animated, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { Text } from './Texto';
 import { Ionicons } from '@expo/vector-icons';
 import { Card, useSinTarjetas } from './Card';
@@ -456,24 +456,14 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
-    paddingVertical: spacing.sm,
+    minHeight: 44,
     paddingHorizontal: spacing.md,
     borderRadius: radius.full,
     borderWidth: 1,
-    borderColor: colors.border,
-    backgroundColor: colors.surfaceAlt,
+    borderColor: colors.hairline,
   },
-  trackBtnText: { ...typography.small, color: colors.primary, fontFamily: fonts.semiBold },
-  picker: {
-    width: '100%',
-    maxWidth: 420,
-    backgroundColor: colors.surface,
-    borderRadius: radius.lg,
-    borderWidth: 1,
-    borderColor: colors.border,
-    padding: spacing.lg,
-  },
-  pickerEmpty: { ...typography.small, color: colors.textFaint, paddingVertical: spacing.md },
+  trackBtnText: { ...typography.body, color: colors.text, fontFamily: fonts.semiBold },
+  pickerEmpty: { ...typography.body, color: colors.textMuted, paddingVertical: spacing.md },
   pickerRow: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -551,7 +541,7 @@ const styles = StyleSheet.create({
     gap: spacing.md,
     marginTop: spacing.md,
   },
-  legendItem: { flexDirection: 'row', alignItems: 'center', gap: 4 },
-  legendText: { ...typography.small, color: colors.textMuted, fontSize: 13 },
+  legendItem: { flexDirection: 'row', alignItems: 'center', gap: 4, maxWidth: '100%' },
+  legendText: { ...typography.small, color: colors.textMuted, fontSize: 13, flexShrink: 1 },
   legendNote: { ...typography.small, color: colors.textFaint, fontSize: 12 },
 });

@@ -6,9 +6,10 @@ import { Button } from './Button';
 import { TextField } from './TextField';
 import { showToast } from './Toast';
 import { deleteCoachTask, updateCoachTask } from '../lib/firestore/coachTasks';
+import { Interruptor } from './Interruptor';
 import { Segmented } from './Segmented';
 import { Sheet } from './Sheet';
-import { colors, fieldLabel, fonts, radius, spacing, typography } from '../lib/theme';
+import { colors, fieldLabel, fonts, spacing, typography } from '../lib/theme';
 import { inicioDelDia } from '../lib/fechas';
 import { esPendiente } from '../lib/pendientes';
 import type { CoachTask } from '../lib/types';
@@ -111,9 +112,7 @@ export function TaskEditSheet({ task, onClose, onChanged }: Props) {
               color={flagged ? colors.primary : colors.textMuted}
             />
             <Text style={styles.flagText}>Destacar (prioridad)</Text>
-            <View style={[styles.toggle, flagged && styles.toggleOn]}>
-              <View style={[styles.knob, flagged && styles.knobOn]} />
-            </View>
+            <Interruptor value={flagged} onValueChange={setFlagged} etiqueta="Destacar (prioridad)" />
           </Pressable>
         </>
       ) : null}
@@ -148,19 +147,6 @@ const styles = StyleSheet.create({
     marginBottom: spacing.xs,
   },
   flagText: { ...typography.body, color: colors.text, flex: 1 },
-  toggle: {
-    width: 44,
-    height: 26,
-    borderRadius: 13,
-    backgroundColor: colors.surfaceAlt,
-    borderWidth: 1,
-    borderColor: colors.border,
-    justifyContent: 'center',
-    paddingHorizontal: 3,
-  },
-  toggleOn: { backgroundColor: colors.primary, borderColor: colors.primary },
-  knob: { width: 18, height: 18, borderRadius: 9, backgroundColor: colors.white },
-  knobOn: { alignSelf: 'flex-end' },
   actions: { flexDirection: 'row', gap: spacing.sm, marginTop: spacing.md },
   deleteBtn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, marginTop: spacing.md },
   deleteText: { ...typography.small, color: colors.danger, fontFamily: fonts.semiBold },

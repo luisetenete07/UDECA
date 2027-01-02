@@ -34,7 +34,7 @@ import {
   type ObjetivoNutricional,
 } from '../../../../lib/macrosPorKg';
 import { notifyUser } from '../../../../lib/notifications';
-import { colors, fonts, radius, spacing, typography } from '../../../../lib/theme';
+import { colors, fonts, spacing, typography } from '../../../../lib/theme';
 
 type Modo = 'kg' | 'gramos';
 
@@ -269,7 +269,7 @@ export default function NutritionEditorScreen() {
           )}
 
           <Text style={styles.etiqueta}>Objetivo</Text>
-          <Opciones opciones={OBJETIVOS} valor={objetivo} onChange={elegirObjetivo} />
+          <Opciones opciones={OBJETIVOS} valor={objetivo} onChange={elegirObjetivo} envuelve />
 
           {/* Cada macro en una fila: lo que escribe el entrenador (g/kg) y lo
               que sale en gramos con el peso de arriba. Un número o un rango. */}
@@ -389,10 +389,10 @@ const styles = StyleSheet.create({
   smallField: { flex: 1, minWidth: 0 },
   textarea: { height: 100, textAlignVertical: 'top' },
   error: { ...typography.small, color: colors.danger, marginBottom: spacing.sm },
-  pista: { ...typography.small, color: colors.textFaint, marginTop: -spacing.xs, marginBottom: spacing.sm },
+  pista: { ...typography.small, color: colors.textMuted, marginTop: -spacing.xs, marginBottom: spacing.sm },
   etiqueta: {
-    ...typography.small,
-    color: colors.textMuted,
+    ...typography.body,
+    color: colors.text,
     fontFamily: fonts.semiBold,
     marginTop: spacing.md,
     marginBottom: spacing.sm,
@@ -406,19 +406,14 @@ const styles = StyleSheet.create({
     borderBottomColor: colors.hairlineFaint,
   },
   filaNombre: { ...typography.body, color: colors.text, fontFamily: fonts.semiBold },
-  filaNota: { ...typography.small, color: colors.textFaint, fontSize: 12 },
-  filaCampo: { width: 96, marginBottom: 0 },
-  filaGramos: { ...typography.small, color: colors.primaryBright, fontFamily: fonts.semiBold, width: 92, textAlign: 'right' },
+  filaNota: { ...typography.small, color: colors.textMuted },
+  filaCampo: { width: 88, marginBottom: 0 },
+  filaGramos: { ...typography.small, color: colors.text, fontFamily: fonts.semiBold, minWidth: 24, flexShrink: 0, textAlign: 'right' },
   resumen: {
-    marginTop: spacing.md,
-    padding: spacing.md,
-    borderRadius: radius.md,
-    borderWidth: 1,
-    borderColor: colors.hairline,
-    backgroundColor: colors.primaryMuted,
-    alignItems: 'center',
+    marginTop: spacing.lg,
+    marginBottom: spacing.lg,
   },
-  resumenKcal: { ...typography.h2, color: colors.primaryBright },
-  resumenRango: { ...typography.small, color: colors.textMuted, marginTop: 2 },
-  resumenMacros: { ...typography.small, color: colors.text, marginTop: spacing.xs, fontFamily: fonts.semiBold },
+  resumenKcal: { ...typography.hero, color: colors.text },
+  resumenRango: { ...typography.body, color: colors.textMuted },
+  resumenMacros: { ...typography.body, color: colors.text, marginTop: spacing.xs, fontFamily: fonts.semiBold },
 });

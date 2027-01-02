@@ -1,7 +1,8 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { StyleSheet } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { Text } from './Texto';
 import { Ionicons } from '@expo/vector-icons';
+import { useSinTarjetas } from './Card';
 import { LinearGradient } from 'expo-linear-gradient';
 import { colors, gradients, radius, spacing, typography } from '../lib/theme';
 
@@ -58,6 +59,16 @@ function AnimatedValue({ value, style }: { value: string; style: object[] }) {
 }
 
 export function StatTile({ icon, value, label, highlight }: StatTileProps) {
+  // Sin tarjetas, la cifra grande y su nombre debajo: nada más.
+  const plana = useSinTarjetas();
+  if (plana) {
+    return (
+      <View style={styles.plano}>
+        <AnimatedValue value={value} style={[styles.valorPlano]} />
+        <Text style={[styles.label, { textAlign: 'left', marginTop: 0 }]}>{label}</Text>
+      </View>
+    );
+  }
   return (
     <LinearGradient
       colors={highlight ? gradients.marcaSuave : gradients.surface}
@@ -81,6 +92,8 @@ export function StatTile({ icon, value, label, highlight }: StatTileProps) {
 }
 
 const styles = StyleSheet.create({
+  plano: { flex: 1, minWidth: 0 },
+  valorPlano: { ...typography.h1, color: colors.text },
   tile: {
     flex: 1,
     borderRadius: radius.md,

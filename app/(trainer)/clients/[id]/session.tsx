@@ -29,7 +29,7 @@ export default function SessionDetailScreen() {
   const backButton = () => (
     <Pressable onPress={goToClient} hitSlop={10} style={styles.backBtn}>
       <Ionicons name="chevron-back" size={24} color={colors.primary} />
-      <Text style={styles.backText}>Cliente</Text>
+      <Text style={styles.backText}>Alumno</Text>
     </Pressable>
   );
 
@@ -147,7 +147,7 @@ export default function SessionDetailScreen() {
 const styles = StyleSheet.create({
   backBtn: { flexDirection: 'row', alignItems: 'center', gap: 2, paddingRight: spacing.sm },
   backText: { ...typography.body, color: colors.primary, fontFamily: fonts.medium },
-  title: { ...typography.h1, color: colors.text },
+  title: { ...typography.hero, color: colors.text },
   subtitle: {
     ...typography.body,
     color: colors.textMuted,
@@ -160,18 +160,18 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     marginBottom: spacing.sm,
   },
-  exName: { ...typography.h3, color: colors.text, flex: 1 },
+  exName: { ...typography.h2, color: colors.text, flex: 1 },
   exDone: { ...typography.small, color: colors.primary, fontFamily: fonts.semiBold },
   setRow: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.md,
-    paddingVertical: spacing.xs,
+    minHeight: 48,
     borderTopWidth: 1,
-    borderTopColor: colors.border,
+    borderTopColor: colors.hairlineFaint,
   },
-  setLabel: { ...typography.small, color: colors.textMuted, width: 56 },
-  setValue: { ...typography.body, color: colors.text, flex: 1 },
+  setLabel: { ...typography.body, color: colors.textMuted, width: 64 },
+  setValue: { ...typography.h3, color: colors.text, flex: 1 },
   regresion: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -182,7 +182,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.warningMuted,
   },
   regresionTexto: { ...typography.small, fontSize: 11, color: colors.warning, fontFamily: fonts.semiBold },
-  notes: { ...typography.small, color: colors.textMuted, marginTop: spacing.sm, fontStyle: 'italic' },
+  notes: { ...typography.body, color: colors.textMuted, marginTop: spacing.sm },
   esfuerzoEjercicio: { ...typography.small, color: colors.primaryBright, fontFamily: fonts.semiBold, marginBottom: spacing.xs },
   esfuerzoSerie: { ...typography.small, color: colors.primaryBright, fontFamily: fonts.semiBold, width: 52, textAlign: 'right' },
   esfuerzoSerieFallo: { color: colors.warning },

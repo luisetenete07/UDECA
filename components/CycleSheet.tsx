@@ -1,7 +1,8 @@
 import React, { useEffect, useState } from 'react';
-import { Pressable, StyleSheet, Switch, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 import { Text } from './Texto';
 import { Ionicons } from '@expo/vector-icons';
+import { Interruptor } from './Interruptor';
 import { Button } from './Button';
 import { DateField, startOfToday } from './DateField';
 import { TextField } from './TextField';
@@ -13,7 +14,7 @@ import { ObjetivosDeCiclo } from './ObjetivosDeCiclo';
 import { Segmented } from './Segmented';
 import { Sheet } from './Sheet';
 import { fechaLegible, masDias } from '../lib/fechas';
-import { colors, fonts, radius, spacing, typography } from '../lib/theme';
+import { colors, fonts, spacing, typography } from '../lib/theme';
 import {
   CYCLE_DEFAULT_WEEKS,
   CYCLE_LEVEL_LABEL,
@@ -193,11 +194,9 @@ export function CycleSheet({ visible, trainerId, clientId, cycle, onClose, onSav
 
       <View style={styles.rowBetween}>
         <Text style={styles.label}>Sin fecha de fin (abierto)</Text>
-        <Switch
+        <Interruptor
           value={open}
           onValueChange={setOpen}
-          trackColor={{ true: colors.primary, false: colors.surfaceAlt }}
-          thumbColor={colors.white}
         />
       </View>
 
@@ -230,11 +229,9 @@ export function CycleSheet({ visible, trainerId, clientId, cycle, onClose, onSav
       {level === 'micro' ? (
         <View style={styles.rowBetween}>
           <Text style={styles.label}>Semana de descarga (deload)</Text>
-          <Switch
+          <Interruptor
             value={isDeload}
             onValueChange={setIsDeload}
-            trackColor={{ true: colors.primary, false: colors.surfaceAlt }}
-            thumbColor={colors.white}
           />
         </View>
       ) : null}
@@ -306,24 +303,23 @@ const styles = StyleSheet.create({
   },
   dateRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, marginBottom: spacing.sm },
   stepBtn: {
-    width: 40,
-    height: 40,
-    borderRadius: radius.md,
+    width: 46,
+    height: 46,
+    borderRadius: 23,
     borderWidth: 1,
-    borderColor: colors.border,
-    backgroundColor: colors.surfaceAlt,
+    borderColor: colors.hairline,
     alignItems: 'center',
     justifyContent: 'center',
   },
   dateText: { ...typography.body, color: colors.text, fontFamily: fonts.semiBold, minWidth: 120, textAlign: 'center' },
-  endHint: { ...typography.small, color: colors.textFaint, flex: 1 },
+  endHint: { ...typography.small, color: colors.textMuted, flex: 1 },
   rowBetween: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
     marginVertical: spacing.xs,
   },
-  divider: { height: 1, backgroundColor: colors.border, marginVertical: spacing.md },
+  divider: { height: 1, backgroundColor: colors.hairlineFaint, marginVertical: spacing.md },
   optHint: {
     ...typography.label,
     color: colors.textFaint,

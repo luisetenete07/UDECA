@@ -1,9 +1,9 @@
 import React, { useEffect, useRef } from 'react';
 import { Animated, Easing, StyleSheet, View } from 'react-native';
-import { colors, radius } from '../lib/theme';
+import { colors } from '../lib/theme';
 
 /**
- * Barra de progreso con relleno dorado animado: al montar o cambiar el
+ * Barra de progreso con relleno blanco animado: al montar o cambiar el
  * valor, el relleno se desliza suavemente hasta la nueva posición.
  */
 export function ProgressBar({ progress, height = 10 }: { progress: number; height?: number }) {

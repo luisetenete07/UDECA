@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { Pressable, StyleSheet, TextInput, View } from 'react-native';
+import { Pressable, StyleSheet, TextInput, useWindowDimensions, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { Text } from './Texto';
 import { Card } from './Card';
@@ -107,6 +107,7 @@ export function SemanaDelCoach({
   const filas = Array.from({ length: semanas }, (_, f) =>
     Array.from({ length: 7 }, (_, i) => masDias(lunes, f * 7 + i))
   );
+  const estrecho = useWindowDimensions().width < 350;
   const esLaDeHoy = lunes === inicioDeLaSemana(hoy);
   const titulo =
     semanas === 1
@@ -156,15 +157,14 @@ export function SemanaDelCoach({
   return (
     <Card style={styles.card}>
       <View style={styles.cabecera}>
-        <Ionicons name="calendar-outline" size={16} color={colors.primary} />
-        <Text style={styles.titulo} numberOfLines={1}>
+        <Text style={[styles.titulo, estrecho && styles.tituloEstrecho]} numberOfLines={1}>
           {titulo}
         </Text>
         <Pressable onPress={() => moverSemana(-1)} hitSlop={8} style={styles.flecha}>
-          <Ionicons name="chevron-back" size={18} color={colors.textMuted} />
+          <Ionicons name="chevron-back" size={24} color={colors.textMuted} />
         </Pressable>
         <Pressable onPress={() => moverSemana(1)} hitSlop={8} style={styles.flecha}>
-          <Ionicons name="chevron-forward" size={18} color={colors.textMuted} />
+          <Ionicons name="chevron-forward" size={24} color={colors.textMuted} />
         </Pressable>
         <Pressable onPress={onVerMes} hitSlop={8}>
           <Text style={styles.verMes}>Ver mes</Text>
@@ -251,7 +251,7 @@ export function SemanaDelCoach({
       {tareas.map((x) => (
         <PressableScale key={x.id} haptic style={styles.fila} onPress={() => onToggleTask(x)}>
           <View style={[styles.check, x.done && styles.checkHecho]}>
-            {x.done ? <Ionicons name="checkmark" size={13} color={colors.onPrimary} /> : null}
+            {x.done ? <Ionicons name="checkmark" size={16} color={colors.onPrimary} /> : null}
           </View>
           {/* Dos líneas: el título lo escribe el entrenador y suele ser una
               frase entera, y lo que queda cortado es justo el final. */}
@@ -273,14 +273,14 @@ export function SemanaDelCoach({
           style={styles.fila}
           onPress={() => (e.ruta ? onOpen(e.ruta) : undefined)}
         >
-          <Ionicons name={iconoDelEvento(e)} size={16} color={TONO_DEL_EVENTO[e.type]} />
+          <Ionicons name={iconoDelEvento(e)} size={22} color={TONO_DEL_EVENTO[e.type]} />
           <View style={{ flex: 1 }}>
             <Text style={styles.filaTexto} numberOfLines={1}>
               {e.title}
             </Text>
             {e.subtitle ? <Text style={styles.filaSub}>{e.subtitle}</Text> : null}
           </View>
-          {e.ruta ? <Ionicons name="chevron-forward" size={15} color={colors.textFaint} /> : null}
+          {e.ruta ? <Ionicons name="chevron-forward" size={20} color={colors.textMuted} /> : null}
         </Pressable>
       ))}
 
@@ -301,7 +301,7 @@ export function SemanaDelCoach({
           style={[styles.apuntarBtn, !nueva.trim() && { opacity: 0.4 }]}
           hitSlop={6}
         >
-          <Ionicons name="add" size={20} color={colors.onPrimary} />
+          <Ionicons name="add" size={26} color={colors.onPrimary} />
         </Pressable>
       </View>
     </Card>
@@ -311,29 +311,33 @@ export function SemanaDelCoach({
 const styles = StyleSheet.create({
   card: { marginBottom: spacing.md },
   cabecera: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs, marginBottom: spacing.sm },
-  titulo: { ...typography.h3, color: colors.text, flex: 1, marginLeft: 2 },
+  titulo: { ...typography.h2, color: colors.text, flex: 1 },
+  // En un móvil de 320, "Esta semana" no cabía junto a las flechas y "Ver mes".
+  tituloEstrecho: { fontSize: 18 },
   flecha: { paddingHorizontal: 4 },
-  verMes: { ...typography.small, color: colors.primary, fontFamily: fonts.semiBold, marginLeft: spacing.xs },
-  selector: { flexDirection: 'row', gap: spacing.xs, marginBottom: spacing.sm },
+  verMes: { ...typography.body, color: colors.text, fontFamily: fonts.semiBold, marginLeft: spacing.xs },
+  selector: { flexDirection: 'row', gap: spacing.xs, marginBottom: spacing.md, maxWidth: 420 },
   opcion: {
-    paddingHorizontal: spacing.sm + 2,
-    paddingVertical: 5,
+    flex: 1,
+    height: 38,
+    alignItems: 'center',
+    justifyContent: 'center',
     borderRadius: radius.full,
     borderWidth: 1,
-    borderColor: colors.border,
+    borderColor: colors.hairlineFaint,
   },
   opcionActiva: { backgroundColor: colors.primary, borderColor: colors.primary },
   opcionTexto: { ...typography.small, color: colors.textMuted, fontFamily: fonts.semiBold },
   opcionTextoActiva: { color: colors.onPrimary },
   tira: { flexDirection: 'row', marginBottom: 2 },
   celda: { flex: 1, alignItems: 'center', paddingVertical: 2 },
-  letra: { fontSize: 11, fontFamily: fonts.semiBold, color: colors.textFaint, marginBottom: 2 },
-  mes: { fontSize: 10, fontFamily: fonts.semiBold, color: colors.primary, textTransform: 'uppercase', height: 13 },
+  letra: { fontSize: 13, fontFamily: fonts.semiBold, color: colors.textFaint, marginBottom: 2 },
+  mes: { fontSize: 11, fontFamily: fonts.semiBold, color: colors.primary, textTransform: 'uppercase', height: 13 },
   letraHoy: { color: colors.primary },
   num: {
-    width: 34,
-    height: 34,
-    borderRadius: 17,
+    width: 42,
+    height: 42,
+    borderRadius: 21,
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 1,
@@ -341,37 +345,38 @@ const styles = StyleSheet.create({
   },
   numHoy: { borderColor: colors.primary },
   numSel: { backgroundColor: colors.primary, borderColor: colors.primary },
-  numTexto: { ...typography.body, color: colors.text, fontFamily: fonts.semiBold },
+  numTexto: { ...typography.h3, color: colors.text, fontFamily: fonts.semiBold },
   numTextoSel: { color: colors.onPrimary },
   numPasado: { color: colors.textFaint },
-  puntos: { flexDirection: 'row', gap: 3, height: 5, marginTop: 4 },
-  punto: { width: 5, height: 5, borderRadius: 2.5 },
+  puntos: { flexDirection: 'row', gap: 3, height: 6, marginTop: 4 },
+  punto: { width: 6, height: 6, borderRadius: 3 },
   diaElegido: {
-    ...typography.small,
-    color: colors.textMuted,
+    ...typography.h3,
+    color: colors.text,
     fontFamily: fonts.semiBold,
     marginTop: spacing.sm,
     marginBottom: spacing.xs,
   },
-  vacio: { ...typography.small, color: colors.textFaint, marginBottom: spacing.xs },
+  vacio: { ...typography.body, color: colors.textMuted, marginBottom: spacing.xs },
   fila: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: spacing.sm + 2,
+    gap: spacing.md,
+    minHeight: 56,
     paddingVertical: spacing.sm,
     borderTopWidth: 1,
-    borderTopColor: colors.border,
+    borderTopColor: colors.hairlineFaint,
   },
   check: {
-    width: 19,
-    height: 19,
-    borderRadius: radius.sm,
+    width: 26,
+    height: 26,
+    borderRadius: 13,
     borderWidth: 1.5,
-    borderColor: colors.borderStrong,
+    borderColor: colors.hairline,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  checkHecho: { backgroundColor: colors.success, borderColor: colors.success },
+  checkHecho: { backgroundColor: colors.primary, borderColor: colors.primary },
   filaTexto: { ...typography.body, color: colors.text, flex: 1 },
   filaHecha: { color: colors.textFaint, textDecorationLine: 'line-through' },
   filaSub: { ...typography.small, color: colors.textMuted, marginTop: 1 },
@@ -382,20 +387,20 @@ const styles = StyleSheet.create({
     // Sin esto, en la web el campo no encoge por debajo de su ancho propio y
     // empujaba el botón "+" fuera de la tarjeta.
     minWidth: 0,
-    minHeight: 42,
-    backgroundColor: colors.surfaceAlt,
+    minHeight: 50,
+    backgroundColor: 'transparent',
     borderWidth: 1,
-    borderColor: colors.border,
-    borderRadius: radius.md,
+    borderColor: colors.hairline,
+    borderRadius: radius.full,
     paddingHorizontal: spacing.md,
     color: colors.text,
     fontFamily: fonts.body,
-    fontSize: 15,
+    fontSize: 16,
   },
   apuntarBtn: {
-    width: 42,
-    height: 42,
-    borderRadius: radius.md,
+    width: 50,
+    height: 50,
+    borderRadius: 25,
     backgroundColor: colors.primary,
     alignItems: 'center',
     justifyContent: 'center',

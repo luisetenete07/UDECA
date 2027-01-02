@@ -383,11 +383,11 @@ export type MuscleGroup = (typeof MUSCLE_GROUPS)[number];
  */
 /**
  * Paleta con la que el entrenador colorea sus categorías. Son tonos que
- * conviven con el negro y el oro de la marca sin competir con ellos: el
- * primero es el de la marca, y el resto no repite oro.
+ * conviven con el negro y el blanco de la marca sin competir con ellos: el
+ * primero es la plata de la cinta.
  */
 export const CATEGORY_PALETTE = [
-  '#A2968B',
+  '#C4C4C4',
   '#4CAF7D',
   '#2BB3A6',
   '#8E6FD8',

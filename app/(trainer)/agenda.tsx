@@ -8,7 +8,7 @@ import {
 import { frase } from '../../lib/idioma';
 import { diaLargo, inicioDelDia, masDias, mesLargo } from '../../lib/fechas';
 import { useFocusEffect, useRouter } from 'expo-router';
-import { LayoutAnimation, Modal, Platform, Pressable, StyleSheet, TextInput, UIManager, View } from 'react-native';
+import { LayoutAnimation, Platform, Pressable, StyleSheet, TextInput, UIManager, View } from 'react-native';
 import { Text } from '../../components/Texto';
 import { Ionicons } from '@expo/vector-icons';
 import * as Haptics from 'expo-haptics';
@@ -20,6 +20,7 @@ import { ListSkeleton } from '../../components/Skeleton';
 import { TaskEditSheet } from '../../components/TaskEditSheet';
 import { PendientesDelCoach } from '../../components/PendientesDelCoach';
 import { showToast } from '../../components/Toast';
+import { useApuntar } from '../../lib/apuntarStore';
 import { useAuth } from '../../lib/auth-context';
 import {
   createCoachTask,
@@ -33,6 +34,7 @@ import { getLlamadasGrupales } from '../../lib/firestore/llamadasGrupales';
 import type { LlamadaGrupal } from '../../lib/llamadaGrupal';
 import { getCyclesForTrainer } from '../../lib/firestore/cycles';
 import { Segmented } from '../../components/Segmented';
+import { Atras } from '../../components/Atras';
 import { Dialogo } from '../../components/Dialogo';
 import { colors, fonts, radius, spacing, typography } from '../../lib/theme';
 import {
@@ -107,10 +109,13 @@ export default function CoachCalendarScreen() {
     setLoading(false);
   }, [profile]);
 
+  // `guardado`: lo apuntado desde el "+", que no cambia de pantalla.
+  const { guardado } = useApuntar();
   useFocusEffect(
     useCallback(() => {
       load().catch(() => setLoading(false));
-    }, [load])
+      // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [load, guardado])
   );
 
   /*
@@ -353,7 +358,7 @@ export default function CoachCalendarScreen() {
     <>
       <View style={styles.monthHeader}>
         <Pressable onPress={() => shiftMonth(-1)} style={styles.monthNav} hitSlop={8}>
-          <Ionicons name="chevron-back" size={20} color={colors.primary} />
+          <Ionicons name="chevron-back" size={26} color={colors.text} />
         </Pressable>
         <View style={styles.monthCenter}>
           <Text style={styles.monthLabel}>{monthLabel}</Text>
@@ -362,12 +367,11 @@ export default function CoachCalendarScreen() {
           </Text>
         </View>
         <Pressable onPress={() => shiftMonth(1)} style={styles.monthNav} hitSlop={8}>
-          <Ionicons name="chevron-forward" size={20} color={colors.primary} />
+          <Ionicons name="chevron-forward" size={26} color={colors.text} />
         </Pressable>
       </View>
 
       <Pressable onPress={goToday} style={styles.todayBtn} hitSlop={6}>
-        <Ionicons name="today-outline" size={14} color={colors.primary} />
         <Text style={styles.todayBtnText}>Hoy</Text>
       </Pressable>
 
@@ -390,22 +394,24 @@ export default function CoachCalendarScreen() {
           const types = [...new Set(evs.map((e) => e.type))].slice(0, 4);
           return (
             <Pressable key={ts} style={styles.cell} onPress={() => setSelectedDay(ts)}>
-              <View
-                style={[
-                  styles.cellInner,
-                  isToday && !isSel && styles.cellToday,
-                  isSel && styles.cellSel,
-                ]}
-              >
-                <Text
+              <View style={styles.cellInner}>
+                <View
                   style={[
-                    styles.cellNum,
-                    isToday && styles.cellNumToday,
-                    isSel && styles.cellNumSel,
+                    styles.cellCirculo,
+                    isToday && !isSel && styles.cellToday,
+                    isSel && styles.cellSel,
                   ]}
                 >
-                  {new Date(ts).getDate()}
-                </Text>
+                  <Text
+                    style={[
+                      styles.cellNum,
+                      isToday && styles.cellNumToday,
+                      isSel && styles.cellNumSel,
+                    ]}
+                  >
+                    {new Date(ts).getDate()}
+                  </Text>
+                </View>
                 <View style={styles.dots}>
                   {types.map((t) => (
                     <View key={t} style={[styles.dot, { backgroundColor: TONE[t] }]} />
@@ -420,7 +426,7 @@ export default function CoachCalendarScreen() {
       {/* Eventos del día seleccionado */}
       <View style={styles.selectedHead}>
         <Text style={styles.selectedDate}>{diaLargo(selectedDay)}</Text>
-        {selectedDay === today ? <Text style={styles.todayTag}>HOY</Text> : null}
+        {selectedDay === today ? <Text style={styles.todayTag}>Hoy</Text> : null}
       </View>
 
       {/* Apuntar algo EN ESTE DÍA, sin salir de aquí ni elegir una lista.
@@ -469,10 +475,10 @@ export default function CoachCalendarScreen() {
               setSelectedDay(proximo.dia);
             }}
           >
-            <View style={[styles.eventIcon, { borderColor: TONE[proximo.evento.type] }]}>
+            <View style={styles.eventIcon}>
               <Ionicons
                 name={iconoDelEvento(proximo.evento)}
-                size={15}
+                size={24}
                 color={TONE[proximo.evento.type]}
               />
             </View>
@@ -484,7 +490,7 @@ export default function CoachCalendarScreen() {
               </Text>
               <Text style={styles.proximoCuando}>{diaLargo(proximo.dia)}</Text>
             </View>
-            <Ionicons name="chevron-forward" size={16} color={colors.textFaint} />
+            <Ionicons name="chevron-forward" size={20} color={colors.textMuted} />
           </Pressable>
         ) : (
           <Text style={styles.noEvents}>Sin eventos este día.</Text>
@@ -492,9 +498,8 @@ export default function CoachCalendarScreen() {
       ) : (
         selectedEvents.map((e, i) => (
           <Pressable key={i} onPress={e.onPress} style={styles.event}>
-            <View style={[styles.eventBar, { backgroundColor: TONE[e.type] }]} />
-            <View style={[styles.eventIcon, { borderColor: TONE[e.type] }]}>
-              <Ionicons name={iconoDelEvento(e)} size={15} color={TONE[e.type]} />
+            <View style={styles.eventIcon}>
+              <Ionicons name={iconoDelEvento(e)} size={24} color={TONE[e.type]} />
             </View>
             <View style={{ flex: 1 }}>
               <Text style={styles.eventTitle} numberOfLines={1}>
@@ -503,7 +508,7 @@ export default function CoachCalendarScreen() {
               {e.subtitle ? <Text style={styles.eventSub}>{e.subtitle}</Text> : null}
             </View>
             {e.onPress ? (
-              <Ionicons name="chevron-forward" size={16} color={colors.textFaint} />
+              <Ionicons name="chevron-forward" size={20} color={colors.textMuted} />
             ) : null}
           </Pressable>
         ))
@@ -543,7 +548,6 @@ export default function CoachCalendarScreen() {
         }}
         hitSlop={6}
       >
-        <Ionicons name="flag-outline" size={16} color={colors.primary} />
         <Text style={styles.objetivosTitulo}>Objetivos</Text>
         <Text style={styles.objetivosPista}>
           {objetivos.length === 0
@@ -552,8 +556,8 @@ export default function CoachCalendarScreen() {
         </Text>
         <Ionicons
           name={verObjetivos ? 'chevron-up' : 'chevron-down'}
-          size={16}
-          color={colors.textFaint}
+          size={22}
+          color={colors.textMuted}
         />
       </Pressable>
 
@@ -595,31 +599,13 @@ export default function CoachCalendarScreen() {
      * Un calendario tiene un tamaño; más ancho no es más calendario.
      */
     <ScreenContainer maxWidth={620}>
-      <Pressable
-        onPress={() => router.push('/(trainer)/dashboard')}
-        style={styles.backBtn}
-        hitSlop={8}
-      >
-        <Ionicons name="chevron-back" size={22} color={colors.text} />
-      </Pressable>
-      {/* Título de sección */}
-      <View style={styles.screenHeader}>
-        <Text style={styles.screenTitle}>Calendario</Text>
-        <Text style={styles.screenSubtitle}>
-          Llamadas, fin de coaching, ciclos y tus tareas. Toca un día y apunta lo que quieras, o déjalo en pendientes.
-        </Text>
-      </View>
+      <Atras a="/(trainer)/dashboard" />
+      <Text style={styles.screenTitle}>Calendario</Text>
 
       {/* Las llamadas: las grupales con todos y las 1:1 (horarios y planes). */}
       <Pressable onPress={() => router.push('/(trainer)/llamadas')} style={styles.llamadasBtn}>
-        <View style={styles.llamadasIcono}>
-          <Ionicons name="call-outline" size={17} color={colors.success} />
-        </View>
-        <View style={{ flex: 1 }}>
-          <Text style={styles.llamadasTitulo}>Llamadas</Text>
-          <Text style={styles.llamadasSub}>Grupales con todos tus alumnos, y tus horarios para las 1:1</Text>
-        </View>
-        <Ionicons name="chevron-forward" size={16} color={colors.textFaint} />
+        <Text style={styles.llamadasTitulo}>Llamadas y horarios</Text>
+        <Ionicons name="chevron-forward" size={20} color={colors.textMuted} />
       </Pressable>
 
       {calendarContent}
@@ -794,14 +780,14 @@ function TaskRow({
       </Pressable>
       {!task.done && onMover ? (
         <Pressable onPress={onMover} hitSlop={8} style={styles.flagBtn}>
-          <Ionicons name="calendar-outline" size={17} color={colors.textFaint} />
+          <Ionicons name="calendar-outline" size={21} color={colors.textFaint} />
         </Pressable>
       ) : null}
       {!task.done ? (
         <Pressable onPress={onFlag} hitSlop={8} style={styles.flagBtn}>
           <Ionicons
             name={task.flagged ? 'flag' : 'flag-outline'}
-            size={17}
+            size={21}
             color={task.flagged ? colors.primary : colors.textFaint}
           />
         </Pressable>
@@ -822,9 +808,6 @@ function GoalsList({
   if (goals.length === 0) {
     return (
       <View style={styles.empty}>
-        <View style={styles.emptyIcon}>
-          <Ionicons name="flag-outline" size={26} color={colors.primary} />
-        </View>
         <Text style={styles.emptyTitle}>Tus objetivos como coach</Text>
         <Text style={styles.emptySub}>
           Marca metas de negocio (alumnos, ingresos, contenido…) y ve su avance.
@@ -879,98 +862,63 @@ const styles = StyleSheet.create({
   llamadasBtn: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: spacing.sm + 2,
-    padding: spacing.md,
-    marginBottom: spacing.md,
-    borderRadius: radius.lg,
-    borderWidth: 1,
-    borderColor: colors.border,
-    backgroundColor: colors.surface,
+    gap: spacing.md,
+    minHeight: 64,
+    marginBottom: spacing.lg,
+    borderTopWidth: 1,
+    borderBottomWidth: 1,
+    borderColor: colors.hairlineFaint,
   },
-  llamadasIcono: {
-    width: 34,
-    height: 34,
-    borderRadius: 17,
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: colors.successMuted,
-  },
-  llamadasTitulo: { ...typography.body, color: colors.text, fontFamily: fonts.semiBold },
-  llamadasSub: { ...typography.small, color: colors.textMuted, marginTop: 1 },
-  backBtn: {
-    alignSelf: 'flex-start',
-    width: 40,
-    height: 40,
-    borderRadius: 20,
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: colors.surfaceAlt,
-    borderWidth: 1,
-    borderColor: colors.border,
-    marginBottom: spacing.sm,
-  },
-  screenHeader: { marginBottom: spacing.md },
-  screenTitle: { ...typography.h1, color: colors.text },
-  screenSubtitle: { ...typography.small, color: colors.textMuted, marginTop: 2 },
+  llamadasTitulo: { ...typography.h3, color: colors.text, fontFamily: fonts.semiBold, flex: 1 },
+  screenTitle: { ...typography.hero, color: colors.text, marginBottom: spacing.md },
   // Escritorio/tablet: dos columnas a pantalla completa (calendario + tareas).
   // El calendario ocupa más ancho que las tareas (aprox. 60/40): la rejilla
   // mensual se ve holgada y las tareas quedan en una columna cómoda al lado.
   // Calendario
   monthHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: spacing.lg },
   monthNav: {
-    width: 44,
-    height: 44,
-    borderRadius: radius.md,
-    borderWidth: 1,
-    borderColor: colors.border,
-    backgroundColor: colors.surfaceAlt,
+    width: 48,
+    height: 48,
     alignItems: 'center',
     justifyContent: 'center',
   },
   monthCenter: { alignItems: 'center' },
-  monthLabel: { ...typography.h3, color: colors.text },
-  monthCount: { ...typography.small, color: colors.textFaint, marginTop: 1 },
+  monthLabel: { ...typography.h2, color: colors.text },
+  monthCount: { ...typography.small, color: colors.textMuted },
   todayBtn: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 4,
     alignSelf: 'center',
     paddingHorizontal: spacing.md,
-    paddingVertical: 6,
+    height: 40,
     borderRadius: radius.full,
     borderWidth: 1,
     borderColor: colors.hairline,
-    backgroundColor: colors.primaryMuted,
     marginBottom: spacing.md,
   },
-  todayBtnText: { ...typography.small, color: colors.primary, fontFamily: fonts.semiBold },
+  todayBtnText: { ...typography.body, color: colors.text, fontFamily: fonts.semiBold },
   weekHead: { flexDirection: 'row', marginBottom: 6 },
   weekHeadCell: {
     flex: 1,
     textAlign: 'center',
     ...typography.small,
-    color: colors.textFaint,
-    fontSize: 11,
+    color: colors.textMuted,
+    fontSize: 13,
     fontFamily: fonts.semiBold,
   },
   grid: { flexDirection: 'row', flexWrap: 'wrap' },
-  cell: { width: `${100 / 7}%`, aspectRatio: 1.3, padding: 2 },
-  cellInner: {
-    flex: 1,
-    borderRadius: radius.sm,
-    borderWidth: 1,
-    borderColor: 'transparent',
-    backgroundColor: colors.surface,
-    alignItems: 'center',
-    paddingTop: 4,
-  },
-  cellToday: { borderColor: colors.border },
-  cellSel: { borderColor: colors.primary, backgroundColor: colors.primaryMuted },
-  cellNum: { ...typography.small, color: colors.text, fontFamily: fonts.medium, fontSize: 13 },
-  cellNumToday: { color: colors.primaryBright, fontFamily: fonts.heading },
-  cellNumSel: { color: colors.primaryBright },
-  dots: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 3, marginTop: 2 },
-  dot: { width: 5, height: 5, borderRadius: 2.5 },
+  cell: { width: `${100 / 7}%`, height: 58, alignItems: 'center' },
+  // Números sueltos y un círculo en el elegido, como en la semana de Hoy.
+  cellInner: { alignItems: 'center' },
+  cellCirculo: { width: 42, height: 42, borderRadius: 21, alignItems: 'center', justifyContent: 'center' },
+  cellToday: { borderWidth: 1.5, borderColor: colors.hairline },
+  cellSel: { backgroundColor: colors.primary, borderColor: colors.primary },
+  cellNum: { ...typography.h3, color: colors.text, fontFamily: fonts.medium },
+  cellNumToday: { fontFamily: fonts.semiBold },
+  cellNumSel: { color: colors.onPrimary, fontFamily: fonts.semiBold },
+  dots: { flexDirection: 'row', justifyContent: 'center', gap: 3, height: 6, marginTop: 2 },
+  dot: { width: 6, height: 6, borderRadius: 3 },
   selectedHead: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -978,59 +926,46 @@ const styles = StyleSheet.create({
     marginTop: spacing.lg,
     marginBottom: spacing.sm,
   },
-  selectedDate: { ...typography.h3, color: colors.text, flexShrink: 1 },
+  selectedDate: { ...typography.h2, color: colors.text, flexShrink: 1 },
   proximo: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: spacing.sm,
+    gap: spacing.md,
     paddingVertical: spacing.sm,
   },
-  proximoEtiqueta: { ...typography.small, color: colors.textFaint, fontSize: 11 },
-  proximoTexto: { ...typography.body, color: colors.text, fontFamily: fonts.semiBold },
-  proximoCuando: { ...typography.small, color: colors.textMuted, fontSize: 12 },
-  noEvents: { ...typography.small, color: colors.textFaint, marginBottom: spacing.md },
-  todayTag: { ...typography.small, color: colors.primary, fontFamily: fonts.semiBold, fontSize: 10, letterSpacing: 1 },
+  proximoEtiqueta: { ...typography.small, color: colors.textMuted },
+  proximoTexto: { ...typography.h3, color: colors.text, fontFamily: fonts.semiBold },
+  proximoCuando: { ...typography.small, color: colors.textMuted },
+  noEvents: { ...typography.body, color: colors.textMuted, marginBottom: spacing.md },
+  todayTag: { ...typography.body, color: colors.textMuted },
   event: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: spacing.sm,
-    backgroundColor: colors.surface,
-    borderWidth: 1,
-    borderColor: colors.border,
-    borderRadius: radius.md,
-    paddingRight: spacing.sm,
-    overflow: 'hidden',
+    gap: spacing.md,
+    minHeight: 64,
+    borderTopWidth: 1,
+    borderTopColor: colors.hairlineFaint,
   },
-  eventBar: { width: 4, alignSelf: 'stretch' },
-  eventIcon: {
-    width: 34,
-    height: 34,
-    borderRadius: 17,
-    borderWidth: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: colors.surfaceAlt,
-    marginVertical: spacing.sm,
-  },
-  eventTitle: { ...typography.body, color: colors.text, fontFamily: fonts.medium },
+  eventIcon: { width: 28, alignItems: 'center' },
+  eventTitle: { ...typography.h3, color: colors.text, fontFamily: fonts.semiBold },
   eventSub: { ...typography.small, color: colors.textMuted, marginTop: 1 },
   legend: {
     flexDirection: 'row',
     flexWrap: 'wrap',
     gap: spacing.md,
     marginTop: spacing.lg,
-    paddingTop: spacing.md,
+    paddingTop: spacing.lg,
     borderTopWidth: 1,
-    borderTopColor: colors.border,
+    borderTopColor: colors.hairlineFaint,
   },
   legendItem: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   legendDot: { width: 8, height: 8, borderRadius: 4 },
-  legendText: { ...typography.small, color: colors.textMuted, fontSize: 12 },
+  legendText: { ...typography.small, color: colors.textMuted },
   objetivos: {
     marginTop: spacing.lg,
-    paddingTop: spacing.md,
+    paddingTop: spacing.lg,
     borderTopWidth: 1,
-    borderTopColor: colors.border,
+    borderTopColor: colors.hairlineFaint,
   },
   objetivosCabecera: {
     flexDirection: 'row',
@@ -1038,38 +973,38 @@ const styles = StyleSheet.create({
     gap: spacing.sm,
     paddingVertical: spacing.xs,
   },
-  objetivosTitulo: { ...typography.h3, color: colors.text, flexShrink: 1, flexGrow: 1 },
-  objetivosPista: { ...typography.small, color: colors.textFaint, flexShrink: 0 },
+  objetivosTitulo: { ...typography.h2, color: colors.text, flexShrink: 1, flexGrow: 1 },
+  objetivosPista: { ...typography.body, color: colors.textMuted, flexShrink: 0 },
 
   // Tareas
   addRow: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.sm,
-    backgroundColor: colors.surface,
     borderWidth: 1,
     borderColor: colors.hairline,
-    borderRadius: radius.md,
+    borderRadius: radius.full,
     paddingHorizontal: spacing.md,
     paddingVertical: 4,
     marginBottom: spacing.md,
     minHeight: 52,
   },
-  addInput: { flex: 1, color: colors.text, fontSize: 15, fontFamily: fonts.body, paddingVertical: spacing.sm },
-  addBtn: { backgroundColor: colors.primaryMuted, borderRadius: radius.sm, paddingHorizontal: spacing.md, paddingVertical: 6 },
-  addBtnText: { ...typography.small, color: colors.primary, fontFamily: fonts.semiBold },
+  addInput: { flex: 1, minWidth: 0, color: colors.text, fontSize: 16, fontFamily: fonts.body, paddingVertical: spacing.sm },
+  addBtn: { backgroundColor: colors.primary, borderRadius: radius.full, paddingHorizontal: spacing.md, paddingVertical: 8, marginRight: -spacing.sm },
+  addBtnText: { ...typography.small, color: colors.onPrimary, fontFamily: fonts.semiBold },
   row: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: spacing.sm,
+    gap: spacing.md,
+    minHeight: 58,
     paddingVertical: spacing.sm,
     borderBottomWidth: 1,
-    borderBottomColor: colors.border,
+    borderBottomColor: colors.hairlineFaint,
   },
   check: {
-    width: 24,
-    height: 24,
-    borderRadius: 12,
+    width: 28,
+    height: 28,
+    borderRadius: 14,
     borderWidth: 1.5,
     borderColor: colors.hairline,
     alignItems: 'center',
@@ -1077,17 +1012,14 @@ const styles = StyleSheet.create({
   },
   checkDone: { backgroundColor: colors.primary, borderColor: colors.primary },
   rowBody: { flex: 1, paddingVertical: 2 },
-  rowTitle: { ...typography.body, color: colors.text },
+  rowTitle: { ...typography.h3, color: colors.text, fontFamily: fonts.medium },
   rowTitleDone: { color: colors.textFaint, textDecorationLine: 'line-through' },
-  rowNotes: { ...typography.small, color: colors.textFaint, marginTop: 1 },
-  flagBtn: { padding: 4 },
+  rowNotes: { ...typography.small, color: colors.textMuted, marginTop: 1 },
+  flagBtn: { padding: 6 },
   goalCard: {
-    backgroundColor: colors.surface,
-    borderWidth: 1,
-    borderColor: colors.border,
-    borderRadius: radius.lg,
-    padding: spacing.lg,
-    marginBottom: spacing.sm,
+    paddingVertical: spacing.lg,
+    borderTopWidth: 1,
+    borderTopColor: colors.hairlineFaint,
   },
   goalHead: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: spacing.sm },
   goalTitle: { ...typography.h3, color: colors.text, flex: 1 },
@@ -1106,30 +1038,18 @@ const styles = StyleSheet.create({
   reachedText: { ...typography.small, color: colors.onPrimary, fontSize: 11, fontFamily: fonts.semiBold },
   goalControls: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: spacing.md },
   goalStep: {
-    width: 40,
-    height: 40,
-    borderRadius: radius.md,
-    borderWidth: 1,
-    borderColor: colors.border,
-    backgroundColor: colors.surfaceAlt,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  goalStepHint: { ...typography.small, color: colors.textFaint },
-  empty: { alignItems: 'center', paddingVertical: spacing.xl, gap: spacing.sm },
-  emptyIcon: {
-    width: 64,
-    height: 64,
-    borderRadius: 32,
-    backgroundColor: colors.primaryMuted,
+    width: 46,
+    height: 46,
+    borderRadius: 23,
     borderWidth: 1,
     borderColor: colors.hairline,
     alignItems: 'center',
     justifyContent: 'center',
-    marginBottom: spacing.xs,
   },
-  emptyTitle: { ...typography.h3, color: colors.text, textAlign: 'center' },
-  emptySub: { ...typography.small, color: colors.textMuted, textAlign: 'center', maxWidth: 320, lineHeight: 19 },
+  goalStepHint: { ...typography.small, color: colors.textMuted },
+  empty: { paddingVertical: spacing.sm, gap: spacing.xs },
+  emptyTitle: { ...typography.h3, color: colors.text },
+  emptySub: { ...typography.body, color: colors.textMuted },
   // Mover tarea a otro día
   moveMonthRow: {
     flexDirection: 'row',
@@ -1138,12 +1058,8 @@ const styles = StyleSheet.create({
     marginBottom: spacing.sm,
   },
   moveNav: {
-    width: 38,
-    height: 38,
-    borderRadius: radius.sm,
-    borderWidth: 1,
-    borderColor: colors.border,
-    backgroundColor: colors.surfaceAlt,
+    width: 46,
+    height: 46,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -1155,25 +1071,25 @@ const styles = StyleSheet.create({
   moveCellInner: {
     width: '100%',
     height: '100%',
-    borderRadius: radius.sm,
+    borderRadius: radius.full,
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 1,
     borderColor: 'transparent',
   },
-  moveCellToday: { borderColor: colors.border, backgroundColor: colors.surfaceAlt },
+  moveCellToday: { borderColor: colors.hairline },
   moveCellCurrent: { backgroundColor: colors.primary, borderColor: colors.primary },
-  moveCellText: { ...typography.small, color: colors.text, fontFamily: fonts.medium },
+  moveCellText: { ...typography.body, color: colors.text, fontFamily: fonts.medium },
   moveCellTextOn: { color: colors.onPrimary, fontFamily: fonts.semiBold },
   moveQuickRow: { flexDirection: 'row', gap: spacing.sm, marginTop: spacing.md },
   moveQuick: {
     flex: 1,
     alignItems: 'center',
-    paddingVertical: spacing.sm,
-    borderRadius: radius.sm,
+    minHeight: 48,
+    justifyContent: 'center',
+    borderRadius: radius.full,
     borderWidth: 1,
     borderColor: colors.hairline,
-    backgroundColor: colors.primaryMuted,
   },
-  moveQuickText: { ...typography.small, color: colors.primary, fontFamily: fonts.semiBold },
+  moveQuickText: { ...typography.body, color: colors.text, fontFamily: fonts.semiBold },
 });

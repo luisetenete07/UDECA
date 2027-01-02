@@ -108,7 +108,7 @@ export function PlanDelAlumno({
 
       {siguiente ? (
         <View style={styles.siguiente}>
-          <Ionicons name={modoDe(siguiente) === 'entreno' ? 'barbell' : 'call'} size={14} color={colors.success} />
+          <Ionicons name={modoDe(siguiente) === 'entreno' ? 'barbell' : 'call'} size={18} color={colors.success} />
           <Text style={styles.siguienteTexto}>
             {modoDe(siguiente) === 'entreno'
               ? frase`Entreno en directo: ${diaLargo(siguiente.inicio)} · ${horaCorta(siguiente.inicio)}`
@@ -121,7 +121,7 @@ export function PlanDelAlumno({
         <Text style={styles.enlaceTexto}>
           {ajustes.planes.length === 0 ? 'Crear planes' : 'Editar planes y horarios'}
         </Text>
-        <Ionicons name="chevron-forward" size={14} color={colors.primary} />
+        <Ionicons name="chevron-forward" size={18} color={colors.textMuted} />
       </Pressable>
     </CollapsibleCard>
   );
@@ -137,19 +137,13 @@ function Dato({ valor, texto }: { valor: string; texto: string }) {
 }
 
 const styles = StyleSheet.create({
-  muted: { ...typography.small, color: colors.textMuted },
-  datos: { flexDirection: 'row', gap: spacing.sm, marginTop: spacing.md },
-  dato: {
-    flex: 1,
-    paddingVertical: spacing.sm,
-    paddingHorizontal: spacing.md,
-    borderRadius: 10,
-    backgroundColor: colors.surfaceAlt,
-  },
-  datoValor: { ...typography.body, color: colors.text, fontFamily: fonts.heading, ...tabularNums },
-  datoTexto: { ...typography.small, color: colors.textMuted, fontSize: 12 },
+  muted: { ...typography.body, color: colors.textMuted },
+  datos: { flexDirection: 'row', gap: spacing.lg, marginTop: spacing.lg },
+  dato: { flex: 1 },
+  datoValor: { ...typography.h1, color: colors.text, ...tabularNums },
+  datoTexto: { ...typography.small, color: colors.textMuted },
   siguiente: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: spacing.md },
-  siguienteTexto: { ...typography.small, color: colors.text, fontFamily: fonts.semiBold },
-  enlace: { flexDirection: 'row', alignItems: 'center', gap: 2, marginTop: spacing.md, alignSelf: 'flex-start' },
-  enlaceTexto: { ...typography.small, color: colors.primary, fontFamily: fonts.semiBold },
+  siguienteTexto: { ...typography.body, flex: 1, color: colors.text, fontFamily: fonts.semiBold },
+  enlace: { flexDirection: 'row', alignItems: 'center', gap: 4, minHeight: 48, marginTop: spacing.sm, alignSelf: 'flex-start' },
+  enlaceTexto: { ...typography.body, color: colors.text, fontFamily: fonts.semiBold },
 });

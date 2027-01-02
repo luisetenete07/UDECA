@@ -43,7 +43,6 @@ import {
   MEASURE_SHORT,
   MUSCLE_GROUPS,
   type ExerciseMeasure,
-  type MuscleGroup,
 } from '../../../lib/types';
 
 export default function ExerciseEditorScreen() {
@@ -486,7 +485,7 @@ export default function ExerciseEditorScreen() {
             </Text>
           </View>
           {musculos.length > 0 ? (
-            <Text style={styles.vistaMusculos} numberOfLines={1}>
+            <Text style={styles.vistaMusculos} numberOfLines={2}>
               {frase`Trabaja ${musculos.join(' · ')}`}
             </Text>
           ) : null}
@@ -507,7 +506,6 @@ export default function ExerciseEditorScreen() {
       {/* DÓNDE VA: categoría y, dentro, su subgrupo. */}
       <Card style={styles.seccion}>
         <View style={styles.seccionCab}>
-          <Ionicons name="albums-outline" size={16} color={colors.primary} />
           <Text style={styles.seccionTitulo}>Dónde va</Text>
           <View style={{ flex: 1 }} />
           <Pressable onPress={() => setEditCats((v) => !v)} hitSlop={6}>
@@ -613,7 +611,6 @@ export default function ExerciseEditorScreen() {
           al lado no hay que imaginar qué casillas verá el alumno. */}
       <Card style={styles.seccion}>
         <View style={styles.seccionCab}>
-          <Ionicons name="create-outline" size={16} color={colors.primary} />
           <Text style={styles.seccionTitulo}>Cómo se anota</Text>
           <View style={{ flex: 1 }} />
           {/* A qué se aplica: lo dice el propio botón, y al tocarlo salen las
@@ -653,14 +650,14 @@ export default function ExerciseEditorScreen() {
                 key={m}
                 onPress={() => (subgroup && !medidaPropia ? aplicarMedidaAlGrupo(m) : setMeasure(m))}
                 disabled={aplicandoGrupo}
-                style={[styles.medida, activa && styles.medidaActiva]}
+                style={styles.medida}
                 accessibilityRole="radio"
                 accessibilityState={{ selected: activa }}
               >
                 <Ionicons
                   name={ICONO_DE_MEDIDA[m]}
-                  size={18}
-                  color={activa ? colors.primaryBright : colors.textMuted}
+                  size={24}
+                  color={activa ? colors.text : colors.textMuted}
                 />
                 <View style={{ flex: 1, minWidth: 0 }}>
                   <Text style={[styles.medidaTexto, activa && styles.medidaTextoActiva]}>
@@ -668,7 +665,11 @@ export default function ExerciseEditorScreen() {
                   </Text>
                   <Text style={styles.medidaEjemplo}>{EJEMPLO_DE_MEDIDA[m]}</Text>
                 </View>
-                {activa ? <Ionicons name="checkmark-circle" size={18} color={colors.primary} /> : null}
+                <Ionicons
+                  name={activa ? 'checkmark-circle' : 'ellipse-outline'}
+                  size={28}
+                  color={activa ? colors.primary : colors.textFaint}
+                />
               </Pressable>
             );
           })}
@@ -678,7 +679,6 @@ export default function ExerciseEditorScreen() {
       {/* TÉCNICA: el vídeo (con su comprobación al momento) y la explicación. */}
       <Card style={styles.seccion}>
         <View style={styles.seccionCab}>
-          <Ionicons name="videocam-outline" size={16} color={colors.primary} />
           <Text style={styles.seccionTitulo}>Técnica</Text>
         </View>
         <TextField
@@ -824,7 +824,7 @@ export default function ExerciseEditorScreen() {
               <Pressable
                 key={String(o.soloEste)}
                 onPress={() => elegirAlcance(o.soloEste)}
-                style={[styles.medida, activa && styles.medidaActiva]}
+                style={styles.medida}
                 accessibilityRole="radio"
                 accessibilityState={{ selected: activa }}
               >
@@ -833,7 +833,11 @@ export default function ExerciseEditorScreen() {
                   <Text style={[styles.medidaTexto, activa && styles.medidaTextoActiva]}>{o.titulo}</Text>
                   <Text style={styles.medidaEjemplo}>{o.detalle}</Text>
                 </View>
-                {activa ? <Ionicons name="checkmark-circle" size={18} color={colors.primary} /> : null}
+                <Ionicons
+                  name={activa ? 'checkmark-circle' : 'ellipse-outline'}
+                  size={28}
+                  color={activa ? colors.primary : colors.textFaint}
+                />
               </Pressable>
             );
           })}
@@ -857,12 +861,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.md,
-    padding: spacing.sm + 2,
     marginBottom: spacing.lg,
-    borderRadius: radius.lg,
-    borderWidth: 1,
-    borderColor: colors.border,
-    backgroundColor: colors.surface,
   },
   // 16:9, la forma de un vídeo.
   vistaMedia: {
@@ -883,37 +882,33 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  vistaSinVideo: { ...typography.small, color: colors.textFaint, fontSize: 10 },
+  vistaSinVideo: { ...typography.small, color: colors.textFaint, fontSize: 12 },
   vistaFilo: { position: 'absolute', left: 0, right: 0, bottom: 0, height: 3 },
   vistaTexto: { flex: 1, minWidth: 0, gap: 3 },
-  vistaNombre: { ...typography.h3, color: colors.text },
+  vistaNombre: { ...typography.h2, color: colors.text },
   vistaNombreVacio: { color: colors.textFaint },
   vistaMetaFila: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   vistaPunto: { width: 8, height: 8, borderRadius: 4 },
   vistaMeta: { ...typography.small, color: colors.textMuted, flexShrink: 1 },
-  vistaMusculos: { ...typography.small, color: colors.textFaint, fontSize: 12 },
-  seccion: { marginBottom: spacing.md },
+  vistaMusculos: { ...typography.small, color: colors.textMuted },
+  seccion: { marginBottom: spacing.lg },
   seccionCab: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, marginBottom: spacing.sm },
-  seccionTitulo: { ...typography.body, color: colors.text, fontFamily: fonts.semiBold },
-  medidas: { gap: spacing.xs },
+  seccionTitulo: { ...typography.h2, color: colors.text },
+  medidas: {},
   medida: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: spacing.sm + 2,
-    paddingVertical: spacing.sm,
-    paddingHorizontal: spacing.md,
-    borderRadius: radius.md,
-    borderWidth: 1,
-    borderColor: colors.border,
-    backgroundColor: colors.surfaceAlt,
+    gap: spacing.md,
+    minHeight: 64,
+    borderTopWidth: 1,
+    borderTopColor: colors.hairlineFaint,
   },
-  medidaActiva: { borderColor: colors.hairline, backgroundColor: colors.primaryMuted },
-  medidaTexto: { ...typography.body, color: colors.text },
-  medidaTextoActiva: { fontFamily: fonts.semiBold, color: colors.primaryBright },
-  medidaEjemplo: { ...typography.small, color: colors.textFaint, fontSize: 12 },
+  medidaTexto: { ...typography.h3, color: colors.textMuted, fontFamily: fonts.medium },
+  medidaTextoActiva: { fontFamily: fonts.semiBold, color: colors.text },
+  medidaEjemplo: { ...typography.small, color: colors.textMuted },
   videoEstado: { flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: spacing.xs },
   videoEstadoTexto: { ...typography.small, color: colors.textMuted, flex: 1 },
-  videoQuitar: { ...typography.small, color: colors.textFaint },
+  videoQuitar: { ...typography.body, color: colors.textMuted },
   borrarEnlace: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -923,17 +918,16 @@ const styles = StyleSheet.create({
     marginBottom: spacing.xl,
     paddingVertical: spacing.sm,
   },
-  borrarEnlaceTexto: { ...typography.small, color: colors.textFaint },
+  borrarEnlaceTexto: { ...typography.body, color: colors.textMuted },
   label: fieldLabel,
-  catEdit: { ...typography.small, color: colors.primary, fontFamily: fonts.semiBold },
+  catEdit: { ...typography.body, color: colors.text, fontFamily: fonts.semiBold },
   alcanceBoton: { flexDirection: 'row', alignItems: 'center', gap: 3, flexShrink: 1 },
   addCatRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, marginBottom: spacing.md },
   addCatInput: {
     flex: 1,
-    minHeight: 44,
-    backgroundColor: colors.surfaceAlt,
+    minHeight: 50,
     borderWidth: 1,
-    borderColor: colors.border,
+    borderColor: colors.hairline,
     borderRadius: radius.md,
     paddingHorizontal: spacing.md,
     color: colors.text,
@@ -953,10 +947,9 @@ const styles = StyleSheet.create({
   addCatText: { ...typography.small, color: colors.primary, fontFamily: fonts.semiBold },
   textarea: { height: 100, textAlignVertical: 'top' },
   measureHint: {
-    ...typography.small,
+    ...typography.body,
     color: colors.textMuted,
     marginBottom: spacing.sm,
-    lineHeight: 18,
   },
   error: { ...typography.small, color: colors.danger, marginBottom: spacing.sm },
 });

@@ -1,7 +1,8 @@
-import React, { useCallback, useMemo, useState } from 'react';
-import { useFocusEffect, useRouter } from 'expo-router';
-import { Pressable, StyleSheet, Switch, TextInput, View } from 'react-native';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
+import { Pressable, StyleSheet, TextInput, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+import { Interruptor } from '../../components/Interruptor';
 import { Text } from '../../components/Texto';
 import { Card } from '../../components/Card';
 import { Button } from '../../components/Button';
@@ -9,6 +10,7 @@ import { Chip, ChipRow } from '../../components/Chip';
 import { Dialogo } from '../../components/Dialogo';
 import { Segmented } from '../../components/Segmented';
 import { TextField } from '../../components/TextField';
+import { Atras } from '../../components/Atras';
 import { Avatar } from '../../components/Avatar';
 import { ScreenContainer } from '../../components/ScreenContainer';
 import { ListSkeleton } from '../../components/Skeleton';
@@ -99,6 +101,14 @@ export default function LlamadasDelCoach() {
   // o cambiando ('nueva' si es nueva) y la que se va a cancelar.
   const [grupales, setGrupales] = useState<LlamadaGrupal[]>([]);
   const [editandoGrupal, setEditandoGrupal] = useState<LlamadaGrupal | 'nueva' | null>(null);
+  // Desde el "+" se llega con el editor ya abierto. Se quita de la dirección
+  // para que al volver a entrar no salga solo.
+  const { grupal } = useLocalSearchParams<{ grupal?: string }>();
+  useEffect(() => {
+    if (grupal !== 'nueva') return;
+    setEditandoGrupal('nueva');
+    router.setParams({ grupal: undefined });
+  }, [grupal, router]);
   const [guardandoGrupal, setGuardandoGrupal] = useState(false);
   const [grupalABorrar, setGrupalABorrar] = useState<LlamadaGrupal | null>(null);
 
@@ -332,10 +342,13 @@ export default function LlamadasDelCoach() {
   );
 
   return (
-    <ScreenContainer maxWidth={720}>
-      <Pressable onPress={() => router.push('/(trainer)/agenda')} style={styles.atras} hitSlop={8}>
-        <Ionicons name="chevron-back" size={22} color={colors.text} />
-      </Pressable>
+    // Guardar, siempre a la vista en cuanto cambia algo: estaba al final de una
+    // pantalla muy larga y se podía salir sin guardar.
+    <ScreenContainer
+      maxWidth={720}
+      pie={cambiado ? <Button title="Guardar cambios" onPress={guardar} loading={guardando} /> : undefined}
+    >
+      <Atras a="/(trainer)/dashboard" />
       <Text style={styles.titulo}>Llamadas</Text>
       <Text style={styles.subtitulo}>
         Grupales con todos tus alumnos a la vez, o 1:1 en tus huecos libres. Todas te salen en el calendario.
@@ -344,7 +357,6 @@ export default function LlamadasDelCoach() {
       {/* GRUPALES: con todos a la vez, fijadas en su inicio los días que elija. */}
       <Card style={styles.seccion}>
         <View style={styles.cab}>
-          <Ionicons name="people-outline" size={16} color={colors.primary} />
           <Text style={styles.seccionTitulo}>Llamadas grupales</Text>
         </View>
         <Text style={styles.ayuda}>
@@ -400,11 +412,9 @@ export default function LlamadasDelCoach() {
                 : 'Apagadas: tus alumnos no pueden reservar.'}
             </Text>
           </View>
-          <Switch
+          <Interruptor
             value={a.activas}
             onValueChange={(v) => cambia({ activas: v })}
-            trackColor={{ true: colors.primary, false: colors.surfaceAlt }}
-            thumbColor={colors.white}
           />
         </View>
       </Card>
@@ -412,7 +422,6 @@ export default function LlamadasDelCoach() {
       {/* LO RESERVADO: lo que se viene a mirar casi siempre. */}
       <Card style={styles.seccion}>
         <View style={styles.cab}>
-          <Ionicons name="call-outline" size={16} color={colors.success} />
           <Text style={styles.seccionTitulo}>Próximas reservas</Text>
         </View>
         {lasProximas.length === 0 ? (
@@ -422,7 +431,7 @@ export default function LlamadasDelCoach() {
             const plan = planDe(l.clientId);
             return (
               <View key={l.id} style={styles.llamada}>
-                <Avatar name={nombreDe(l.clientId)} size={34} />
+                <Avatar name={nombreDe(l.clientId)} size={44} />
                 <View style={{ flex: 1, minWidth: 0 }}>
                   <Text style={styles.llamadaNombre} numberOfLines={1}>
                     {nombreDe(l.clientId)}
@@ -436,7 +445,7 @@ export default function LlamadasDelCoach() {
                   <View style={styles.modo}>
                     <Ionicons
                       name={loReservado(l).icono}
-                      size={12}
+                      size={15}
                       color={modoDe(l) === 'entreno' ? colors.primaryBright : colors.textMuted}
                     />
                     <Text style={[styles.modoTexto, modoDe(l) === 'entreno' && { color: colors.primaryBright }]}>
@@ -456,7 +465,6 @@ export default function LlamadasDelCoach() {
       {/* CUÁNDO: franjas por día de la semana, en su hora. */}
       <Card style={styles.seccion}>
         <View style={styles.cab}>
-          <Ionicons name="time-outline" size={16} color={colors.primary} />
           <Text style={styles.seccionTitulo}>Cuándo estás disponible</Text>
         </View>
         <Text style={styles.ayuda}>
@@ -486,7 +494,7 @@ export default function LlamadasDelCoach() {
                   hitSlop={8}
                   style={styles.anadirFranja}
                 >
-                  <Ionicons name={anadiendo === dia ? 'close' : 'add'} size={16} color={colors.primary} />
+                  <Ionicons name={anadiendo === dia ? 'close' : 'add'} size={20} color={colors.primary} />
                   <Text style={styles.anadirTexto}>{anadiendo === dia ? 'Cerrar' : 'Franja'}</Text>
                 </Pressable>
               </View>
@@ -533,7 +541,7 @@ export default function LlamadasDelCoach() {
           );
         })}
         <Pressable onPress={copiarLunesALaborables} hitSlop={6} style={styles.copiar}>
-          <Ionicons name="copy-outline" size={14} color={colors.primary} />
+          <Ionicons name="copy-outline" size={18} color={colors.primary} />
           <Text style={styles.anadirTexto}>Copiar el lunes de martes a viernes</Text>
         </Pressable>
       </Card>
@@ -541,7 +549,6 @@ export default function LlamadasDelCoach() {
       {/* CADA RESERVA: cuánto dura cada cosa, el margen y hasta cuándo se cancela. */}
       <Card style={styles.seccion}>
         <View style={styles.cab}>
-          <Ionicons name="hourglass-outline" size={16} color={colors.primary} />
           <Text style={styles.seccionTitulo}>Cada reserva</Text>
         </View>
         <Text style={styles.etiqueta}>Una llamada dura</Text>
@@ -583,7 +590,6 @@ export default function LlamadasDelCoach() {
       {/* CÓMO: La app no hace la llamada; dice por dónde va. */}
       <Card style={styles.seccion}>
         <View style={styles.cab}>
-          <Ionicons name="chatbubbles-outline" size={16} color={colors.primary} />
           <Text style={styles.seccionTitulo}>Cómo es la llamada</Text>
         </View>
         <Segmented
@@ -618,7 +624,6 @@ export default function LlamadasDelCoach() {
       {/* PLANES: lo que incluye cada uno, por prioridad. */}
       <Card style={styles.seccion}>
         <View style={styles.cab}>
-          <Ionicons name="ribbon-outline" size={16} color={colors.primary} />
           <Text style={styles.seccionTitulo}>Planes de tus alumnos</Text>
         </View>
         <Text style={styles.ayuda}>
@@ -638,7 +643,7 @@ export default function LlamadasDelCoach() {
                 style={styles.planNombre}
               />
               <Pressable onPress={() => moverPlan(i, i - 1)} disabled={i === 0} hitSlop={6} style={styles.planBtn}>
-                <Ionicons name="chevron-up" size={17} color={i === 0 ? colors.textFaint : colors.text} />
+                <Ionicons name="chevron-up" size={22} color={i === 0 ? colors.textFaint : colors.text} />
               </Pressable>
               <Pressable
                 onPress={() => moverPlan(i, i + 1)}
@@ -648,12 +653,12 @@ export default function LlamadasDelCoach() {
               >
                 <Ionicons
                   name="chevron-down"
-                  size={17}
+                  size={22}
                   color={i === a.planes.length - 1 ? colors.textFaint : colors.text}
                 />
               </Pressable>
               <Pressable onPress={() => setPlanABorrar(p)} hitSlop={6} style={styles.planBtn}>
-                <Ionicons name="trash-outline" size={16} color={colors.textFaint} />
+                <Ionicons name="trash-outline" size={20} color={colors.textFaint} />
               </Pressable>
             </View>
             <Text style={styles.planAlumnos}>
@@ -678,21 +683,19 @@ export default function LlamadasDelCoach() {
             </ChipRow>
             <View style={[styles.fila, { marginTop: spacing.sm }]}>
               <Text style={[styles.planVip, { flex: 1 }]}>Incluye las clases VIP de tus cursos</Text>
-              <Switch
+              <Interruptor
                 value={p.vip}
                 onValueChange={(v) => cambiaPlan(p.id, { vip: v })}
-                trackColor={{ true: colors.primary, false: colors.surfaceAlt }}
-                thumbColor={colors.white}
               />
             </View>
           </View>
         ))}
         <Pressable onPress={nuevoPlan} style={styles.nuevoPlan} hitSlop={6}>
-          <Ionicons name="add-circle-outline" size={18} color={colors.primary} />
+          <Ionicons name="add-circle-outline" size={24} color={colors.primary} />
           <Text style={styles.anadirTexto}>Nuevo plan</Text>
         </Pressable>
         {/* Los que no tienen plan: casi siempre, nada o una llamada de bienvenida. */}
-        <View style={[styles.plan, styles.sinPlan]}>
+        <View style={styles.plan}>
           <Text style={styles.planNombreFijo}>Sin plan</Text>
           <Contador
             etiqueta="Llamadas al mes"
@@ -714,11 +717,7 @@ export default function LlamadasDelCoach() {
         </View>
       </Card>
 
-      {cambiado ? (
-        <Button title="Guardar cambios" onPress={guardar} loading={guardando} style={styles.guardar} />
-      ) : (
-        <View style={{ height: spacing.xl }} />
-      )}
+      <View style={{ height: spacing.xl }} />
 
       <Dialogo
         visible={!!aCancelar}
@@ -811,151 +810,128 @@ function Contador({
 }
 
 const styles = StyleSheet.create({
-  atras: {
-    alignSelf: 'flex-start',
-    width: 40,
-    height: 40,
-    borderRadius: 20,
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: colors.surfaceAlt,
-    borderWidth: 1,
-    borderColor: colors.border,
-    marginBottom: spacing.sm,
-  },
-  titulo: { ...typography.h1, color: colors.text },
-  subtitulo: { ...typography.small, color: colors.textMuted, marginTop: 2, marginBottom: spacing.md, lineHeight: 18 },
-  seccion: { marginBottom: spacing.md },
+  titulo: { ...typography.hero, color: colors.text },
+  subtitulo: { ...typography.body, color: colors.textMuted, marginTop: 2, marginBottom: spacing.lg },
+  seccion: { marginBottom: spacing.lg },
   cab: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, marginBottom: spacing.xs },
-  seccionTitulo: { ...typography.body, color: colors.text, fontFamily: fonts.semiBold },
-  ayuda: { ...typography.small, color: colors.textMuted, lineHeight: 18 },
+  seccionTitulo: { ...typography.h2, color: colors.text },
+  ayuda: { ...typography.body, color: colors.textMuted },
   fila: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   etiqueta: {
-    ...typography.small,
-    color: colors.textMuted,
+    ...typography.body,
+    color: colors.text,
     fontFamily: fonts.semiBold,
-    marginTop: spacing.md,
-    marginBottom: spacing.xs,
+    marginTop: spacing.lg,
+    marginBottom: spacing.sm,
   },
   llamada: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: spacing.sm + 2,
-    paddingVertical: spacing.sm,
+    gap: spacing.md,
+    paddingVertical: spacing.md,
     borderTopWidth: 1,
-    borderTopColor: colors.border,
+    borderTopColor: colors.hairlineFaint,
   },
-  llamadaNombre: { ...typography.body, color: colors.text, fontFamily: fonts.semiBold },
-  llamadaPlan: { ...typography.small, color: colors.primaryBright, fontSize: 11 },
+  llamadaNombre: { ...typography.h3, color: colors.text, fontFamily: fonts.semiBold },
+  llamadaPlan: { ...typography.small, color: colors.textMuted },
   llamadaHora: { ...typography.small, color: colors.textMuted, marginTop: 1 },
   modo: { flexDirection: 'row', alignItems: 'center', gap: 4, marginTop: 2 },
-  modoTexto: { ...typography.small, color: colors.textMuted, fontFamily: fonts.semiBold, fontSize: 12 },
-  cancelar: { ...typography.small, color: colors.textFaint },
-  cambiar: { ...typography.small, color: colors.primary, fontFamily: fonts.semiBold },
+  modoTexto: { ...typography.small, color: colors.textMuted, fontFamily: fonts.semiBold },
+  cancelar: { ...typography.body, color: colors.textMuted },
+  cambiar: { ...typography.body, color: colors.text, fontFamily: fonts.semiBold },
   bloque: {
-    ...typography.small,
-    color: colors.textMuted,
-    fontFamily: fonts.semiBold,
-    textTransform: 'uppercase',
-    letterSpacing: 0.8,
-    marginTop: spacing.sm,
-    marginBottom: spacing.sm,
+    ...typography.h1,
+    color: colors.text,
+    marginTop: spacing.lg,
+    marginBottom: spacing.md,
   },
   grupalDia: {
-    width: 44,
-    paddingVertical: 4,
-    borderRadius: radius.md,
+    width: 48,
     alignItems: 'center',
-    backgroundColor: colors.primaryMuted,
   },
-  grupalDiaSemana: { ...typography.small, color: colors.primaryBright, fontSize: 11, textTransform: 'uppercase' },
-  grupalDiaNumero: { ...typography.h3, color: colors.text, ...tabularNums },
-  grupalFijada: { ...typography.small, color: colors.textFaint, fontSize: 12, marginTop: 2 },
+  grupalDiaSemana: { ...typography.small, color: colors.textMuted },
+  grupalDiaNumero: { ...typography.h1, color: colors.text, ...tabularNums },
+  grupalFijada: { ...typography.small, color: colors.textMuted, marginTop: 2 },
   grupalFijadaYa: { color: colors.success },
   grupalAcciones: { alignItems: 'flex-end', gap: spacing.sm },
-  dia: { paddingVertical: spacing.sm, borderTopWidth: 1, borderTopColor: colors.border },
+  dia: { minHeight: 58, justifyContent: 'center', paddingVertical: spacing.sm, borderTopWidth: 1, borderTopColor: colors.hairlineFaint },
   diaCab: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   diaInicial: {
-    width: 26,
-    height: 26,
-    borderRadius: 13,
+    width: 32,
+    height: 32,
+    borderRadius: 16,
+    borderWidth: 1,
+    borderColor: colors.hairlineFaint,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: colors.surfaceAlt,
   },
-  diaInicialSi: { backgroundColor: colors.primaryMuted },
-  diaInicialTexto: { ...typography.small, color: colors.textFaint, fontFamily: fonts.heading, fontSize: 12 },
-  diaInicialTextoSi: { color: colors.primaryBright },
-  diaNombre: { ...typography.body, color: colors.text, flex: 1 },
+  // Con franjas, lleno: los días que trabaja se ven sin leer.
+  diaInicialSi: { backgroundColor: colors.primary, borderColor: colors.primary },
+  diaInicialTexto: { ...typography.small, color: colors.textMuted, fontFamily: fonts.semiBold },
+  diaInicialTextoSi: { color: colors.onPrimary },
+  diaNombre: { ...typography.h3, color: colors.text, fontFamily: fonts.medium, flex: 1 },
   diaNombreVacio: { color: colors.textMuted },
-  anadirFranja: { flexDirection: 'row', alignItems: 'center', gap: 3 },
-  anadirTexto: { ...typography.small, color: colors.primary, fontFamily: fonts.semiBold },
-  franjas: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.xs, marginTop: spacing.sm, marginLeft: 34 },
-  nuevaFranja: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, marginTop: spacing.sm, marginLeft: 34 },
+  anadirFranja: { flexDirection: 'row', alignItems: 'center', gap: 4, minHeight: 40 },
+  anadirTexto: { ...typography.body, color: colors.text, fontFamily: fonts.semiBold },
+  franjas: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.xs, marginTop: spacing.sm, marginLeft: 40 },
+  nuevaFranja: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, marginTop: spacing.sm, marginLeft: 40 },
   hora: {
-    width: 64,
-    minHeight: 40,
+    width: 72,
+    minHeight: 50,
     borderRadius: radius.md,
     borderWidth: 1,
-    borderColor: colors.border,
-    backgroundColor: colors.surfaceAlt,
+    borderColor: colors.hairline,
     color: colors.text,
     textAlign: 'center',
-    fontSize: 15,
+    fontSize: 17,
     ...tabularNums,
   },
   guion: { ...typography.small, color: colors.textMuted },
-  copiar: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: spacing.md },
+  copiar: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, minHeight: 48, marginTop: spacing.sm },
   plan: {
     marginTop: spacing.md,
-    padding: spacing.md,
-    borderRadius: radius.md,
-    borderWidth: 1,
-    borderColor: colors.border,
-    backgroundColor: colors.surfaceAlt,
+    paddingVertical: spacing.lg,
+    borderTopWidth: 1,
+    borderTopColor: colors.hairlineFaint,
   },
-  sinPlan: { backgroundColor: 'transparent', borderStyle: 'dashed' },
   planCab: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs },
   prioridad: {
-    width: 24,
-    height: 24,
-    borderRadius: 12,
+    width: 30,
+    height: 30,
+    borderRadius: 15,
     alignItems: 'center',
     justifyContent: 'center',
     backgroundColor: colors.primary,
   },
-  prioridadTexto: { ...typography.small, color: colors.onPrimary, fontFamily: fonts.heading, fontSize: 12 },
+  prioridadTexto: { ...typography.small, color: colors.onPrimary, fontFamily: fonts.heading },
   planNombre: {
     flex: 1,
     minWidth: 0,
-    ...typography.body,
+    ...typography.h2,
     color: colors.text,
-    fontFamily: fonts.semiBold,
     paddingVertical: 4,
     paddingHorizontal: spacing.xs,
   },
-  planNombreFijo: { ...typography.body, color: colors.text, fontFamily: fonts.semiBold },
-  planBtn: { padding: 4 },
-  planAlumnos: { ...typography.small, color: colors.textFaint, fontSize: 12, marginLeft: 32 },
-  planVip: { ...typography.small, color: colors.text },
-  nuevoPlan: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: spacing.md },
+  planNombreFijo: { ...typography.h2, color: colors.text },
+  planBtn: { padding: 8 },
+  planAlumnos: { ...typography.small, color: colors.textMuted, marginLeft: 38 },
+  planVip: { ...typography.body, color: colors.text },
+  nuevoPlan: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, minHeight: 52, marginTop: spacing.sm },
   contadorBtn: {
-    width: 32,
-    height: 32,
-    borderRadius: 16,
+    width: 46,
+    height: 46,
+    borderRadius: 23,
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 1,
-    borderColor: colors.border,
-    backgroundColor: colors.surface,
+    borderColor: colors.hairline,
   },
   contadorValor: {
-    ...typography.body,
+    ...typography.h2,
     color: colors.text,
     fontFamily: fonts.heading,
-    minWidth: 24,
+    minWidth: 36,
     textAlign: 'center',
     ...tabularNums,
   },
-  guardar: { marginTop: spacing.sm, marginBottom: spacing.xl },
 });

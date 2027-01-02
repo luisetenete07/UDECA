@@ -53,7 +53,7 @@ export function Dialogo({
   cancelar?: string;
   /**
    * 'peligro' (por defecto): icono y botón en rojo, para lo que borra o
-   * sustituye. 'normal': en dorado, para lo que no hace daño (compartir un
+   * sustituye. 'normal': en blanco, para lo que no hace daño (compartir un
    * código, buscar uno). Un botón rojo para "Enviar" asusta sin motivo.
    */
   tono?: 'peligro' | 'normal';

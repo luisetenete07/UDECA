@@ -3,7 +3,7 @@ import { useFocusEffect, useRouter } from 'expo-router';
 import { Image, Pressable, StyleSheet, View } from 'react-native';
 import { Text } from '../../../components/Texto';
 import { Ionicons } from '@expo/vector-icons';
-import { Button } from '../../../components/Button';
+import { BotonRedondo } from '../../../components/BotonRedondo';
 import { Card } from '../../../components/Card';
 import { EmptyState } from '../../../components/EmptyState';
 import { LoadingScreen } from '../../../components/LoadingScreen';
@@ -15,7 +15,7 @@ import { ListSkeleton } from '../../../components/Skeleton';
 import { useAuth } from '../../../lib/auth-context';
 import { getCoursesForTrainer, updateCourse } from '../../../lib/firestore/courses';
 import { leccionesContables } from '../../../lib/courseProgress';
-import { colors, fonts, radius, spacing, typography } from '../../../lib/theme';
+import { colors, radius, spacing, typography } from '../../../lib/theme';
 import type { Course } from '../../../lib/types';
 
 export default function TrainerCoursesScreen() {
@@ -74,9 +74,8 @@ export default function TrainerCoursesScreen() {
     >
       <ScreenHeader
         title="Cursos"
-        subtitle={courses.length === 1 ? '1 curso' : `${courses.length} cursos`}
         actions={
-          <Button title="+ Nuevo" onPress={() => router.push('/(trainer)/courses/new')} />
+          <BotonRedondo relleno etiqueta="Nuevo curso" onPress={() => router.push('/(trainer)/courses/new')} />
         }
       />
 
@@ -114,25 +113,22 @@ export default function TrainerCoursesScreen() {
                     {course.title}
                   </Text>
                   <View style={styles.metaFila}>
-                    {/* Solo las lecciones. Con el distintivo al lado no cabían
-                        las dos cifras y "2 secciones · 5 l…" se cortaba; las
-                        secciones se ven al abrir el curso, que es cuando
-                        importan. Es además lo mismo que ve el alumno. */}
+                    <View style={[styles.punto, course.published && styles.puntoOn]} />
+                    <Text style={styles.courseMeta}>{course.published ? 'Publicado' : 'Borrador'}</Text>
+                  </View>
+                  <View>
+                    {/* Solo las lecciones: las secciones se ven al abrir el
+                        curso. Es además lo mismo que ve el alumno. */}
                     <Text style={styles.courseMeta} numberOfLines={1}>
                       {leccionesContables(course).length}{' '}
                       {leccionesContables(course).length === 1 ? 'lección' : 'lecciones'}
                     </Text>
-                    <View style={[styles.badge, course.published ? styles.badgeOn : styles.badgeOff]}>
-                      <Text style={[styles.badgeText, course.published && styles.badgeTextOn]}>
-                        {course.published ? 'Publicado' : 'Borrador'}
-                      </Text>
-                    </View>
                   </View>
                 </View>
                 {/* Asa para reordenar: mantener pulsado aquí y mover. Va
                     aparte porque tocar la tarjeta abre el curso. */}
                 <View {...asa} style={styles.dragHandle}>
-                  <Ionicons name="reorder-three" size={20} color={colors.textFaint} />
+                  <Ionicons name="reorder-three" size={26} color={colors.textMuted} />
                 </View>
               </Card>
             </Pressable>
@@ -146,36 +142,24 @@ export default function TrainerCoursesScreen() {
 const styles = StyleSheet.create({
   cardDragging: { borderColor: colors.hairline },
   dragHandle: { padding: spacing.xs },
-  card: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, marginBottom: spacing.sm },
+  card: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, paddingBottom: spacing.lg },
   cardIcon: {
-    width: 44,
-    height: 44,
-    borderRadius: radius.md,
-    backgroundColor: colors.primaryMuted,
+    width: 112,
+    height: 64,
+    borderRadius: radius.sm,
+    backgroundColor: colors.surfaceAlt,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  cover: { width: 68, height: 44, borderRadius: radius.sm },
+  cover: { width: 112, height: 64, borderRadius: radius.sm },
   courseTitle: { ...typography.h3, color: colors.text },
-  courseMeta: { ...typography.small, color: colors.textMuted, flexShrink: 1 },
+  courseMeta: { ...typography.body, color: colors.textMuted, flexShrink: 1 },
   metaFila: {
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'space-between',
-    // Que el distintivo baje solo si no cabe al lado del recuento, en vez de
-    // dejar "5 lec…" a su izquierda.
-    flexWrap: 'wrap',
-    gap: spacing.sm,
-    marginTop: 4,
+    columnGap: spacing.sm,
   },
-  badge: {
-    paddingHorizontal: spacing.sm,
-    paddingVertical: 3,
-    borderRadius: radius.full,
-    borderWidth: 1,
-  },
-  badgeOn: { borderColor: colors.primary, backgroundColor: colors.primaryMuted },
-  badgeOff: { borderColor: colors.border, backgroundColor: colors.surfaceAlt },
-  badgeText: { ...typography.small, color: colors.textMuted, fontFamily: fonts.semiBold, fontSize: 11 },
-  badgeTextOn: { color: colors.primary },
+  // Publicado, punto lleno; borrador, hueco.
+  punto: { width: 9, height: 9, borderRadius: 5, borderWidth: 1.5, borderColor: colors.textMuted },
+  puntoOn: { backgroundColor: colors.success, borderColor: colors.success },
 });

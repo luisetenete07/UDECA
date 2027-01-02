@@ -289,13 +289,12 @@ const styles = StyleSheet.create({
   wrap: { gap: spacing.sm },
   head: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.sm },
   label: {
-    ...typography.label,
+    ...typography.body,
     color: colors.textMuted,
-    textTransform: 'uppercase',
   },
   title: { ...typography.h2, color: colors.text, marginTop: 2 },
-  subtitle: { ...typography.small, color: colors.textMuted },
-  empty: { ...typography.small, color: colors.textFaint, marginTop: spacing.xs },
+  subtitle: { ...typography.body, color: colors.textMuted },
+  empty: { ...typography.body, color: colors.textMuted, marginTop: spacing.xs },
   pill: {
     paddingHorizontal: spacing.sm + 2,
     paddingVertical: 4,
@@ -313,10 +312,6 @@ const styles = StyleSheet.create({
 
   alert: {
     flexDirection: 'row',
-    borderRadius: radius.md,
-    borderWidth: 1,
-    borderColor: colors.border,
-    backgroundColor: colors.surfaceAlt,
     overflow: 'hidden',
   },
   alertBar: { width: 3 },
@@ -339,7 +334,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
     borderBottomWidth: 1,
-    borderBottomColor: colors.border,
+    borderBottomColor: colors.hairlineFaint,
   },
   masALaDerecha: { position: 'absolute', right: 0, top: 0, bottom: 0, width: 22 },
   totalCol: { width: ANCHO_TOTAL, alignItems: 'flex-end' },
@@ -376,7 +371,7 @@ const styles = StyleSheet.create({
 
   intensity: {
     borderTopWidth: 1,
-    borderTopColor: colors.border,
+    borderTopColor: colors.hairlineFaint,
     paddingTop: spacing.sm,
     gap: spacing.xs,
   },
@@ -393,7 +388,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
     borderTopWidth: 1,
-    borderTopColor: colors.border,
+    borderTopColor: colors.hairlineFaint,
     paddingTop: spacing.sm,
     marginTop: 2,
   },

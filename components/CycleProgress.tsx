@@ -4,7 +4,7 @@ import { StyleSheet, View } from 'react-native';
 import { Text } from './Texto';
 import type { TrainingCycle, WorkoutLog } from '../lib/types';
 import { isLogInCycle } from '../lib/cycleStats';
-import { fonts, colors, radius, spacing, typography } from '../lib/theme';
+import { fonts, colors, spacing, typography } from '../lib/theme';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
@@ -142,12 +142,12 @@ const styles = StyleSheet.create({
   header: { marginBottom: spacing.md },
   weekBig: { ...typography.h2, color: colors.text },
   weekOf: { ...typography.h3, color: colors.textMuted, fontFamily: fonts.medium },
-  hint: { ...typography.small, color: colors.textMuted, marginTop: 2 },
+  hint: { ...typography.body, color: colors.textMuted, marginTop: 2 },
   weekdayRow: { flexDirection: 'row', alignItems: 'center', marginBottom: spacing.xs },
   monthGutter: { width: 30 },
   monthGutterText: {
     width: 30,
-    fontSize: 10,
+    fontSize: 11,
     color: colors.textFaint,
     fontFamily: fonts.semiBold,
     textTransform: 'uppercase',
@@ -155,26 +155,25 @@ const styles = StyleSheet.create({
   weekdayLabel: {
     flex: 1,
     textAlign: 'center',
-    fontSize: 10,
-    color: colors.textFaint,
+    fontSize: 12,
+    color: colors.textMuted,
     fontFamily: fonts.semiBold,
   },
   weekRow: { flexDirection: 'row', alignItems: 'center', marginBottom: 4 },
   cellWrap: { flex: 1, alignItems: 'center' },
   cell: {
-    width: 30,
-    height: 30,
-    borderRadius: radius.sm,
+    width: 34,
+    height: 34,
+    borderRadius: 17,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: colors.surfaceAlt,
     borderWidth: 1,
-    borderColor: colors.border,
+    borderColor: 'transparent',
   },
   cellOut: { backgroundColor: 'transparent', borderColor: 'transparent' },
   cellTrained: { backgroundColor: colors.primary, borderColor: colors.primary },
-  cellToday: { borderColor: colors.primaryBright },
-  cellText: { fontSize: 12, color: colors.textMuted, fontFamily: fonts.medium },
+  cellToday: { borderColor: colors.text },
+  cellText: { fontSize: 14, color: colors.textMuted, fontFamily: fonts.medium },
   cellTextOut: { color: colors.textFaint, opacity: 0.5 },
   cellTextTrained: { color: colors.onPrimary, fontFamily: fonts.heading },
   legend: {
@@ -183,6 +182,6 @@ const styles = StyleSheet.create({
     gap: spacing.xs,
     marginTop: spacing.sm,
   },
-  dot: { width: 12, height: 12, borderRadius: 4 },
-  legendText: { fontSize: 11, color: colors.textMuted, fontFamily: fonts.medium },
+  dot: { width: 12, height: 12, borderRadius: 6 },
+  legendText: { fontSize: 13, color: colors.textMuted, fontFamily: fonts.medium },
 });

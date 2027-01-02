@@ -11,7 +11,7 @@ import { colors, fonts, radius, spacing, typography } from '../lib/theme';
  * El "+" del menú: un círculo blanco en el centro, que es donde llega el
  * pulgar. En el ordenador, una pastilla más en la columna de la izquierda.
  */
-export function BotonDeApuntar() {
+export function BotonDeApuntar({ texto = 'Apuntar' }: { texto?: string }) {
   const { sidebar } = useLayout();
   return (
     <View style={sidebar ? styles.sitioLateral : styles.sitio}>
@@ -20,10 +20,10 @@ export function BotonDeApuntar() {
         style={({ pressed }) => [sidebar ? styles.pastilla : styles.circulo, pressed && { opacity: 0.8 }]}
         hitSlop={6}
         accessibilityRole="button"
-        accessibilityLabel={t('Apuntar')}
+        accessibilityLabel={t(texto)}
       >
         <Ionicons name="add" size={sidebar ? 22 : 30} color={colors.onPrimary} />
-        {sidebar ? <Text style={styles.texto}>Apuntar</Text> : null}
+        {sidebar ? <Text style={styles.texto}>{texto}</Text> : null}
       </Pressable>
     </View>
   );

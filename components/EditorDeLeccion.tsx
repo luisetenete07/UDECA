@@ -5,6 +5,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { Button } from './Button';
 import { DragList } from './DragList';
 import { MiniaturaCurso } from './MiniaturaCurso';
+import { Interruptor } from './Interruptor';
 import { Opciones } from './Opciones';
 import { TextField } from './TextField';
 import { colors, fieldLabel, fonts, radius, spacing, typography } from '../lib/theme';
@@ -135,7 +136,7 @@ function CamposDeContenido({
       >
         <Ionicons
           name={contenido.vip === true ? 'lock-closed' : 'people-outline'}
-          size={16}
+          size={22}
           color={contenido.vip === true ? colors.primaryBright : colors.textMuted}
         />
         <View style={{ flex: 1 }}>
@@ -150,9 +151,11 @@ function CamposDeContenido({
             </Text>
           ) : null}
         </View>
-        <View style={[styles.vipInterruptor, contenido.vip === true && styles.vipInterruptorOn]}>
-          <View style={[styles.vipBola, contenido.vip === true && styles.vipBolaOn]} />
-        </View>
+        <Interruptor
+          value={contenido.vip === true}
+          onValueChange={(v) => onCambiar({ vip: v ? true : undefined })}
+          etiqueta="Solo alumnos VIP"
+        />
       </Pressable>
 
       <Opciones
@@ -241,8 +244,8 @@ function CamposDeContenido({
         accessibilityRole="button"
         accessibilityState={{ expanded: material }}
       >
-        <Ionicons name={material ? 'chevron-down' : 'chevron-forward'} size={16} color={colors.textMuted} />
-        <Ionicons name="attach-outline" size={15} color={colors.primary} />
+        <Ionicons name={material ? 'chevron-down' : 'chevron-forward'} size={20} color={colors.textMuted} />
+        <Ionicons name="attach-outline" size={20} color={colors.primary} />
         <Text style={styles.tituloMaterial}>Material complementario</Text>
         {!material ? (
           <Text style={styles.pistaMinis}>
@@ -386,7 +389,7 @@ export function EditorDeLeccion({
         />
         <View style={{ flex: 1 }} />
         <Pressable onPress={onQuitar} hitSlop={8}>
-          <Ionicons name="close" size={16} color={colors.danger} />
+          <Ionicons name="close" size={24} color={colors.textMuted} />
         </Pressable>
       </View>
 
@@ -421,7 +424,7 @@ export function EditorDeLeccion({
       <Pressable onPress={() => setAbiertas((v) => !v)} style={styles.filaMinis} hitSlop={6}>
         <Ionicons
           name={abiertas ? 'chevron-down' : 'chevron-forward'}
-          size={16}
+          size={20}
           color={colors.textMuted}
         />
         <Text style={styles.tituloMinis}>
@@ -462,7 +465,7 @@ export function EditorDeLeccion({
                   />
                   <View style={{ flex: 1 }} />
                   <Pressable onPress={() => onMiniQuitar(mini.id)} hitSlop={8}>
-                    <Ionicons name="close" size={15} color={colors.danger} />
+                    <Ionicons name="close" size={22} color={colors.textMuted} />
                   </Pressable>
                 </View>
                 <TextField
@@ -492,12 +495,13 @@ export function EditorDeLeccion({
 }
 
 const styles = StyleSheet.create({
+  // Sin caja: una raya arriba separa una lección de la siguiente.
   bloque: {
-    borderWidth: 1,
-    borderColor: colors.border,
-    borderRadius: radius.md,
-    padding: spacing.md,
-    backgroundColor: colors.surfaceAlt,
+    borderTopWidth: 1,
+    borderTopColor: colors.hairlineFaint,
+    paddingTop: spacing.lg,
+    paddingBottom: spacing.md,
+    backgroundColor: colors.background,
   },
   cabecera: {
     flexDirection: 'row',
@@ -506,48 +510,32 @@ const styles = StyleSheet.create({
     marginBottom: spacing.sm,
   },
   asa: { paddingVertical: 2, paddingRight: 2 },
-  numero: { ...typography.label, color: colors.primary },
-  numeroMini: { ...typography.label, color: colors.textMuted, fontSize: 11 },
+  numero: { ...typography.h3, color: colors.text },
+  numeroMini: { ...typography.body, color: colors.textMuted },
   casilla: {
-    ...typography.label,
-    color: colors.primary,
+    ...typography.body,
+    color: colors.text,
     fontFamily: fonts.semiBold,
-    width: 64,
-    paddingVertical: 4,
+    width: 68,
+    height: 40,
     paddingHorizontal: spacing.sm,
     borderRadius: radius.sm,
     borderWidth: 1,
     borderColor: colors.border,
-    backgroundColor: colors.surface,
+    backgroundColor: colors.surfaceAlt,
     textAlign: 'center',
   },
-  casillaPequena: { fontSize: 11, width: 56, paddingVertical: 2, color: colors.textMuted },
-  pista: { ...typography.small, color: colors.textFaint, marginBottom: spacing.sm },
+  casillaPequena: { width: 60, height: 36, color: colors.textMuted },
+  pista: { ...typography.small, color: colors.textMuted, marginBottom: spacing.sm },
   filaVip: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.sm,
     paddingVertical: spacing.sm,
-    paddingHorizontal: spacing.sm,
-    borderRadius: radius.sm,
-    backgroundColor: colors.surface,
     marginBottom: spacing.sm,
   },
-  vipTitulo: { ...typography.small, color: colors.text, fontFamily: fonts.semiBold },
-  vipPista: { ...typography.small, color: colors.textFaint, fontSize: 11, marginTop: 1, lineHeight: 15 },
-  vipInterruptor: {
-    width: 38,
-    height: 22,
-    borderRadius: radius.full,
-    backgroundColor: colors.surfaceAlt,
-    borderWidth: 1,
-    borderColor: colors.border,
-    justifyContent: 'center',
-    paddingHorizontal: 2,
-  },
-  vipInterruptorOn: { backgroundColor: colors.primaryMuted, borderColor: colors.hairline },
-  vipBola: { width: 16, height: 16, borderRadius: 8, backgroundColor: colors.textFaint },
-  vipBolaOn: { backgroundColor: colors.primary, alignSelf: 'flex-end' },
+  vipTitulo: { ...typography.body, color: colors.text, fontFamily: fonts.semiBold },
+  vipPista: { ...typography.small, color: colors.textMuted, marginTop: 1 },
   filaMiniatura: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -555,51 +543,45 @@ const styles = StyleSheet.create({
     marginTop: spacing.sm,
     marginBottom: spacing.sm,
   },
-  enlaceMiniatura: { ...typography.small, color: colors.primaryBright, fontFamily: fonts.semiBold },
+  enlaceMiniatura: { ...typography.body, color: colors.text, fontFamily: fonts.semiBold },
   enlaceQuitar: { color: colors.danger },
   accionesMiniatura: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.md },
-  pistaMiniatura: { ...typography.small, color: colors.textFaint, fontSize: 11 },
+  pistaMiniatura: { ...typography.small, color: colors.textMuted },
   filaMinis: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.xs,
-    paddingVertical: spacing.sm,
+    minHeight: 52,
     borderTopWidth: 1,
-    borderTopColor: colors.border,
+    borderTopColor: colors.hairlineFaint,
   },
-  tituloMinis: { ...typography.small, color: colors.text, fontFamily: fonts.semiBold },
+  tituloMinis: { ...typography.body, color: colors.text, fontFamily: fonts.semiBold },
   filaMaterial: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.xs,
-    paddingVertical: spacing.sm,
+    minHeight: 52,
     borderTopWidth: 1,
-    borderTopColor: colors.border,
+    borderTopColor: colors.hairlineFaint,
   },
-  tituloMaterial: { ...typography.small, color: colors.text, fontFamily: fonts.semiBold },
-  zonaMaterial: { paddingTop: spacing.xs },
+  tituloMaterial: { ...typography.body, color: colors.text, fontFamily: fonts.semiBold },
+  zonaMaterial: { paddingTop: spacing.xs, paddingBottom: spacing.md },
   rotuloPdf: { ...fieldLabel },
   zonaArchivo: { marginTop: spacing.sm, gap: spacing.xs },
   archivo: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: spacing.sm,
-    padding: spacing.sm,
-    borderRadius: radius.sm,
-    borderWidth: 1,
-    borderColor: colors.hairline,
-    backgroundColor: colors.surface,
+    gap: spacing.md,
+    minHeight: 56,
+    borderTopWidth: 1,
+    borderBottomWidth: 1,
+    borderColor: colors.hairlineFaint,
   },
-  archivoNombre: { ...typography.small, color: colors.text, fontFamily: fonts.semiBold },
+  archivoNombre: { ...typography.body, color: colors.text, fontFamily: fonts.semiBold },
   errorPdf: { ...typography.small, color: colors.danger },
   pistaMinis: { ...typography.small, color: colors.textFaint, flex: 1 },
-  zonaMinis: { paddingLeft: spacing.sm, borderLeftWidth: 1, borderLeftColor: colors.border },
-  mini: {
-    borderWidth: 1,
-    borderColor: colors.border,
-    borderRadius: radius.sm,
-    padding: spacing.sm,
-    backgroundColor: colors.surface,
-  },
-  miniArrastrando: { borderColor: colors.hairline },
+  // La raya de la izquierda dice de qué lección cuelgan.
+  zonaMinis: { paddingLeft: spacing.md, borderLeftWidth: 1, borderLeftColor: colors.hairline },
+  mini: { paddingVertical: spacing.sm, backgroundColor: colors.background },
+  miniArrastrando: { backgroundColor: colors.surfaceAlt },
 });

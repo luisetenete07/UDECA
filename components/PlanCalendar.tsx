@@ -6,7 +6,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { ProgressBar } from './ProgressBar';
 import { bandasDelPlan, planCalendar, planSummary, type CalendarWeek, nombreDeCiclo } from '../lib/cyclePlan';
 import { diaMes } from '../lib/fechas';
-import { colors, fonts, radius, spacing, typography } from '../lib/theme';
+import { colors, fonts, spacing, typography } from '../lib/theme';
 import type { TrainingCycle, WorkoutLog } from '../lib/types';
 
 const WEEKDAYS = ['L', 'M', 'X', 'J', 'V', 'S', 'D'];
@@ -102,9 +102,10 @@ export function PlanCalendar({
                     <Text
                       style={[
                         styles.celdaTexto,
-                        (b.pasadas[i] && b.hechas[i]) || i === b.actual
+                        // En la de ahora, blanco sobre negro; oscuro solo encima del blanco.
+                        b.pasadas[i] && b.hechas[i]
                           ? styles.celdaTextoFuerte
-                          : null,
+                          : i === b.actual && styles.celdaTextoHoy,
                       ]}
                     >
                       {b.desde + i}
@@ -209,42 +210,42 @@ const styles = StyleSheet.create({
   head: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.sm, marginBottom: spacing.sm },
   weekBig: { ...typography.h2, color: colors.text },
   weekOf: { ...typography.h3, color: colors.textMuted, fontFamily: fonts.medium },
-  headHint: { ...typography.small, color: colors.textMuted, marginTop: 2 },
+  headHint: { ...typography.body, color: colors.textMuted, marginTop: 2 },
   adherenceBox: { alignItems: 'flex-end' },
-  adherencePct: { ...typography.h3, color: colors.primaryBright },
-  adherenceLabel: { ...typography.small, color: colors.textFaint, fontSize: 11 },
+  adherencePct: { ...typography.h2, color: colors.text },
+  adherenceLabel: { ...typography.small, color: colors.textMuted },
   bandas: { marginBottom: spacing.md, gap: spacing.sm },
   banda: { gap: 5 },
   bandaCabecera: { flexDirection: 'row', alignItems: 'baseline', gap: spacing.sm },
   bandaNombre: {
-    ...typography.small,
-    color: colors.primaryBright,
+    ...typography.body,
+    color: colors.text,
     fontFamily: fonts.semiBold,
     flex: 1,
   },
-  bandaSemanas: { ...typography.small, color: colors.textFaint, fontSize: 11 },
-  bandaCeldas: { flexDirection: 'row', flexWrap: 'wrap', gap: 4 },
+  bandaSemanas: { ...typography.small, color: colors.textMuted },
+  bandaCeldas: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
   celda: {
-    width: 26,
-    height: 26,
-    borderRadius: radius.sm,
+    width: 34,
+    height: 34,
+    borderRadius: 17,
     borderWidth: 1,
-    borderColor: colors.border,
-    backgroundColor: colors.surfaceAlt,
+    borderColor: colors.hairlineFaint,
     alignItems: 'center',
     justifyContent: 'center',
   },
   celdaHecha: { backgroundColor: colors.primary, borderColor: colors.primary },
   // Una semana pasada sin cumplir no se pinta de rojo: no es un error, es un
   // dato. En rojo, un plan normal parecería un desastre.
-  celdaFallada: { backgroundColor: colors.surface, borderColor: colors.borderStrong },
+  celdaFallada: { backgroundColor: colors.surfaceAlt, borderColor: colors.surfaceAlt },
   celdaDescarga: { borderColor: colors.primaryBright, borderStyle: 'dashed' },
-  celdaHoy: { borderColor: colors.accent, borderWidth: 2 },
-  celdaTexto: { fontSize: 10, color: colors.textFaint, fontFamily: fonts.medium },
+  celdaHoy: { borderColor: colors.text, borderWidth: 2 },
+  celdaTexto: { fontSize: 13, color: colors.textMuted, fontFamily: fonts.medium },
+  celdaTextoHoy: { color: colors.text },
   celdaTextoFuerte: { color: colors.onPrimary },
   leyenda: { flexDirection: 'row', alignItems: 'center', gap: 5, marginTop: 2 },
   celdaLeyenda: { width: 12, height: 12 },
-  leyendaTexto: { fontSize: 10, color: colors.textFaint, marginRight: spacing.sm },
+  leyendaTexto: { fontSize: 13, color: colors.textMuted, marginRight: spacing.sm },
   blockHead: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -254,51 +255,49 @@ const styles = StyleSheet.create({
     marginBottom: spacing.xs,
   },
   blockName: {
-    ...typography.label,
-    color: colors.primaryBright,
-    textTransform: 'uppercase',
+    ...typography.h3,
+    color: colors.text,
     flex: 1,
   },
-  blockWeeks: { ...typography.small, color: colors.textFaint, fontSize: 11 },
+  blockWeeks: { ...typography.small, color: colors.textMuted },
   weekRow: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.sm,
     paddingVertical: spacing.sm,
-    paddingRight: spacing.sm,
-    borderRadius: radius.md,
   },
-  weekRowNow: { backgroundColor: colors.primaryMuted },
+  // La semana de ahora se reconoce por el número en blanco y la raya llena.
+  weekRowNow: {},
   band: { width: 3, alignSelf: 'stretch', borderRadius: 2, backgroundColor: colors.primary },
   bandDeload: { backgroundColor: colors.textMuted },
   bandPast: { opacity: 0.45 },
-  weekLabelBox: { width: 46 },
-  weekNum: { ...typography.small, color: colors.textMuted, fontFamily: fonts.semiBold },
-  weekNumNow: { color: colors.primaryBright },
-  weekDates: { fontSize: 10, color: colors.textFaint, fontFamily: fonts.medium },
+  weekLabelBox: { width: 50 },
+  weekNum: { ...typography.body, color: colors.textMuted, fontFamily: fonts.semiBold },
+  weekNumNow: { color: colors.text },
+  weekDates: { fontSize: 12, color: colors.textMuted, fontFamily: fonts.medium },
   daysRow: { flexDirection: 'row', flex: 1, gap: 2 },
   dayCell: { flex: 1, alignItems: 'center', gap: 2 },
   dayDot: {
-    width: 16,
-    height: 16,
-    borderRadius: radius.sm,
+    width: 18,
+    height: 18,
+    borderRadius: 9,
     backgroundColor: colors.surfaceAlt,
     borderWidth: 1,
     borderColor: colors.border,
   },
   dayDotDone: { backgroundColor: colors.primary, borderColor: colors.primary },
   dayDotDeload: { backgroundColor: colors.textMuted, borderColor: colors.textMuted },
-  dayLetter: { fontSize: 9, color: colors.textFaint, fontFamily: fonts.medium },
+  dayLetter: { fontSize: 11, color: colors.textFaint, fontFamily: fonts.medium },
   countBox: { width: 46, alignItems: 'flex-end' },
-  count: { ...typography.small, color: colors.textMuted, fontFamily: fonts.semiBold },
-  countOk: { color: colors.primaryBright },
+  count: { ...typography.body, color: colors.textMuted, fontFamily: fonts.semiBold },
+  countOk: { color: colors.text },
   countTarget: { color: colors.textFaint, fontFamily: fonts.medium },
-  deloadTag: { fontSize: 9, color: colors.textFaint, fontFamily: fonts.medium },
+  deloadTag: { fontSize: 11, color: colors.textFaint, fontFamily: fonts.medium },
   moreRow: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.xs,
     marginTop: spacing.sm,
   },
-  moreText: { ...typography.small, color: colors.textFaint },
+  moreText: { ...typography.body, color: colors.text },
 });

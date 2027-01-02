@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { frase } from '../../../lib/idioma';
 import { useFocusEffect, useRouter } from 'expo-router';
-import { Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { Platform, Pressable, StyleSheet, View } from 'react-native';
 import { Text } from '../../../components/Texto';
 import { Ionicons } from '@expo/vector-icons';
 import { Avatar } from '../../../components/Avatar';
@@ -137,7 +137,7 @@ export default function ClientsScreen() {
   if (loading) {
     return (
       <ScreenContainer>
-        <ScreenHeader title="Tus clientes" subtitle="Cargando tu grupo..." />
+        <ScreenHeader title="Alumnos" subtitle="Cargando tu grupo..." />
         <ListSkeleton rows={6} />
     </ScreenContainer>
     );
@@ -146,7 +146,7 @@ export default function ClientsScreen() {
   if (error) {
     return (
       <ScreenContainer>
-        <Text style={styles.title}>Tus clientes</Text>
+        <Text style={styles.title}>Alumnos</Text>
         <ErrorState
           title="No se pudo cargar la lista"
           subtitle={error}
@@ -181,7 +181,7 @@ export default function ClientsScreen() {
       rows
     );
     const stamp = new Date().toISOString().slice(0, 10);
-    if (!downloadCsv(`calico-clientes-${stamp}.csv`, csv)) {
+    if (!downloadCsv(`alumnos-${stamp}.csv`, csv)) {
       showToast('La exportación solo está disponible en la versión web');
     }
   };
@@ -189,14 +189,10 @@ export default function ClientsScreen() {
   return (
     <ScreenContainer refreshing={refreshing} onRefresh={onRefresh}>
       <ScreenHeader
-        title="Tus clientes"
-        subtitle={`${clients.length} alumno${clients.length === 1 ? '' : 's'} activo${
-          clients.length === 1 ? '' : 's'
-        }`}
+        title="Alumnos"
         actions={
           clients.length > 0 && Platform.OS === 'web' ? (
             <Pressable onPress={handleExportCsv} style={styles.exportBtn} hitSlop={6}>
-              <Ionicons name="download-outline" size={15} color={colors.primary} />
               <Text style={styles.exportText}>Exportar</Text>
             </Pressable>
           ) : null
@@ -205,7 +201,7 @@ export default function ClientsScreen() {
 
       {clients.length > 0 ? (
         <TextField
-          placeholder="Buscar cliente..."
+          placeholder="Buscar alumno..."
           value={search}
           onChangeText={setSearch}
           style={styles.search}
@@ -231,10 +227,8 @@ export default function ClientsScreen() {
       {clients.length === 0 ? (
         <EmptyState
           icon="people-outline"
-          title="Aún no tienes clientes"
-          subtitle="Comparte tu código de invitación para que tus alumnos se registren y aparezcan aquí automáticamente."
-          actionLabel="Ver mi código"
-          onAction={() => router.push('/(trainer)/profile')}
+          title="Aún no tienes alumnos"
+          subtitle="Cuando alguien se registre en la app te llegará su solicitud a Hoy. Al aceptarla, aparece aquí."
         />
       ) : filtered.length === 0 ? (
         <EmptyState icon="search-outline" title="Sin resultados" subtitle="Prueba con otro nombre o cambia el filtro." />
@@ -249,8 +243,8 @@ export default function ClientsScreen() {
             delayLongPress={280}
             style={styles.clientCard}
           >
-              <Avatar name={client.name} photoURL={client.photoURL} size={46} />
-              <View style={{ flex: 1 }}>
+              <Avatar name={client.name} photoURL={client.photoURL} size={54} />
+              <View style={{ flex: 1, minWidth: 0 }}>
                 <View style={styles.nombreFila}>
                   <Text style={[styles.clientName, { flexShrink: 1 }]} numberOfLines={1}>
                     {client.name}
@@ -267,7 +261,7 @@ export default function ClientsScreen() {
                 {/* El periodo de coaching, solo si tiene fecha: lo que se lee
                     es cuánto le queda, en el color de su estado. */}
                 {client.nextPaymentDate ? (
-                  <Text style={[styles.payBadgeText, styles.periodoLinea, { color: colorDelPeriodo(coachingDe(client)) }]}>
+                  <Text style={[styles.periodoLinea, { color: colorDelPeriodo(coachingDe(client)) }]}>
                     {textoDelPeriodo(coachingDe(client))}
                   </Text>
                 ) : null}
@@ -286,7 +280,7 @@ export default function ClientsScreen() {
                 style={styles.masBtn}
                 accessibilityLabel={frase`Acciones de ${client.name}`}
               >
-                <Ionicons name="ellipsis-horizontal" size={18} color={colors.textMuted} />
+                <Ionicons name="ellipsis-horizontal" size={22} color={colors.textMuted} />
               </Pressable>
           </CardButton>
           </FadeIn>
@@ -363,26 +357,21 @@ const styles = StyleSheet.create({
   exportBtn: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 4,
+    height: 44,
     paddingHorizontal: spacing.md,
-    paddingVertical: spacing.sm,
     borderRadius: radius.full,
     borderWidth: 1,
-    borderColor: colors.border,
-    backgroundColor: colors.surfaceAlt,
-    marginTop: spacing.xs,
+    borderColor: colors.hairline,
   },
-  exportText: { ...typography.small, color: colors.primary, fontFamily: fonts.semiBold, fontSize: 12 },
+  exportText: { ...typography.small, color: colors.text, fontFamily: fonts.semiBold },
   search: { marginBottom: spacing.sm },
   grupoRotulo: {
-    ...typography.label,
-    color: colors.textMuted,
-    textTransform: 'uppercase',
-    marginTop: spacing.lg,
-    marginBottom: spacing.sm,
+    ...typography.h2,
+    color: colors.text,
+    marginTop: spacing.xl,
+    marginBottom: spacing.md,
   },
-  payBadgeText: { ...typography.small, color: colors.textMuted, fontFamily: fonts.medium, fontSize: 11 },
-  periodoLinea: { marginTop: 4 },
+  periodoLinea: { ...typography.small, fontFamily: fonts.semiBold, marginTop: 2 },
   clientCard: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -391,33 +380,25 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   masBtn: {
-    width: 34,
-    height: 34,
-    borderRadius: 17,
+    width: 44,
+    height: 44,
+    marginRight: -spacing.sm,
     alignItems: 'center',
     justifyContent: 'center',
   },
   clientName: { ...typography.h3, color: colors.text },
-  clientGoal: { ...typography.small, color: colors.textMuted, marginTop: 2 },
+  clientGoal: { ...typography.body, color: colors.textMuted },
   nombreFila: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   planEtiqueta: {
     ...typography.small,
-    fontSize: 11,
-    color: colors.primary,
-    fontFamily: fonts.semiBold,
-    backgroundColor: colors.primaryMuted,
-    paddingHorizontal: 7,
-    paddingVertical: 1,
-    borderRadius: radius.full,
-    overflow: 'hidden',
+    color: colors.textMuted,
   },
   statusDot: {
     paddingHorizontal: spacing.sm,
     paddingVertical: 3,
     borderRadius: radius.full,
     borderWidth: 1,
-    borderColor: colors.warning,
-    backgroundColor: colors.dangerMuted,
+    borderColor: colors.hairline,
   },
-  statusDotText: { ...typography.small, color: colors.warning, fontFamily: fonts.semiBold, fontSize: 11 },
+  statusDotText: { ...typography.small, color: colors.textMuted, fontFamily: fonts.semiBold },
 });

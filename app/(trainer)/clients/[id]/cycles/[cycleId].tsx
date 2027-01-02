@@ -1,8 +1,8 @@
-import { t, frase } from '../../../../../lib/idioma';
+import { frase } from '../../../../../lib/idioma';
 import React, { useCallback, useState } from 'react';
 import { diaMes, diaSemanaCorto } from '../../../../../lib/fechas';
-import { Stack, useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
-import { Modal, Pressable, StyleSheet, View } from 'react-native';
+import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
+import { Pressable, StyleSheet, View } from 'react-native';
 import { Text } from '../../../../../components/Texto';
 import { Ionicons } from '@expo/vector-icons';
 import { Button } from '../../../../../components/Button';
@@ -34,7 +34,7 @@ import { buildBlockView } from '../../../../../lib/blockView';
 import { buildClientReportHtml } from '../../../../../lib/report';
 import { printReportHtml } from '../../../../../lib/printReport';
 import { Dialogo } from '../../../../../components/Dialogo';
-import { colors, fieldLabel, fonts, radius, spacing, typography } from '../../../../../lib/theme';
+import { colors, fonts, spacing, typography } from '../../../../../lib/theme';
 import {
   CYCLE_LEVEL_LABEL,
   type Routine,
@@ -164,7 +164,6 @@ export default function CycleDashboardScreen() {
   if (!cycle)
     return (
       <>
-        <Stack.Screen options={{ title: t('Ciclo') }} />
         <EmptyState title="Ciclo no encontrado" />
       </>
     );
@@ -178,7 +177,6 @@ export default function CycleDashboardScreen() {
 
   return (
     <ScreenContainer>
-      <Stack.Screen options={{ title: CYCLE_LEVEL_LABEL[cycle.level] }} />
 
       {padre ? (
         <Pressable
@@ -199,7 +197,7 @@ export default function CycleDashboardScreen() {
           <Text style={styles.statusText}>{stats.statusLabel}</Text>
         </View>
         {cycle.isDeload ? (
-          <View style={[styles.statusPill, styles.deloadPill]}>
+          <View style={[styles.statusPill]}>
             <Text style={styles.deloadText}>Descarga</Text>
           </View>
         ) : null}
@@ -516,36 +514,28 @@ const styles = StyleSheet.create({
     marginBottom: spacing.xs,
     alignSelf: 'flex-start',
   },
-  breadcrumbText: { ...typography.small, color: colors.textMuted, fontFamily: fonts.medium },
+  breadcrumbText: { ...typography.body, color: colors.textMuted, fontFamily: fonts.medium },
   headRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, marginBottom: spacing.xs },
   level: {
-    ...typography.label,
-    color: colors.primary,
-    textTransform: 'uppercase',
+    ...typography.body,
+    color: colors.textMuted,
   },
   statusPill: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 5,
-    paddingHorizontal: spacing.sm,
-    paddingVertical: 3,
-    borderRadius: radius.full,
-    borderWidth: 1,
-    borderColor: colors.border,
-    backgroundColor: colors.surfaceAlt,
   },
   statusDot: { width: 7, height: 7, borderRadius: 4, backgroundColor: colors.primary },
-  statusText: { ...typography.small, color: colors.textMuted, fontSize: 11, fontFamily: fonts.semiBold },
-  deloadPill: { borderColor: colors.hairline, backgroundColor: colors.primaryMuted },
-  deloadText: { ...typography.small, color: colors.primaryBright, fontSize: 11, fontFamily: fonts.semiBold },
-  name: { ...typography.h1, color: colors.text, fontSize: 26 },
-  dates: { ...typography.small, color: colors.textMuted, marginTop: 2 },
+  statusText: { ...typography.small, color: colors.textMuted, fontFamily: fonts.semiBold },
+  deloadText: { ...typography.small, color: colors.text, fontFamily: fonts.semiBold },
+  name: { ...typography.hero, color: colors.text },
+  dates: { ...typography.body, color: colors.textMuted, marginBottom: spacing.sm },
   tilesRow: { flexDirection: 'row', gap: spacing.sm, marginTop: spacing.md },
-  section: { marginTop: spacing.md },
-  sectionLabel: fieldLabel,
+  section: { marginTop: spacing.lg },
+  sectionLabel: { ...typography.h2, color: colors.text, marginBottom: spacing.xs },
   goalText: { ...typography.body, color: colors.text },
   notesText: { ...typography.body, color: colors.textMuted, lineHeight: 21 },
-  mutedText: { ...typography.small, color: colors.textMuted, lineHeight: 19 },
+  mutedText: { ...typography.body, color: colors.textMuted },
   exportHint: {
     ...typography.small,
     color: colors.textFaint,
@@ -558,9 +548,9 @@ const styles = StyleSheet.create({
     gap: spacing.sm,
     paddingVertical: spacing.sm,
     borderTopWidth: 1,
-    borderTopColor: colors.border,
+    borderTopColor: colors.hairlineFaint,
   },
-  logDay: { ...typography.body, color: colors.text, fontFamily: fonts.medium },
-  logMeta: { ...typography.small, color: colors.textFaint, marginTop: 1 },
+  logDay: { ...typography.h3, color: colors.text, fontFamily: fonts.medium },
+  logMeta: { ...typography.small, color: colors.textMuted, marginTop: 1 },
   actions: { flexDirection: 'row', gap: spacing.sm, marginTop: spacing.lg },
 });

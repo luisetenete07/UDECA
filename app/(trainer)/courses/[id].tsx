@@ -1,8 +1,9 @@
 import React, { useEffect, useState } from 'react';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { Image, Pressable, StyleSheet, Switch, View } from 'react-native';
+import { Image, Pressable, StyleSheet, View } from 'react-native';
 import { Text } from '../../../components/Texto';
 import { Ionicons } from '@expo/vector-icons';
+import { Interruptor } from '../../../components/Interruptor';
 import { Button } from '../../../components/Button';
 import { Card } from '../../../components/Card';
 import { DragList } from '../../../components/DragList';
@@ -226,10 +227,9 @@ export default function CourseEditorScreen() {
             Si está activo, tus alumnos podrán verlo. Déjalo desactivado como borrador.
           </Text>
         </View>
-        <Switch
+        <Interruptor
           value={published}
           onValueChange={setPublished}
-          trackColor={{ true: colors.primary, false: colors.border }}
         />
       </Card>
 
@@ -251,10 +251,10 @@ export default function CourseEditorScreen() {
                 value={section.title}
                 onChangeText={(v) => updateSectionTitle(section.id, v)}
                 placeholder="Nombre de la sección"
-                style={styles.sectionNameInput}
+                containerStyle={styles.sectionNameInput}
               />
               <Pressable onPress={() => removeSection(section.id)} style={styles.iconBtn}>
-                <Ionicons name="trash-outline" size={18} color={colors.danger} />
+                <Ionicons name="trash-outline" size={22} color={colors.textMuted} />
               </Pressable>
             </View>
 
@@ -408,7 +408,7 @@ const styles = StyleSheet.create({
     marginBottom: spacing.xl,
     paddingVertical: spacing.sm,
   },
-  borrarEnlaceTexto: { ...typography.small, color: colors.textFaint },
+  borrarEnlaceTexto: { ...typography.body, color: colors.textMuted },
   textarea: { height: 78, textAlignVertical: 'top' },
   coverPicker: { marginBottom: spacing.md },
   coverImage: { width: '100%', maxWidth: 480, aspectRatio: 16 / 9, borderRadius: radius.md, alignSelf: 'flex-start' },
@@ -421,12 +421,11 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderStyle: 'dashed',
     borderColor: colors.hairline,
-    backgroundColor: colors.surfaceAlt,
     alignItems: 'center',
     justifyContent: 'center',
     gap: spacing.xs,
   },
-  coverEmptyText: { ...typography.small, color: colors.primary, fontFamily: fonts.semiBold },
+  coverEmptyText: { ...typography.body, color: colors.primary, fontFamily: fonts.semiBold },
   sectionCoverBtn: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -434,18 +433,18 @@ const styles = StyleSheet.create({
     marginTop: spacing.sm,
   },
   sectionCoverImage: { width: 120, height: 68, borderRadius: radius.sm },
-  sectionCoverText: { ...typography.small, color: colors.primary, fontFamily: fonts.semiBold },
+  sectionCoverText: { ...typography.body, color: colors.text, fontFamily: fonts.semiBold },
   portadaAcciones: { flexDirection: 'row', gap: spacing.lg, marginTop: -spacing.xs, marginBottom: spacing.md },
-  portadaAccion: { ...typography.small, color: colors.primary, fontFamily: fonts.semiBold },
+  portadaAccion: { ...typography.body, color: colors.text, fontFamily: fonts.semiBold },
   portadaQuitar: { color: colors.danger },
   publishRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, marginBottom: spacing.lg },
-  publishTitle: { ...typography.h3, color: colors.text },
-  publishHint: { ...typography.small, color: colors.textMuted, marginTop: 2 },
-  sectionsHeader: { ...typography.h3, color: colors.text, marginBottom: spacing.sm },
+  publishTitle: { ...typography.h2, color: colors.text },
+  publishHint: { ...typography.body, color: colors.textMuted, marginTop: 2 },
+  sectionsHeader: { ...typography.h1, color: colors.text, marginBottom: spacing.sm },
   asaSeccion: { paddingRight: spacing.xs, paddingVertical: 2 },
   sectionCard: { marginBottom: spacing.md },
   sectionHeader: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
-  sectionNameInput: { flex: 1, marginBottom: 0 },
+  sectionNameInput: { flex: 1, minWidth: 0, marginBottom: 0 },
   duracionModulo: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, marginTop: spacing.sm, paddingLeft: 2 },
   duracionModuloCampo: { flex: 1, marginBottom: 0 },
   iconBtn: { padding: spacing.xs },

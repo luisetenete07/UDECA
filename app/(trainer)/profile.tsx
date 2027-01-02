@@ -3,6 +3,7 @@ import { useRouter } from 'expo-router';
 import { Alert, Platform, Pressable, Share, StyleSheet, View } from 'react-native';
 import { Text } from '../../components/Texto';
 import { Ionicons } from '@expo/vector-icons';
+import { Atras } from '../../components/Atras';
 import { Avatar } from '../../components/Avatar';
 import { Button } from '../../components/Button';
 import { Card } from '../../components/Card';
@@ -92,13 +93,7 @@ export default function TrainerProfileScreen() {
 
   return (
     <ScreenContainer>
-      <Pressable
-        onPress={() => router.push('/(trainer)/dashboard')}
-        style={styles.backBtn}
-        hitSlop={8}
-      >
-        <Ionicons name="chevron-back" size={22} color={colors.text} />
-      </Pressable>
+      <Atras a="/(trainer)/dashboard" />
 
       <View style={styles.hero}>
         <Pressable onPress={handleChangePhoto} style={styles.avatarWrap}>
@@ -124,7 +119,7 @@ export default function TrainerProfileScreen() {
       <SelectorDeIdioma />
 
       {/* Cómo entra un alumno nuevo: sin código. Se registra, la solicitud
-          llega a Inicio y se acepta desde allí. Aquí solo queda mandarle la
+          llega a Hoy y se acepta desde allí. Aquí solo queda mandarle la
           invitación. */}
       <CollapsibleCard
         id="coach-invitacion"
@@ -133,7 +128,7 @@ export default function TrainerProfileScreen() {
         defaultOpen={false}
       >
         <Text style={styles.helperText}>
-          Entra en app.udeca.app y crea su cuenta. Su solicitud te llega a Inicio y entra cuando la
+          Entra en app.udeca.app y crea su cuenta. Su solicitud te llega a Hoy y entra cuando la
           aceptas.
         </Text>
         <Button
@@ -144,7 +139,7 @@ export default function TrainerProfileScreen() {
       </CollapsibleCard>
 
       {admin ? (
-        <Card accent style={styles.section}>
+        <Card style={styles.section}>
           <View style={styles.subHeader}>
             <Text style={styles.sectionTitle}>Errores de la app</Text>
             <Pressable onPress={errorsOpen ? () => setErrorsOpen(false) : openErrors} hitSlop={8}>
@@ -197,18 +192,6 @@ export default function TrainerProfileScreen() {
 const styles = StyleSheet.create({
   borrarCuenta: { alignSelf: 'center', paddingVertical: spacing.lg },
   borrarCuentaTexto: { ...typography.small, color: colors.textFaint, textDecorationLine: 'underline' },
-  backBtn: {
-    alignSelf: 'flex-start',
-    width: 40,
-    height: 40,
-    borderRadius: 20,
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: colors.surfaceAlt,
-    borderWidth: 1,
-    borderColor: colors.border,
-    marginBottom: spacing.sm,
-  },
   hero: { alignItems: 'center', marginBottom: spacing.lg },
   avatarWrap: { marginBottom: spacing.md },
   cameraBadge: {
@@ -224,10 +207,10 @@ const styles = StyleSheet.create({
     borderWidth: 3,
     borderColor: colors.background,
   },
-  nombre: { ...typography.h2, color: colors.text, textAlign: 'center' },
-  email: { ...typography.small, color: colors.textMuted, marginTop: 2 },
+  nombre: { ...typography.h1, color: colors.text, textAlign: 'center' },
+  email: { ...typography.body, color: colors.textMuted, marginTop: 2 },
   section: { marginBottom: spacing.md },
-  sectionTitle: { ...typography.h3, color: colors.text, marginBottom: spacing.xs },
+  sectionTitle: { ...typography.h2, color: colors.text, marginBottom: spacing.xs },
   subHeader: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -236,13 +219,13 @@ const styles = StyleSheet.create({
   },
   errCard: {
     borderTopWidth: 1,
-    borderTopColor: colors.border,
+    borderTopColor: colors.hairlineFaint,
     paddingTop: spacing.sm,
     marginTop: spacing.sm,
   },
   errMsg: { ...typography.small, color: colors.text, fontFamily: fonts.semiBold },
-  errMeta: { ...typography.small, color: colors.textMuted, fontSize: 11, marginTop: 2 },
+  errMeta: { ...typography.small, color: colors.textMuted, marginTop: 2 },
   // Con "flexWrap": en pantalla estrecha los botones bajan a la línea
   // siguiente en vez de salirse o comerse los iconos de revocar y borrar.
-  helperText: { ...typography.small, color: colors.textMuted, marginBottom: spacing.md, lineHeight: 20 },
+  helperText: { ...typography.body, color: colors.textMuted, marginBottom: spacing.md },
 });

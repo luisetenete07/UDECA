@@ -4,7 +4,7 @@ import { Text } from './Texto';
 import { frase } from '../lib/idioma';
 import { diaMes } from '../lib/fechas';
 import type { Coaching } from '../lib/coaching';
-import { colors, fonts, radius, spacing, typography } from '../lib/theme';
+import { colors, fonts, spacing, typography } from '../lib/theme';
 
 /**
  * "Quedan 12 días", "Acaba hoy", "Terminó hace 3 días"...
@@ -39,13 +39,13 @@ export function colorDelPeriodo(c: Coaching): string {
 
 /**
  * El periodo, grande: la fecha de fin y lo que queda. Es lo primero que se lee
- * de la relación con un alumno, así que va en una caja propia y no como una
+ * de la relación con un alumno, así que va en grande y suelta, no como una
  * línea más de un formulario.
  */
 export function PeriodoDeCoaching({ coaching }: { coaching: Coaching }) {
   const color = colorDelPeriodo(coaching);
   return (
-    <View style={[styles.caja, { borderColor: color }]}>
+    <View style={styles.caja}>
       <Text style={styles.fecha}>
         {coaching.hasta ? frase`Hasta el ${diaMes(coaching.hasta)}` : frase`Sin fecha de fin`}
       </Text>
@@ -59,14 +59,7 @@ export function PeriodoDeCoaching({ coaching }: { coaching: Coaching }) {
 }
 
 const styles = StyleSheet.create({
-  caja: {
-    borderWidth: 1,
-    borderRadius: radius.md,
-    paddingVertical: spacing.md,
-    paddingHorizontal: spacing.md,
-    backgroundColor: colors.surfaceAlt,
-    marginBottom: spacing.md,
-  },
-  fecha: { ...typography.h2, color: colors.text },
-  dias: { ...typography.small, color: colors.textMuted, fontFamily: fonts.semiBold, marginTop: 2 },
+  caja: { marginBottom: spacing.lg },
+  fecha: { ...typography.h1, color: colors.text },
+  dias: { ...typography.body, color: colors.textMuted, fontFamily: fonts.semiBold, marginTop: 2 },
 });

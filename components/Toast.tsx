@@ -9,7 +9,7 @@ type Listener = (message: string) => void;
 let listener: Listener | null = null;
 
 /**
- * Aviso flotante dorado de confirmación ("Guardado", "Enviado"...).
+ * Aviso flotante de confirmación ("Guardado", "Enviado"...).
  * Llama a showToast(mensaje) desde cualquier pantalla; el ToastHost montado
  * en el layout raíz lo muestra 2,2 s y desaparece solo.
  */

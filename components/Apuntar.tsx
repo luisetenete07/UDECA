@@ -1,11 +1,11 @@
 import React, { useEffect, useState } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
+import { StyleSheet, View } from 'react-native';
 import { Text } from './Texto';
 import { ApuntarMarca } from './ApuntarMarca';
 import { Chip, ChipRow } from './Chip';
 import { FormularioDePeso, elegirFotoDePeso } from './FormularioDePeso';
 import { HojaDeObjetivos } from './HojaDeObjetivos';
+import { OpcionDeHoja } from './OpcionDeHoja';
 import { Sheet } from './Sheet';
 import { showToast } from './Toast';
 import { abrirApuntar, avisarDeGuardado, cerrarApuntar, useApuntar } from '../lib/apuntarStore';
@@ -14,10 +14,10 @@ import { anclaDelAlumno } from '../lib/cycleAnchor';
 import { getExerciseLibrary } from '../lib/firestore/exercises';
 import { getActiveRoutineForClient } from '../lib/firestore/routines';
 import { getWorkoutLogsForClient } from '../lib/firestore/workoutLogs';
-import { frase, t } from '../lib/idioma';
+import { frase } from '../lib/idioma';
 import { resolveTodaySession } from '../lib/schedule';
 import type { ExerciseMeasure, Routine, WorkoutLog } from '../lib/types';
-import { colors, fieldLabel, spacing, typography } from '../lib/theme';
+import { fieldLabel, spacing } from '../lib/theme';
 
 /**
  * EL "+": TODO LO QUE SE APUNTA, EN UN SOLO SITIO.
@@ -51,14 +51,14 @@ export function Apuntar() {
   return (
     <>
       <Sheet visible={paso === 'menu'} onClose={cerrarApuntar} titulo="Apuntar">
-        <Opcion
+        <OpcionDeHoja
           icono="trophy-outline"
           titulo="Una marca"
           detalle="Un récord en un ejercicio"
           onPress={() => abrirApuntar('marca')}
         />
-        <Opcion icono="camera-outline" titulo="Peso con foto" detalle="La foto, tu peso y un comentario" onPress={pesoConFoto} />
-        <Opcion
+        <OpcionDeHoja icono="camera-outline" titulo="Peso con foto" detalle="La foto, tu peso y un comentario" onPress={pesoConFoto} />
+        <OpcionDeHoja
           icono="flag-outline"
           titulo="Mis objetivos"
           detalle="Corto, medio y largo plazo"
@@ -163,43 +163,6 @@ function MarcaDeCualquierDia() {
   );
 }
 
-function Opcion({
-  icono,
-  titulo,
-  detalle,
-  onPress,
-}: {
-  icono: React.ComponentProps<typeof Ionicons>['name'];
-  titulo: string;
-  detalle: string;
-  onPress: () => void;
-}) {
-  return (
-    <Pressable
-      onPress={onPress}
-      style={({ pressed }) => [styles.opcion, pressed && { opacity: 0.6 }]}
-      accessibilityRole="button"
-      accessibilityLabel={t(titulo)}
-    >
-      <Ionicons name={icono} size={26} color={colors.text} />
-      <View style={{ flex: 1 }}>
-        <Text style={styles.opcionTitulo}>{titulo}</Text>
-        <Text style={styles.opcionDetalle}>{detalle}</Text>
-      </View>
-    </Pressable>
-  );
-}
-
 const styles = StyleSheet.create({
   rotulo: { ...fieldLabel },
-  opcion: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.md,
-    minHeight: 76,
-    borderTopWidth: 1,
-    borderTopColor: colors.hairlineFaint,
-  },
-  opcionTitulo: { ...typography.h3, color: colors.text },
-  opcionDetalle: { ...typography.small, color: colors.textMuted },
 });

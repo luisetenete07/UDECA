@@ -321,7 +321,6 @@ export function RutinaDiariaEditor({
   return (
     <Card style={styles.tarjeta}>
       <Pressable style={styles.cabecera} onPress={() => setAbierto((v) => !v)} hitSlop={6}>
-        <Ionicons name="repeat-outline" size={16} color={colors.primary} />
         {/* La pista DEBAJO del título, igual que en el resto de paneles
             plegables: al lado no caben los dos en un móvil estrecho y "Rutina
             diaria" se partía en "Rutina / diaria". */}
@@ -786,11 +785,10 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     borderRadius: radius.full,
     borderWidth: 1,
-    borderColor: colors.border,
-    backgroundColor: colors.surfaceAlt,
+    borderColor: colors.hairline,
     padding: 2,
   },
-  selectorOpcion: { paddingHorizontal: 12, height: 32, borderRadius: radius.full, justifyContent: 'center' },
+  selectorOpcion: { paddingHorizontal: 12, height: 38, borderRadius: radius.full, justifyContent: 'center' },
   selectorOpcionOn: { backgroundColor: colors.primary },
   selectorTexto: { ...typography.small, color: colors.textMuted, fontFamily: fonts.semiBold },
   selectorTextoOn: { color: colors.onPrimary },
@@ -799,13 +797,12 @@ const styles = StyleSheet.create({
   minutosTexto: { ...typography.small, color: colors.textMuted },
   cabecera: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   cabeceraTextos: { flex: 1, minWidth: 0 },
-  titulo: { ...typography.h3, color: colors.text },
-  pista: { ...typography.small, color: colors.textFaint, fontSize: 12, marginTop: 1 },
+  titulo: { ...typography.h2, color: colors.text },
+  pista: { ...typography.body, color: colors.textMuted },
   explica: {
-    ...typography.small,
+    ...typography.body,
     color: colors.textMuted,
     marginTop: spacing.sm,
-    lineHeight: 18,
   },
   interruptor: {
     flexDirection: 'row',
@@ -814,16 +811,16 @@ const styles = StyleSheet.create({
     marginTop: spacing.md,
   },
   casilla: {
-    width: 22,
-    height: 22,
-    borderRadius: 6,
-    borderWidth: 1,
-    borderColor: colors.border,
+    width: 26,
+    height: 26,
+    borderRadius: 13,
+    borderWidth: 1.5,
+    borderColor: colors.textFaint,
     alignItems: 'center',
     justifyContent: 'center',
   },
   casillaOn: { backgroundColor: colors.primary, borderColor: colors.primary },
-  interruptorTexto: { ...typography.small, color: colors.text, flex: 1 },
+  interruptorTexto: { ...typography.body, color: colors.text, flex: 1 },
   campoNombre: {
     ...typography.body,
     color: colors.text,
@@ -837,9 +834,9 @@ const styles = StyleSheet.create({
   },
   lista: { marginTop: spacing.sm },
   fila: {
-    paddingVertical: spacing.sm,
+    paddingVertical: spacing.md,
     borderBottomWidth: 1,
-    borderBottomColor: colors.border,
+    borderBottomColor: colors.hairlineFaint,
   },
   // Mientras se arrastra, la fila se despega del fondo para que se vea cuál va
   // en el dedo y dónde va a caer.
@@ -857,7 +854,7 @@ const styles = StyleSheet.create({
   pistaSeries: { ...typography.small, color: colors.textFaint, flex: 1, minWidth: 140 },
   anadir: { marginTop: spacing.md, gap: spacing.sm },
   campoEjercicio: {
-    ...typography.small,
+    ...typography.body,
     color: colors.text,
     borderWidth: 1,
     borderColor: colors.border,
@@ -881,7 +878,8 @@ const styles = StyleSheet.create({
   botonAnadir: {
     backgroundColor: colors.primary,
     borderRadius: radius.full,
-    paddingVertical: 10,
+    minHeight: 46,
+    justifyContent: 'center',
     paddingHorizontal: spacing.md,
   },
   botonApagado: { opacity: 0.4 },
@@ -891,13 +889,12 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     gap: spacing.sm,
-    paddingVertical: spacing.md,
-    borderRadius: radius.md,
+    minHeight: 52,
+    borderRadius: radius.full,
     borderWidth: 1,
-    borderColor: colors.primary,
-    backgroundColor: colors.surfaceAlt,
+    borderColor: colors.hairline,
   },
-  botonBibliotecaTexto: { ...typography.small, color: colors.primary, fontFamily: fonts.semiBold },
+  botonBibliotecaTexto: { ...typography.body, color: colors.text, fontFamily: fonts.semiBold },
   oEscribe: { ...typography.small, color: colors.textFaint, marginTop: spacing.sm },
   filaBiblioteca: {
     flexDirection: 'row',
@@ -905,7 +902,7 @@ const styles = StyleSheet.create({
     gap: spacing.sm,
     paddingVertical: spacing.md,
     borderBottomWidth: 1,
-    borderBottomColor: colors.hairline,
+    borderBottomColor: colors.hairlineFaint,
   },
   filaBibliotecaPuesta: { opacity: 0.55 },
   filaBibliotecaTexto: { ...typography.body, color: colors.text, flex: 1 },

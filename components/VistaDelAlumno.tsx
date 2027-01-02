@@ -8,7 +8,7 @@ import { frase } from '../lib/idioma';
 import { minutosSegundos } from '../lib/duracion';
 import { textoDePrescripcion, type PlanPersonalizado } from '../lib/planPersonalizado';
 import { bloqueDe, esSuperserie, miembros } from '../lib/superserie';
-import { colors, fonts, radius, spacing, tabularNums, typography } from '../lib/theme';
+import { colors, fonts, spacing, tabularNums, typography } from '../lib/theme';
 import { isHoldMeasure, type RoutineDay } from '../lib/types';
 
 /**
@@ -122,29 +122,21 @@ export function VistaDelAlumno({
 
 const styles = StyleSheet.create({
   previa: {
-    backgroundColor: colors.surface,
-    borderWidth: 1,
-    borderColor: colors.border,
-    borderRadius: radius.md,
-    paddingHorizontal: spacing.md,
     paddingVertical: spacing.sm,
   },
-  previaTitulo: { ...typography.label, color: colors.textMuted, textTransform: 'uppercase', paddingVertical: spacing.xs },
+  previaTitulo: { ...typography.h3, color: colors.text, paddingVertical: spacing.xs },
   superserie: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 5,
     paddingTop: spacing.sm,
     borderTopWidth: 1,
-    borderTopColor: colors.border,
+    borderTopColor: colors.hairlineFaint,
   },
   superserieTexto: {
     ...typography.small,
-    color: colors.primaryBright,
+    color: colors.textMuted,
     fontFamily: fonts.semiBold,
-    fontSize: 11,
-    letterSpacing: 0.6,
-    textTransform: 'uppercase',
   },
   fila: {
     flexDirection: 'row',
@@ -152,7 +144,7 @@ const styles = StyleSheet.create({
     gap: spacing.sm,
     paddingVertical: spacing.sm,
     borderTopWidth: 1,
-    borderTopColor: colors.border,
+    borderTopColor: colors.hairlineFaint,
   },
   filaEnlazada: {
     borderTopWidth: 0,
@@ -161,7 +153,7 @@ const styles = StyleSheet.create({
     paddingLeft: spacing.sm,
     marginLeft: 2,
   },
-  nombre: { ...typography.body, color: colors.text },
+  nombre: { ...typography.h3, color: colors.text },
   detalle: { ...typography.small, color: colors.textMuted, marginTop: 2 },
   nota: { ...typography.small, color: colors.textMuted, fontStyle: 'italic', marginTop: 2 },
   series: { ...typography.body, color: colors.textMuted, fontFamily: fonts.semiBold, ...tabularNums },

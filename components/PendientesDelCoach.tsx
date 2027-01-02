@@ -85,7 +85,7 @@ export function PendientesDelCoach({
           accessibilityRole="button"
           accessibilityLabel={t('Ponerle día')}
         >
-          <Ionicons name="calendar-outline" size={17} color={colors.textFaint} />
+          <Ionicons name="calendar-outline" size={21} color={colors.textFaint} />
         </Pressable>
       ) : null}
       {!task.done ? (
@@ -98,7 +98,7 @@ export function PendientesDelCoach({
         >
           <Ionicons
             name={task.flagged ? 'flag' : 'flag-outline'}
-            size={17}
+            size={21}
             color={task.flagged ? colors.primary : colors.textFaint}
           />
         </Pressable>
@@ -109,7 +109,6 @@ export function PendientesDelCoach({
   const contenido = (
     <>
       <View style={styles.cabecera}>
-        <Ionicons name="list-outline" size={17} color={colors.primary} />
         <Text style={styles.cabeceraTitulo}>Pendientes</Text>
         {porHacer.length > 0 ? <Text style={styles.cuenta}>{String(porHacer.length)}</Text> : null}
       </View>
@@ -136,7 +135,7 @@ export function PendientesDelCoach({
 
       {porHacer.length === 0 ? (
         <Text style={styles.vacio}>
-          Lo que tengas que hacer sin fecha: llamar a alguien, grabar un vídeo, preparar un plan. Sin día, sin que se pierda.
+          Lo que tengas que hacer, sin fecha.
         </Text>
       ) : (
         visibles.map(fila)
@@ -169,14 +168,14 @@ const styles = StyleSheet.create({
   tarjeta: { marginBottom: spacing.md },
   seccion: {
     marginTop: spacing.lg,
-    paddingTop: spacing.md,
+    paddingTop: spacing.lg,
     borderTopWidth: 1,
-    borderTopColor: colors.border,
+    borderTopColor: colors.hairlineFaint,
   },
   cabecera: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, marginBottom: spacing.sm },
-  cabeceraTitulo: { ...typography.h3, color: colors.text, flex: 1 },
+  cabeceraTitulo: { ...typography.h2, color: colors.text, flex: 1 },
   cuenta: {
-    ...typography.small,
+    ...typography.body,
     color: colors.primaryBright,
     fontFamily: fonts.semiBold,
     backgroundColor: colors.primaryMuted,
@@ -189,31 +188,31 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.sm,
-    backgroundColor: colors.surface,
     borderWidth: 1,
     borderColor: colors.hairline,
-    borderRadius: radius.md,
+    borderRadius: radius.full,
     paddingHorizontal: spacing.md,
     paddingVertical: 4,
     marginBottom: spacing.sm,
     minHeight: 50,
   },
-  apuntarCampo: { flex: 1, color: colors.text, fontSize: 15, fontFamily: fonts.body, paddingVertical: spacing.sm },
-  anadir: { backgroundColor: colors.primaryMuted, borderRadius: radius.sm, paddingHorizontal: spacing.md, paddingVertical: 6 },
-  anadirTexto: { ...typography.small, color: colors.primary, fontFamily: fonts.semiBold },
-  vacio: { ...typography.small, color: colors.textFaint, lineHeight: 19, paddingVertical: spacing.xs },
+  apuntarCampo: { flex: 1, color: colors.text, fontSize: 16, fontFamily: fonts.body, paddingVertical: spacing.sm, minWidth: 0 },
+  anadir: { backgroundColor: colors.primary, borderRadius: radius.full, paddingHorizontal: spacing.md, paddingVertical: 8, marginRight: -spacing.sm },
+  anadirTexto: { ...typography.small, color: colors.onPrimary, fontFamily: fonts.semiBold },
+  vacio: { ...typography.body, color: colors.textMuted, paddingVertical: spacing.xs },
   fila: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: spacing.sm,
+    gap: spacing.md,
+    minHeight: 58,
     paddingVertical: spacing.sm,
     borderBottomWidth: 1,
-    borderBottomColor: colors.border,
+    borderBottomColor: colors.hairlineFaint,
   },
   check: {
-    width: 24,
-    height: 24,
-    borderRadius: 12,
+    width: 28,
+    height: 28,
+    borderRadius: 14,
     borderWidth: 1.5,
     borderColor: colors.hairline,
     alignItems: 'center',
@@ -221,11 +220,11 @@ const styles = StyleSheet.create({
   },
   checkHecho: { backgroundColor: colors.primary, borderColor: colors.primary },
   cuerpo: { flex: 1, paddingVertical: 2 },
-  titulo: { ...typography.body, color: colors.text },
+  titulo: { ...typography.h3, color: colors.text, fontFamily: fonts.medium },
   tituloHecho: { color: colors.textFaint, textDecorationLine: 'line-through' },
   notas: { ...typography.small, color: colors.textFaint, marginTop: 1 },
-  boton: { padding: 4 },
+  boton: { padding: 6 },
   mas: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingTop: spacing.sm },
-  masTexto: { ...typography.small, color: colors.primary, fontFamily: fonts.semiBold },
-  hechosTexto: { ...typography.small, color: colors.textFaint },
+  masTexto: { ...typography.body, color: colors.text, fontFamily: fonts.semiBold },
+  hechosTexto: { ...typography.body, color: colors.textMuted },
 });

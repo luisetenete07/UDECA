@@ -20,7 +20,7 @@ import {
 import { informeDeCambiosHtml } from '../lib/informeDeCambiosPdf';
 import { printReportHtml } from '../lib/printReport';
 import type { AvisoDelPlan } from '../lib/avisosDelPlan';
-import { colors, fieldLabel, fonts, radius, spacing, typography } from '../lib/theme';
+import { colors, fieldLabel, fonts, spacing, typography } from '../lib/theme';
 import type { Routine, TrainingCycle, UserProfile, WorkoutLog } from '../lib/types';
 
 type Periodo = 'todo' | '3m' | '1m' | 'fechas';
@@ -221,10 +221,10 @@ const styles = StyleSheet.create({
   fechaRotulo: { ...typography.small, color: colors.textMuted },
   casillaFila: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.sm + 2, paddingVertical: spacing.sm },
   casilla: {
-    width: 22,
-    height: 22,
+    width: 26,
+    height: 26,
     marginTop: 1,
-    borderRadius: 6,
+    borderRadius: 13,
     borderWidth: 1.5,
     borderColor: colors.hairline,
     alignItems: 'center',
@@ -238,9 +238,9 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: spacing.sm,
     marginTop: spacing.md,
-    padding: spacing.md,
-    borderRadius: radius.md,
-    backgroundColor: colors.primaryMuted,
+    paddingTop: spacing.md,
+    borderTopWidth: 1,
+    borderTopColor: colors.hairlineFaint,
   },
-  resumenTexto: { ...typography.small, color: colors.text, flex: 1, lineHeight: 18 },
+  resumenTexto: { ...typography.body, color: colors.text, flex: 1 },
 });

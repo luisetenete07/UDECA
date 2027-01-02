@@ -214,9 +214,9 @@ export function ObjetivosDeCiclo({
 
 const styles = StyleSheet.create({
   cabecera: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
-  titulo: { ...typography.h3, color: colors.text, flex: 1, minWidth: 0 },
+  titulo: { ...typography.h2, color: colors.text, flex: 1, minWidth: 0 },
   cuenta: { ...typography.body, color: colors.primaryBright, fontFamily: fonts.semiBold },
-  vacio: { ...typography.small, color: colors.textMuted, marginTop: spacing.sm, lineHeight: 18 },
+  vacio: { ...typography.body, color: colors.textMuted, marginTop: spacing.sm },
   fila: { marginTop: spacing.md, gap: spacing.xs },
   // Conseguido: se atenúa, pero sigue leyéndose. Es media gracia de la función.
   filaHecha: { opacity: 0.7 },
@@ -225,10 +225,10 @@ const styles = StyleSheet.create({
   metaTexto: { ...typography.small, color: colors.textMuted, flexShrink: 0 },
   detalle: { ...typography.small, color: colors.textMuted },
   detalleHecho: { color: colors.primary },
-  subeElListón: { ...typography.small, color: colors.textFaint, fontStyle: 'italic' },
+  subeElListón: { ...typography.small, color: colors.textMuted, fontStyle: 'italic' },
   anadir: { marginTop: spacing.md, gap: spacing.sm },
   campo: {
-    ...typography.small,
+    ...typography.body,
     color: colors.text,
     borderWidth: 1,
     borderColor: colors.border,
@@ -239,17 +239,18 @@ const styles = StyleSheet.create({
   },
   sugerencias: { gap: 2 },
   sugerencia: { paddingVertical: spacing.sm, paddingHorizontal: spacing.sm },
-  sugerenciaTexto: { ...typography.small, color: colors.primary },
+  sugerenciaTexto: { ...typography.body, color: colors.text },
   // Cinco cosas en una fila no caben en un móvil estrecho: que bajen en vez de
   // encogerse hasta que la meta se quede sin sitio.
   filaMeta: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, flexWrap: 'wrap' },
   campoMeta: { width: 76, flexGrow: 0, flexShrink: 0 },
   medida: {
     paddingHorizontal: spacing.sm + 2,
-    paddingVertical: 8,
+    minHeight: 42,
+    justifyContent: 'center',
     borderRadius: radius.full,
     borderWidth: 1,
-    borderColor: colors.border,
+    borderColor: colors.hairline,
   },
   medidaOn: { backgroundColor: colors.primary, borderColor: colors.primary },
   medidaTexto: { ...typography.small, color: colors.textMuted, fontFamily: fonts.semiBold },
@@ -257,7 +258,8 @@ const styles = StyleSheet.create({
   boton: {
     backgroundColor: colors.primary,
     borderRadius: radius.full,
-    paddingVertical: 10,
+    minHeight: 46,
+    justifyContent: 'center',
     paddingHorizontal: spacing.md,
   },
   botonApagado: { opacity: 0.4 },

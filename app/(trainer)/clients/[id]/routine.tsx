@@ -3,9 +3,10 @@ import { t, frase  } from '../../../../lib/idioma';
 import { unido } from '../../../../lib/texto';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { Alert, Modal, Platform, Pressable, ScrollView, StyleSheet, Switch, TextInput, View } from 'react-native';
+import { Alert, Platform, Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
 import { Text } from '../../../../components/Texto';
 import { Ionicons } from '@expo/vector-icons';
+import { Interruptor } from '../../../../components/Interruptor';
 import { Button } from '../../../../components/Button';
 import { Card } from '../../../../components/Card';
 import { LoadingScreen } from '../../../../components/LoadingScreen';
@@ -139,7 +140,6 @@ import {
   LOAD_TYPES,
   MEASURE_SHORT,
   MUSCLE_GROUPS,
-  type MuscleGroup,
   resolveLoad,
   type RoutineDay,
   type RoutineExercise,
@@ -147,7 +147,6 @@ import {
   type RoutineTemplate,
   type UserProfile,
   type WorkoutLog,
-  WEEKDAY_LABELS,
   WEEKDAY_NAMES,
 } from '../../../../lib/types';
 
@@ -1530,7 +1529,7 @@ export default function RoutineEditorScreen() {
                 disabled={copying}
               >
                 <Text style={styles.pickerRowText}>{c.name}</Text>
-                <Ionicons name="copy-outline" size={16} color={colors.primary} />
+                <Ionicons name="copy-outline" size={20} color={colors.primary} />
               </Pressable>
             ))
           )}
@@ -1724,7 +1723,7 @@ export default function RoutineEditorScreen() {
                 </View>
 
                 <View style={styles.fusionAviso}>
-                  <Ionicons name="remove-circle-outline" size={15} color={colors.primary} style={{ marginTop: 1 }} />
+                  <Ionicons name="remove-circle-outline" size={18} color={colors.primary} style={{ marginTop: 1 }} />
                   <Text style={styles.fusionAvisoTexto}>
                     ¿Ejercicios que no deben ir en superserie, como la hipertrofia con descansos cortos? Márcalos
                     como «Aislado» en su rutina: van solos y con su propio descanso. Si están al principio de la
@@ -1740,7 +1739,7 @@ export default function RoutineEditorScreen() {
             >
               <Ionicons
                 name={personalizacionAbierta ? 'chevron-down' : 'chevron-forward'}
-                size={16}
+                size={20}
                 color={colors.primary}
               />
               <Text style={styles.persoToggleTexto}>Personalizar cómo funciona</Text>
@@ -1964,7 +1963,7 @@ export default function RoutineEditorScreen() {
               }}
               style={styles.cycleResetBtn}
             >
-              <Ionicons name="refresh" size={14} color={colors.primary} />
+              <Ionicons name="refresh" size={18} color={colors.primary} />
               <Text style={styles.cycleResetText}>
                 Empezar ciclo hoy · actual:{' '}
                 {diaMes(cycleStartDate)}
@@ -2216,7 +2215,7 @@ export default function RoutineEditorScreen() {
                   style={[styles.dayTitle, styles.dayTitleInput]}
                   accessibilityLabel={t('Nombre del día')}
                 />
-                <Ionicons name="pencil" size={13} color={colors.textFaint} />
+                <Ionicons name="pencil" size={18} color={colors.textFaint} />
               </View>
             ) : (
               <Pressable
@@ -2233,12 +2232,12 @@ export default function RoutineEditorScreen() {
                 arrastrar dentro de una lista llena de campos era lo más lento
                 para "este va uno más arriba", y el asa era un icono más. */}
             <Pressable onPress={() => setMenuDia(day.id)} style={styles.removeDayBtn} hitSlop={8} accessibilityLabel="Opciones del día">
-              <Ionicons name="ellipsis-horizontal" size={18} color={colors.textMuted} />
+              <Ionicons name="ellipsis-horizontal" size={24} color={colors.textMuted} />
             </Pressable>
             <Pressable onPress={() => toggleDayExpanded(day.id)} hitSlop={8}>
               <Ionicons
                 name={isOpen ? 'chevron-up' : 'chevron-down'}
-                size={20}
+                size={26}
                 color={colors.textMuted}
               />
             </Pressable>
@@ -2324,7 +2323,7 @@ export default function RoutineEditorScreen() {
                     style={styles.stepBtn}
                     hitSlop={6}
                   >
-                    <Ionicons name="remove" size={16} color={colors.text} />
+                    <Ionicons name="remove" size={20} color={colors.text} />
                   </Pressable>
                   <View style={styles.intensityTrack}>
                     <View
@@ -2339,7 +2338,7 @@ export default function RoutineEditorScreen() {
                     style={styles.stepBtn}
                     hitSlop={6}
                   >
-                    <Ionicons name="add" size={16} color={colors.text} />
+                    <Ionicons name="add" size={20} color={colors.text} />
                   </Pressable>
                 </View>
               </View>
@@ -2424,7 +2423,7 @@ export default function RoutineEditorScreen() {
                     style={styles.stepBtn}
                     hitSlop={6}
                   >
-                    <Ionicons name="remove" size={16} color={colors.text} />
+                    <Ionicons name="remove" size={20} color={colors.text} />
                   </Pressable>
                   <View style={styles.intensityTrack}>
                     <View
@@ -2439,7 +2438,7 @@ export default function RoutineEditorScreen() {
                     style={styles.stepBtn}
                     hitSlop={6}
                   >
-                    <Ionicons name="add" size={16} color={colors.text} />
+                    <Ionicons name="add" size={20} color={colors.text} />
                   </Pressable>
                 </View>
               </View>
@@ -2483,7 +2482,7 @@ export default function RoutineEditorScreen() {
               style={styles.masDelDia}
               hitSlop={6}
             >
-              <Ionicons name="add-circle-outline" size={15} color={colors.textMuted} />
+              <Ionicons name="add-circle-outline" size={18} color={colors.textMuted} />
               <Text style={styles.masDelDiaTexto}>Calentamiento y temporizador</Text>
             </Pressable>
           ) : null}
@@ -2556,7 +2555,7 @@ export default function RoutineEditorScreen() {
                     <Text style={styles.calResumen}>Sin ejercicios ni indicaciones, el alumno verá el calentamiento de siempre.</Text>
                   ) : null}
                   <Pressable onPress={() => anadirEjercicioDeCalentamiento(day.id)} style={styles.calAnadir} hitSlop={6}>
-                    <Ionicons name="add" size={16} color={colors.primary} />
+                    <Ionicons name="add" size={20} color={colors.primary} />
                     <Text style={styles.calAnadirTexto}>Añadir ejercicio</Text>
                   </Pressable>
                 </View>
@@ -2571,7 +2570,7 @@ export default function RoutineEditorScreen() {
               ) : null}
               {day.calentamiento && days.filter((d) => !d.isRest).length > 1 ? (
                 <Pressable onPress={() => calentamientoEnTodos(day.id)} style={styles.calAnadir} hitSlop={6}>
-                  <Ionicons name="copy-outline" size={15} color={colors.primary} />
+                  <Ionicons name="copy-outline" size={18} color={colors.primary} />
                   <Text style={styles.calAnadirTexto}>Usar este calentamiento en todos los días</Text>
                 </Pressable>
               ) : null}
@@ -2653,7 +2652,7 @@ export default function RoutineEditorScreen() {
                 >
                   <Ionicons
                     name={ex.supersetWithPrevious ? 'link' : 'add'}
-                    size={13}
+                    size={18}
                     color={ex.supersetWithPrevious ? colors.primaryBright : colors.textFaint}
                   />
                   <Text style={[styles.enlaceTexto, ex.supersetWithPrevious && styles.enlaceTextoActivo]}>
@@ -2700,7 +2699,7 @@ export default function RoutineEditorScreen() {
                     hitSlop={4}
                     accessibilityLabel="Subir"
                   >
-                    <Ionicons name="chevron-up" size={18} color={colors.text} />
+                    <Ionicons name="chevron-up" size={22} color={colors.text} />
                   </Pressable>
                   <View style={styles.ordenSeparador} />
                   <Pressable
@@ -2713,7 +2712,7 @@ export default function RoutineEditorScreen() {
                     hitSlop={4}
                     accessibilityLabel="Bajar"
                   >
-                    <Ionicons name="chevron-down" size={18} color={colors.text} />
+                    <Ionicons name="chevron-down" size={22} color={colors.text} />
                   </Pressable>
                 </View>
                 {/* Sin asa de arrastrar: eran tres formas de mover lo mismo
@@ -2759,7 +2758,7 @@ export default function RoutineEditorScreen() {
                 const sug = sugerenciaDeProgresion(logsDelAlumno, ex);
                 return sug ? (
                   <View style={styles.sugerencia}>
-                    <Ionicons name="trending-up" size={15} color={colors.primaryBright} />
+                    <Ionicons name="trending-up" size={18} color={colors.primaryBright} />
                     <Text style={styles.sugerenciaTexto}>{sug.texto}</Text>
                     {sug.reps ? (
                       <Pressable
@@ -2882,7 +2881,7 @@ export default function RoutineEditorScreen() {
               >
                 <Ionicons
                   name={detalleAbierto[ex.id] ? 'chevron-up' : 'options-outline'}
-                  size={14}
+                  size={18}
                   color={colors.primary}
                 />
                 <Text style={styles.masTexto} numberOfLines={1}>
@@ -2948,11 +2947,9 @@ export default function RoutineEditorScreen() {
                     progresión de este ejercicio.
                   </Text>
                 </View>
-                <Switch
+                <Interruptor
                   value={ex.permiteRegresion === true}
                   onValueChange={(v) => setExercisePermiteRegresion(day.id, ex.id, v)}
-                  trackColor={{ true: colors.primary, false: colors.surfaceAlt }}
-                  thumbColor={colors.white}
                 />
               </View>
               <TextField
@@ -2978,7 +2975,7 @@ export default function RoutineEditorScreen() {
                   onPress={() => setGoalOpen((p) => ({ ...p, [ex.id]: !p[ex.id] }))}
                   style={styles.linkBtn}
                 >
-                  <Ionicons name="flag-outline" size={14} color={colors.primary} />
+                  <Ionicons name="flag-outline" size={18} color={colors.primary} />
                   <Text style={styles.linkBtnText}>
                     {ex.goal ? `Objetivo: ${ex.goal}` : 'Añadir objetivo'}
                   </Text>
@@ -2991,7 +2988,7 @@ export default function RoutineEditorScreen() {
                 >
                   <Ionicons
                     name={ex.cluster ? 'layers' : 'layers-outline'}
-                    size={14}
+                    size={18}
                     color={colors.primary}
                   />
                   <Text style={styles.linkBtnText}>
@@ -3214,7 +3211,7 @@ export default function RoutineEditorScreen() {
                           </View>
                           {yaEsta > 0 ? (
                             <View style={styles.pickerYa}>
-                              <Ionicons name="checkmark-circle" size={16} color={colors.primary} />
+                              <Ionicons name="checkmark-circle" size={20} color={colors.primary} />
                               <Text style={styles.pickerYaTexto}>
                                 {yaEsta > 1 ? frase`En el día ×${yaEsta}` : 'En el día'}
                               </Text>
@@ -3335,7 +3332,7 @@ export default function RoutineEditorScreen() {
                 }}
                 style={styles.moveEliminar}
               >
-                <Ionicons name="trash-outline" size={16} color={colors.danger} />
+                <Ionicons name="trash-outline" size={20} color={colors.danger} />
                 <Text style={styles.moveEliminarTexto}>Eliminar del día</Text>
               </Pressable>
             </ScrollView>
@@ -3505,44 +3502,40 @@ export default function RoutineEditorScreen() {
 const styles = StyleSheet.create({
   nombreFila: { flexDirection: 'row', alignItems: 'flex-end', gap: spacing.sm, marginBottom: spacing.md },
   masBtn: {
-    height: 48,
+    height: 52,
     paddingHorizontal: spacing.md,
-    borderRadius: radius.md,
+    borderRadius: radius.full,
     borderWidth: 1,
     borderColor: colors.hairline,
-    backgroundColor: colors.surfaceAlt,
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
   },
-  masBtnTexto: { ...typography.small, color: colors.primary, fontFamily: fonts.semiBold },
+  masBtnTexto: { ...typography.body, color: colors.text, fontFamily: fonts.semiBold },
   ajustesCab: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, marginTop: spacing.md },
-  ajustesResumen: { ...typography.small, color: colors.textMuted, marginTop: -4 },
+  ajustesResumen: { ...typography.body, color: colors.textMuted, marginTop: -6 },
   masDelDia: { flexDirection: 'row', alignItems: 'center', gap: 6, alignSelf: 'flex-start', paddingVertical: spacing.xs, marginBottom: spacing.sm },
-  masDelDiaTexto: { ...typography.small, color: colors.textMuted, fontFamily: fonts.semiBold },
+  masDelDiaTexto: { ...typography.body, color: colors.textMuted, fontFamily: fonts.semiBold },
   sugerencia: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
     marginBottom: spacing.sm,
-    paddingVertical: 6,
-    paddingHorizontal: spacing.sm,
-    borderRadius: radius.sm,
-    backgroundColor: colors.primaryMuted,
+    minHeight: 44,
   },
   sugerenciaTexto: { ...typography.small, color: colors.text, flex: 1 },
   sugerenciaAplicar: { ...typography.small, color: colors.primary, fontFamily: fonts.semiBold },
   dayCardDragging: { borderColor: colors.hairline },
   dayCard: { marginBottom: spacing.md },
   scheduleCard: { marginBottom: spacing.md },
-  scheduleTitle: { ...typography.h3, color: colors.text, marginBottom: spacing.sm },
-  scheduleHint: { ...typography.small, color: colors.textMuted, lineHeight: 18 },
+  scheduleTitle: { ...typography.h2, color: colors.text, marginBottom: spacing.sm },
+  scheduleHint: { ...typography.body, color: colors.textMuted },
   dayTools: {
     marginTop: spacing.sm,
     marginBottom: spacing.sm,
-    paddingTop: spacing.sm,
+    paddingTop: spacing.md,
     borderTopWidth: 1,
-    borderTopColor: colors.border,
+    borderTopColor: colors.hairlineFaint,
     gap: spacing.sm,
   },
   checkRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
@@ -3553,9 +3546,9 @@ const styles = StyleSheet.create({
   calNumero: { ...typography.small, color: colors.primary, fontFamily: fonts.semiBold, width: 16, marginTop: 12 },
   calCampos: { flexDirection: 'row', gap: spacing.sm },
   calAnadir: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingVertical: 4 },
-  calAnadirTexto: { ...typography.small, color: colors.primary, fontFamily: fonts.semiBold },
+  calAnadirTexto: { ...typography.body, color: colors.text, fontFamily: fonts.semiBold },
   calResumen: { ...typography.small, color: colors.textMuted },
-  checkLabel: { ...typography.small, color: colors.text, flex: 1, lineHeight: 18 },
+  checkLabel: { ...typography.body, color: colors.text, flex: 1 },
   // El panel de personalización: cerrado por defecto para que el editor siga
   // empezando por lo de siempre —los ejercicios—, y abierto de un toque para
   // quien quiera montarse su método.
@@ -3566,38 +3559,30 @@ const styles = StyleSheet.create({
     marginTop: spacing.md,
   },
   persoToggleTexto: {
-    ...typography.small,
-    color: colors.primary,
+    ...typography.body,
+    color: colors.text,
     fontFamily: fonts.semiBold,
   },
   persoCaja: {
     marginTop: spacing.sm,
-    padding: spacing.md,
-    borderRadius: radius.md,
-    borderWidth: 1,
-    borderColor: colors.hairline,
-    backgroundColor: colors.surfaceAlt,
     gap: spacing.xs,
   },
   persoTitulo: {
-    ...typography.label,
-    color: colors.textMuted,
-    textTransform: 'uppercase',
-    letterSpacing: 0.5,
-    marginTop: spacing.md,
-    marginBottom: spacing.xs,
+    ...typography.body,
+    color: colors.text,
+    fontFamily: fonts.semiBold,
+    marginTop: spacing.lg,
+    marginBottom: spacing.sm,
   },
-  persoAyuda: { ...typography.small, color: colors.textFaint, marginBottom: spacing.xs },
+  persoAyuda: { ...typography.small, color: colors.textMuted, marginBottom: spacing.xs },
   fusionCaja: {
     marginTop: spacing.sm,
-    padding: spacing.md,
-    borderRadius: radius.md,
-    borderWidth: 1,
-    borderColor: colors.border,
-    backgroundColor: colors.surfaceAlt,
+    paddingVertical: spacing.md,
+    borderTopWidth: 1,
+    borderTopColor: colors.hairlineFaint,
   },
   fusionEtiqueta: {
-    ...typography.small,
+    ...typography.body,
     color: colors.text,
     fontFamily: fonts.semiBold,
     marginTop: spacing.md,
@@ -3608,9 +3593,6 @@ const styles = StyleSheet.create({
     alignItems: 'flex-start',
     gap: spacing.sm,
     marginTop: spacing.md,
-    padding: spacing.sm + 2,
-    borderRadius: radius.md,
-    backgroundColor: colors.primaryMuted,
   },
   fusionAvisoTexto: { ...typography.small, color: colors.textMuted, flex: 1, lineHeight: 18 },
   fusionFila: {
@@ -3638,29 +3620,26 @@ const styles = StyleSheet.create({
   gtgIndicaciones: { minHeight: 76, textAlignVertical: 'top', marginBottom: 0 },
   dayIntensityRow: { marginBottom: spacing.sm },
   dayIntensityLabel: {
-    ...typography.label,
-    color: colors.primaryBright,
-    textTransform: 'uppercase',
+    ...typography.body,
+    color: colors.text,
+    fontFamily: fonts.semiBold,
     marginBottom: spacing.xs,
   },
   dayIntensityControls: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   stepBtn: {
-    width: 34,
-    height: 34,
-    borderRadius: 17,
+    width: 46,
+    height: 46,
+    borderRadius: 23,
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 1,
-    borderColor: colors.border,
-    backgroundColor: colors.surfaceAlt,
+    borderColor: colors.hairline,
   },
   intensityTrack: {
     flex: 1,
     height: 8,
     borderRadius: 4,
     backgroundColor: colors.surfaceAlt,
-    borderWidth: 1,
-    borderColor: colors.border,
     overflow: 'hidden',
   },
   intensityFill: { height: '100%', backgroundColor: colors.primary },
@@ -3671,7 +3650,7 @@ const styles = StyleSheet.create({
     marginTop: spacing.md,
     alignSelf: 'flex-start',
   },
-  cycleResetText: { ...typography.small, color: colors.primary, fontFamily: fonts.medium },
+  cycleResetText: { ...typography.body, color: colors.text, fontFamily: fonts.medium },
   cycleDayRow: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -3680,27 +3659,19 @@ const styles = StyleSheet.create({
     marginBottom: spacing.sm,
   },
   cyclePill: {
-    paddingHorizontal: spacing.sm,
-    paddingVertical: 3,
-    borderRadius: radius.full,
-    backgroundColor: colors.primaryMuted,
-    borderWidth: 1,
-    borderColor: colors.hairline,
+    flexShrink: 1,
   },
-  cyclePillText: { ...typography.small, color: colors.primaryBright, fontFamily: fonts.semiBold, fontSize: 11 },
+  cyclePillText: { ...typography.body, color: colors.textMuted },
   restToggles: { flexDirection: 'row', gap: spacing.xs },
   optionalHint: {
     ...typography.small,
-    color: colors.primaryBright,
-    fontSize: 12,
+    color: colors.textMuted,
     marginBottom: spacing.sm,
-    lineHeight: 17,
   },
-  dayHeader: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   removeDayBtn: { paddingHorizontal: spacing.sm },
   dayHeaderRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   dayHeaderMain: { flex: 1, paddingVertical: spacing.xs },
-  dayTitle: { ...typography.h3, color: colors.text },
+  dayTitle: { ...typography.h2, color: colors.text },
   pickerRowYa: { opacity: 0.85 },
   pickerYa: { flexDirection: 'row', alignItems: 'center', gap: 4 },
   pickerYaTexto: { ...typography.small, fontSize: 12, color: colors.primary, fontFamily: fonts.semiBold },
@@ -3710,11 +3681,11 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 6,
     borderBottomWidth: 1,
-    borderBottomColor: colors.border,
+    borderBottomColor: colors.hairline,
   },
-  dayTitleInput: { flex: 1, minWidth: 0, padding: 0, minHeight: 34 },
-  daySummary: { ...typography.small, color: colors.textMuted, marginTop: 2 },
-  dayEjercicios: { ...typography.small, color: colors.text, marginTop: 4, lineHeight: 18 },
+  dayTitleInput: { flex: 1, minWidth: 0, padding: 0, minHeight: 40 },
+  daySummary: { ...typography.body, color: colors.textMuted },
+  dayEjercicios: { ...typography.body, color: colors.text, marginTop: 4 },
   weekdayRow: { marginTop: spacing.sm, marginBottom: spacing.sm },
   avisoRepetido: { ...typography.small, color: colors.warning, marginTop: spacing.xs },
   weekdayHeadRow: {
@@ -3727,32 +3698,32 @@ const styles = StyleSheet.create({
   // Con aire entre ejercicio y ejercicio: la pastilla de la superserie va
   // montada sobre la raya que los separa.
   exerciseRow: {
-    paddingTop: spacing.md,
-    paddingBottom: spacing.sm + 4,
+    paddingTop: spacing.lg,
+    paddingBottom: spacing.md,
     borderTopWidth: 1,
-    borderTopColor: colors.border,
+    borderTopColor: colors.hairlineFaint,
   },
   enlace: {
     alignSelf: 'center',
     flexDirection: 'row',
     alignItems: 'center',
     gap: 4,
-    height: 26,
-    paddingHorizontal: 12,
+    height: 32,
+    paddingHorizontal: 14,
     borderRadius: radius.full,
     borderWidth: 1,
-    borderColor: colors.border,
+    borderColor: colors.hairline,
     // Opaco: tapa la raya, y la pastilla se lee como el broche entre los dos.
-    backgroundColor: colors.surface,
-    marginTop: -(spacing.md + 13),
+    backgroundColor: colors.background,
+    marginTop: -(spacing.lg + 16),
     marginBottom: spacing.sm,
   },
   enlaceActivo: { borderColor: colors.primary },
-  enlaceTexto: { ...typography.small, fontSize: 12, color: colors.textFaint, fontFamily: fonts.semiBold },
+  enlaceTexto: { ...typography.small, fontSize: 13, color: colors.textMuted, fontFamily: fonts.semiBold },
   enlaceTextoActivo: { color: colors.primaryBright },
-  enlaceSeparar: { ...typography.small, fontSize: 12, color: colors.textMuted },
-  bloqueNota: { ...typography.small, fontSize: 12, color: colors.primaryBright, marginTop: spacing.xs },
-  exerciseName: { ...typography.body, color: colors.text, fontFamily: fonts.semiBold, flex: 1 },
+  enlaceSeparar: { ...typography.small, fontSize: 13, color: colors.textMuted },
+  bloqueNota: { ...typography.small, color: colors.textMuted, marginTop: spacing.xs },
+  exerciseName: { ...typography.h3, color: colors.text, fontFamily: fonts.semiBold, flex: 1 },
   exerciseRowDragging: { borderColor: colors.hairline },
   exerciseRowLinked: {
     borderLeftWidth: 2,
@@ -3770,41 +3741,41 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     borderWidth: 1,
-    borderColor: colors.border,
-    borderRadius: radius.md,
-    backgroundColor: colors.surfaceAlt,
+    borderColor: colors.hairlineFaint,
+    borderRadius: radius.full,
   },
-  ordenBtn: { paddingHorizontal: 8, paddingVertical: 6 },
+  ordenBtn: { paddingHorizontal: 10, paddingVertical: 9 },
   ordenBtnApagado: { opacity: 0.25 },
   ordenSeparador: { width: 1, alignSelf: 'stretch', backgroundColor: colors.border },
   exerciseFields: { flexDirection: 'row', alignItems: 'flex-end', gap: 6, marginTop: spacing.sm },
   casilla: { flex: 1, minWidth: 0 },
-  casillaEtiqueta: { fontSize: 11, fontFamily: fonts.semiBold, color: colors.textMuted, marginBottom: 3 },
+  casillaEtiqueta: { fontSize: 13, fontFamily: fonts.semiBold, color: colors.textMuted, marginBottom: 3 },
   casillaCaja: { marginBottom: 0 },
   casillaCampo: {
-    minHeight: 40,
+    minHeight: 50,
     paddingVertical: 6,
     paddingHorizontal: 4,
     textAlign: 'center',
-    fontSize: 15,
+    fontSize: 18,
   },
   masFila: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.xs,
     marginTop: spacing.sm,
+    minHeight: 40,
     alignSelf: 'flex-start',
     maxWidth: '100%',
   },
-  masTexto: { ...typography.small, color: colors.primary, fontFamily: fonts.semiBold, flexShrink: 1 },
-  masCaja: { marginTop: spacing.xs },
+  masTexto: { ...typography.body, color: colors.text, fontFamily: fonts.semiBold, flexShrink: 1 },
+  masCaja: { marginTop: spacing.xs, paddingBottom: spacing.sm },
   // Va en `containerStyle`, no en `style`: `style` acaba en el TextInput de
   // dentro, así que el contenedor seguía midiendo lo que ocupase su etiqueta y
   // "Descanso (min:seg)" empujaba la fila fuera de la pantalla.
   smallInput: { flex: 1, marginBottom: 0 },
   medidaHeredada: {
     ...typography.small,
-    color: colors.primaryBright,
+    color: colors.textMuted,
     marginTop: spacing.sm,
     marginBottom: spacing.xs,
   },
@@ -3815,33 +3786,30 @@ const styles = StyleSheet.create({
     paddingVertical: spacing.sm,
     marginTop: spacing.xs,
   },
-  regresionTitulo: { ...typography.body, color: colors.text, fontFamily: fonts.semiBold },
-  regresionAyuda: { ...typography.small, color: colors.textMuted, marginTop: 2, lineHeight: 17 },
+  regresionTitulo: { ...typography.h3, color: colors.text, fontFamily: fonts.semiBold },
+  regresionAyuda: { ...typography.small, color: colors.textMuted, marginTop: 2 },
   loadLabel: {
-    ...typography.label,
+    ...typography.small,
     color: colors.textMuted,
-    textTransform: 'uppercase',
+    fontFamily: fonts.semiBold,
     marginTop: spacing.xs,
     marginBottom: spacing.xs,
-    fontSize: 11,
   },
-  // Marcadores de carga en color (sin emojis): azul = lastre, dorado = goma.
+  // Marcadores de carga en color (sin emojis): azul = lastre, claro = goma.
   markWeighted: { color: '#5B9BD5', fontFamily: fonts.semiBold, fontSize: 13 },
   markAssisted: { color: colors.primary, fontFamily: fonts.semiBold, fontSize: 13 },
   createNewBtn: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
-    paddingVertical: spacing.sm,
+    minHeight: 52,
     paddingHorizontal: spacing.md,
-    borderRadius: radius.md,
+    borderRadius: radius.full,
     borderWidth: 1,
     borderColor: colors.hairline,
-    borderStyle: 'dashed',
-    backgroundColor: colors.primaryMuted,
     marginBottom: spacing.sm,
   },
-  createNewText: { ...typography.small, color: colors.primary, fontFamily: fonts.semiBold, flex: 1 },
+  createNewText: { ...typography.body, color: colors.text, fontFamily: fonts.semiBold, flex: 1 },
   moveBtn: { padding: spacing.xs },
   moveDayRow: {
     flexDirection: 'row',
@@ -3849,7 +3817,7 @@ const styles = StyleSheet.create({
     gap: spacing.sm,
     paddingVertical: spacing.sm,
     borderBottomWidth: 1,
-    borderBottomColor: colors.border,
+    borderBottomColor: colors.hairlineFaint,
   },
   moveActionBtn: { paddingVertical: 10 },
   moveExtremos: { flexDirection: 'row', gap: spacing.sm, marginBottom: spacing.sm },
@@ -3875,9 +3843,9 @@ const styles = StyleSheet.create({
     marginTop: spacing.sm,
     alignSelf: 'flex-start',
   },
-  linkBtnText: { ...typography.small, color: colors.primary, fontFamily: fonts.semiBold },
+  linkBtnText: { ...typography.body, color: colors.text, fontFamily: fonts.semiBold },
   copyCard: { marginBottom: spacing.md },
-  copyTitle: { ...typography.h3, color: colors.text, marginBottom: spacing.sm },
+  copyTitle: { ...typography.h2, color: colors.text, marginBottom: spacing.sm },
   /*
    * Tres botones en fila, y si no caben, en dos filas.
    *
@@ -3893,7 +3861,7 @@ const styles = StyleSheet.create({
     gap: spacing.sm,
     paddingVertical: spacing.sm,
     borderTopWidth: 1,
-    borderTopColor: colors.border,
+    borderTopColor: colors.hairlineFaint,
   },
   modalList: { maxHeight: 420 },
   pickerRow: {
@@ -3902,12 +3870,12 @@ const styles = StyleSheet.create({
     gap: spacing.sm,
     paddingVertical: spacing.md,
     borderBottomWidth: 1,
-    borderBottomColor: colors.border,
+    borderBottomColor: colors.hairlineFaint,
   },
-  pickerRowText: { ...typography.body, color: colors.text },
-  pickerRowMuscle: { ...typography.small, color: colors.textFaint },
-  exerciseGrupo: { ...typography.small, color: colors.textFaint, marginTop: 2 },
-  mutedText: { ...typography.small, color: colors.textFaint },
+  pickerRowText: { ...typography.h3, color: colors.text, fontFamily: fonts.semiBold },
+  pickerRowMuscle: { ...typography.small, color: colors.textMuted },
+  exerciseGrupo: { ...typography.small, color: colors.textMuted, marginTop: 1 },
+  mutedText: { ...typography.body, color: colors.textMuted },
   addDayBtn: { marginBottom: spacing.lg },
   saveError: {
     ...typography.small,

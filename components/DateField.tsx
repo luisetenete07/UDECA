@@ -59,10 +59,14 @@ export function DateField({
             color: colors.text,
             border: `1px solid ${colors.border}`,
             borderRadius: radius.md,
-            padding: '13px 14px',
-            fontSize: 15,
-            fontFamily: 'inherit',
-            minHeight: 52,
+            padding: '0 16px',
+            fontSize: 16,
+            // La de la app por su nombre: con `inherit` salía la del navegador.
+            fontFamily: fonts.medium,
+            // Alto fijo: dentro de una fila se estiraba al doble.
+            height: 52,
+            boxSizing: 'border-box',
+            minWidth: 0,
           },
         })}
         {showToday ? (
@@ -104,9 +108,9 @@ const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, marginBottom: spacing.sm },
   webRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, marginBottom: spacing.sm },
   stepBtn: {
-    width: 40,
-    height: 40,
-    borderRadius: radius.md,
+    width: 46,
+    height: 46,
+    borderRadius: 23,
     borderWidth: 1,
     borderColor: colors.border,
     backgroundColor: colors.surfaceAlt,
@@ -122,8 +126,9 @@ const styles = StyleSheet.create({
   },
   todayBtn: {
     paddingHorizontal: spacing.md,
-    paddingVertical: spacing.sm,
-    borderRadius: radius.md,
+    minHeight: 44,
+    justifyContent: 'center',
+    borderRadius: radius.full,
     borderWidth: 1,
     borderColor: colors.hairline,
   },
@@ -131,10 +136,11 @@ const styles = StyleSheet.create({
     alignSelf: 'flex-start',
     marginBottom: spacing.sm,
     paddingHorizontal: spacing.md,
-    paddingVertical: spacing.sm,
-    borderRadius: radius.md,
+    minHeight: 44,
+    justifyContent: 'center',
+    borderRadius: radius.full,
     borderWidth: 1,
     borderColor: colors.hairline,
   },
-  todayText: { ...typography.small, color: colors.primary, fontFamily: fonts.semiBold },
+  todayText: { ...typography.body, color: colors.text, fontFamily: fonts.semiBold },
 });

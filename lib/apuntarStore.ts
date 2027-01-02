@@ -3,9 +3,10 @@ import { useSyncExternalStore } from 'react';
 /**
  * La hoja de "+": qué tiene abierto. Vive fuera de las pantallas porque se
  * abre desde cualquiera (el menú, la línea del próximo objetivo, los primeros
- * pasos) y se pinta una sola vez, en el marco del alumno.
+ * pasos) y se pinta una sola vez, en el marco del alumno o en el de Luis, que
+ * tiene la suya (components/ApuntarDelCoach.tsx): en cada cuenta solo hay una.
  */
-export type PasoDeApuntar = 'menu' | 'marca' | 'peso' | 'objetivos';
+export type PasoDeApuntar = 'menu' | 'marca' | 'peso' | 'objetivos' | 'rutina' | 'tarea';
 
 interface Estado {
   paso: PasoDeApuntar | null;

@@ -3,7 +3,7 @@
  *
  * Existe porque los avisos solo llegaban por notificación push, y el push solo
  * existe si la persona tiene la app de móvil instalada y ha dado permiso. Quien
- * usa CALICO desde el navegador —que son muchos— no recibía nada: se encontraba
+ * usa SENSE desde el navegador —que son muchos— no recibía nada: se encontraba
  * el muro de pago al acabarse la prueba sin haber sido avisado, después de que la propia
  * app le prometiera por escrito que se le avisaría. Eso no es un aviso perdido,
  * es alguien que iba a pagar y se va.
@@ -22,7 +22,7 @@ const RESEND_URL = 'https://api.resend.com/emails';
 
 /** Remitente. Tiene que ser un dominio verificado en Resend. */
 function remitente() {
-  return process.env.MAIL_FROM || 'CALICO <avisos@udeca.app>';
+  return process.env.MAIL_FROM || 'SENSE <avisos@udeca.app>';
 }
 
 export function correoConfigurado() {
@@ -45,24 +45,24 @@ function plantilla(titulo, parrafos, boton) {
     .join('');
   const cta = boton
     ? `<p style="margin:22px 0 0">
-         <a href="${boton.url}" style="display:inline-block;background:#A2968B;color:#0A0A0A;
-            text-decoration:none;font-weight:600;font-size:15px;padding:12px 22px;border-radius:8px">
+         <a href="${boton.url}" style="display:inline-block;background:#0A0A0A;color:#FFFFFF;
+            text-decoration:none;font-weight:600;font-size:15px;padding:14px 26px;border-radius:999px">
            ${boton.texto}
          </a>
        </p>`
     : '';
-  return `<!doctype html><html lang="es"><body style="margin:0;background:#f4f2f0;padding:24px">
+  return `<!doctype html><html lang="es"><body style="margin:0;background:#f4f4f4;padding:24px">
     <table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td align="center">
       <table role="presentation" width="100%" style="max-width:520px;background:#ffffff;
              border-radius:14px;padding:28px 26px;font-family:-apple-system,BlinkMacSystemFont,
              'Segoe UI',Roboto,Helvetica,Arial,sans-serif">
         <tr><td>
-          <p style="margin:0 0 6px;font-size:12px;letter-spacing:1.6px;color:#A2968B;
-             text-transform:uppercase;font-weight:600">CALICO</p>
+          <p style="margin:0 0 6px;font-size:12px;letter-spacing:1.6px;color:#111111;
+             text-transform:uppercase;font-weight:600">SENSE</p>
           <h1 style="margin:0 0 18px;font-size:21px;line-height:1.3;color:#111111">${titulo}</h1>
           ${cuerpo}${cta}
           <p style="margin:26px 0 0;font-size:12px;line-height:1.5;color:#8a8a8a">
-            Recibes este aviso porque tienes una cuenta en CALICO.
+            Recibes este aviso porque tienes una cuenta en SENSE.
           </p>
         </td></tr>
       </table>

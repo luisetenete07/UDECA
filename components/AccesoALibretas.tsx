@@ -2,12 +2,11 @@ import React, { useCallback, useState } from 'react';
 import { useFocusEffect, useRouter } from 'expo-router';
 import { StyleSheet, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { LinearGradient } from 'expo-linear-gradient';
 import { Text } from './Texto';
 import { CardButton } from './CardButton';
 import { frase } from '../lib/idioma';
 import { contarLibretas } from '../lib/firestore/mealBooks';
-import { colors, fonts, gradients, radius, spacing, typography } from '../lib/theme';
+import { colors, spacing, typography } from '../lib/theme';
 
 /**
  * La entrada a las libretas de comida, en Clientes.
@@ -49,32 +48,18 @@ export function AccesoALibretas({ trainerId }: { trainerId: string }) {
       onPress={() => router.push('/(trainer)/clients/meal-books')}
       style={styles.card}
     >
-      <LinearGradient
-        colors={gradients.marca}
-        start={{ x: 0, y: 0 }}
-        end={{ x: 1, y: 1 }}
-        style={styles.icono}
-      >
-        <Ionicons name="restaurant" size={20} color={colors.onPrimary} />
-      </LinearGradient>
+      <Ionicons name="restaurant-outline" size={26} color={colors.text} />
       <View style={{ flex: 1 }}>
         <Text style={styles.titulo}>Libretas de comida</Text>
         <Text style={styles.sub}>{sub}</Text>
       </View>
-      <Ionicons name="chevron-forward" size={18} color={colors.textFaint} />
+      <Ionicons name="chevron-forward" size={20} color={colors.textMuted} />
     </CardButton>
   );
 }
 
 const styles = StyleSheet.create({
   card: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, marginBottom: spacing.md },
-  icono: {
-    width: 46,
-    height: 46,
-    borderRadius: radius.md,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
   titulo: { ...typography.h3, color: colors.text },
-  sub: { ...typography.small, color: colors.textMuted, marginTop: 2, fontFamily: fonts.body },
+  sub: { ...typography.body, color: colors.textMuted },
 });

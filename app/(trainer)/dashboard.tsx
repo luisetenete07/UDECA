@@ -1,4 +1,4 @@
-import { frase } from '../../lib/idioma';
+import { frase, t } from '../../lib/idioma';
 import { diaLargo, diaMes, diasEntre, horaCorta, inicioDelDia, masDias } from '../../lib/fechas';
 import React, { useCallback, useState } from 'react';
 import { useFocusEffect, useRouter } from 'expo-router';
@@ -6,13 +6,13 @@ import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { Text } from '../../components/Texto';
 import { Ionicons } from '@expo/vector-icons';
 import { Avatar } from '../../components/Avatar';
+import { Cinta } from '../../components/Cinta';
 import { Card } from '../../components/Card';
 import { EmptyState } from '../../components/EmptyState';
 import { ScreenContainer } from '../../components/ScreenContainer';
 import { MarcaDeLaAppEnMovil } from '../../components/MarcaDeLaApp';
-import { ScreenHeader } from '../../components/ScreenHeader';
 import { DashboardSkeleton } from '../../components/Skeleton';
-import { createCoachTask, deleteCoachTask, getCoachTasks, updateCoachTask } from '../../lib/firestore/coachTasks';
+import { createCoachTask, getCoachTasks, updateCoachTask } from '../../lib/firestore/coachTasks';
 import { conIdGuardado, conLoQueSeEstaGuardando } from '../../lib/pendientes';
 import { getCyclesForTrainer } from '../../lib/firestore/cycles';
 import { SemanaDelCoach } from '../../components/SemanaDelCoach';
@@ -23,6 +23,7 @@ import { PressableScale } from '../../components/PressableScale';
 import { FadeIn } from '../../components/FadeIn';
 import { ProgressRing } from '../../components/ProgressRing';
 import { showToast } from '../../components/Toast';
+import { useApuntar } from '../../lib/apuntarStore';
 import { useAuth } from '../../lib/auth-context';
 import {
   getClientsForTrainer,
@@ -60,7 +61,7 @@ import { notifyUser } from '../../lib/notifications';
 import { getCached, setCached } from '../../lib/screenCache';
 import { sessionTotals, weekComparison } from '../../lib/stats';
 import { Sheet } from '../../components/Sheet';
-import { fonts, colors, radius, spacing, typography, tabularNums } from '../../lib/theme';
+import { fonts, colors, radius, spacing, typography } from '../../lib/theme';
 import {
   type JoinRequest,
   type UserProfile,
@@ -76,6 +77,9 @@ interface DashboardData {
 
 /** Filas de "Por revisar" (alumnos o llamadas) que se ven sin pedir más. */
 const GRUPOS_A_LA_VISTA = 6;
+
+/** La cinta, a media altura: se funde justo debajo del saludo. */
+const ALTO_DE_LA_PORTADA = 350;
 
 export default function TrainerDashboard() {
   const { profile } = useAuth();
@@ -113,6 +117,8 @@ export default function TrainerDashboard() {
   const [sinEntrenarOpen, setSinEntrenarOpen] = useState(false);
   const [loadError, setLoadError] = useState<string | null>(null);
 
+  // Lo apuntado desde el "+" se guarda sin salir de aquí: hay que volver a leer.
+  const { guardado } = useApuntar();
   useFocusEffect(
     useCallback(() => {
       if (!profile) return;
@@ -155,7 +161,7 @@ export default function TrainerDashboard() {
       return () => {
         cancelled = true;
       };
-    }, [profile])
+    }, [profile, guardado])
   );
 
   // Alta/baja de alumnos en vivo: al aceptar a uno nuevo aparece aquí al
@@ -169,15 +175,33 @@ export default function TrainerDashboard() {
     }, [profile])
   );
 
+  const saludo = frase`Hola, ${profile?.name?.split(' ')[0] ?? ''}`;
+  const cabecera = (
+    <View style={styles.cabecera}>
+      <View style={{ flex: 1 }}>
+        <MarcaDeLaAppEnMovil />
+      </View>
+      <Pressable
+        onPress={() => router.push('/(trainer)/profile')}
+        hitSlop={6}
+        accessibilityRole="button"
+        accessibilityLabel={t('Tu perfil')}
+      >
+        <Avatar name={profile?.name} photoURL={profile?.photoURL} size={44} />
+      </Pressable>
+    </View>
+  );
+
   // Esqueleto con la cabecera ya pintada: abrir la app no pasa por una
   // pantalla negra con logo, sino por el panel tomando forma.
   if (loading) {
     return (
-      <ScreenContainer>
-        <MarcaDeLaAppEnMovil />
-        <ScreenHeader
-          title={`Hola, ${profile?.name?.split(' ')[0] ?? ''}`}
-        />
+      <ScreenContainer portada={<Cinta tipo="portada" alto={ALTO_DE_LA_PORTADA} />}>
+        {cabecera}
+        <View style={styles.portada}>
+          <Text style={styles.fecha}>{diaLargo(Date.now())}</Text>
+          <Text style={styles.saludo} maxFontSizeMultiplier={1.2}>{saludo}</Text>
+        </View>
         {/* Esqueleto con la FORMA del panel, no una lista genérica: al llegar
             los datos nada salta de sitio. */}
         <DashboardSkeleton />
@@ -208,7 +232,7 @@ export default function TrainerDashboard() {
           >
             <Ionicons
               name={d.icono}
-              size={11}
+              size={13}
               color={d.tono === 'logro' ? colors.primaryBright : d.tono === 'aviso' ? colors.warning : colors.textMuted}
             />
             <Text
@@ -399,51 +423,47 @@ export default function TrainerDashboard() {
     }
   };
 
-  return (
-    <ScreenContainer>
-      <MarcaDeLaAppEnMovil />
-      <ScreenHeader
-        title={`Hola, ${profile?.name?.split(' ')[0] ?? ''}`}
-        actions={
-          <Pressable onPress={() => router.push('/(trainer)/profile')}>
-            <Avatar name={profile?.name} photoURL={profile?.photoURL} size={52} />
-          </Pressable>
-        }
-      />
+  /*
+   * EL DÍA EN UNA LÍNEA: lo que tiene hoy y lo que le espera. Con esto sabe si
+   * hace falta bajar o si puede cerrar la app.
+   */
+  const finDeHoy = masDias(hoyCero, 1);
+  const llamadasDeHoy =
+    llamadas.filter((l) => l.inicio >= hoyCero && l.inicio < finDeHoy).length +
+    grupales.filter((l) => l.inicio >= hoyCero && l.inicio < finDeHoy).length;
+  const resumen =
+    unido(
+      requests.length > 0 ? (requests.length === 1 ? t('1 solicitud') : frase`${requests.length} solicitudes`) : null,
+      llamadasDeHoy > 0 ? (llamadasDeHoy === 1 ? t('1 llamada hoy') : frase`${llamadasDeHoy} llamadas hoy`) : null,
+      porRenovar.length > 0 ? frase`${porRenovar.length} por renovar` : null,
+      pendientes.length > 0 ? frase`${pendientes.length} por revisar` : null
+    ) || t('Todo al día.');
 
-      {/* Lo que necesita acción, arriba del todo y con peso visual.
-          Antes esto eran tres pastillas diminutas: lo más urgente del panel
-          era también lo más pequeño de la pantalla. Solo aparece si hay algo
-          que hacer, para que un día tranquilo no tenga ruido. */}
-      {/* Entrada escalonada: los bloques aparecen de arriba abajo, unos
-          milisegundos por detrás del anterior. Es lo que hace que la pantalla
-          se sienta viva sin que nada se mueva mientras se usa — una animación
-          que sigue en marcha cuando ya estás leyendo, molesta. */}
+  return (
+    <ScreenContainer portada={<Cinta tipo="portada" alto={ALTO_DE_LA_PORTADA} />}>
+      {cabecera}
+      <FadeIn style={styles.portada}>
+        <Text style={styles.fecha}>{diaLargo(now)}</Text>
+        <Text style={styles.saludo} maxFontSizeMultiplier={1.2}>
+          {saludo}
+        </Text>
+        <Text style={styles.resumen}>{resumen}</Text>
+      </FadeIn>
+
+      {/* Lo que necesita acción, arriba del todo y con peso visual. Solo
+          aparece si hay algo que hacer, para que un día tranquilo no tenga
+          ruido. */}
       {requests.length > 0 || porRenovar.length > 0 || sinEntrenar.length > 0 ? (
         <FadeIn>
-        <Card accent style={styles.section}>
-          <View style={styles.titleRow}>
-            <Ionicons name="alert-circle-outline" size={16} color={colors.primary} />
-            <Text style={styles.sectionTitle}>Necesita tu atención</Text>
-          </View>
+        <Card style={styles.section}>
+          <Text style={styles.sectionTitle}>Necesita tu atención</Text>
           {/* Abre aquí mismo la lista de quién hay que renovar, con su
               botón de +1 mes: la respuesta se da donde se hace la pregunta. */}
           {/* Y también los que se acaban ESTA semana: antes solo se veían en
               un botón "Por renovar" aparte, más abajo, que repetía esto. */}
           {porRenovar.length > 0 ? (
             <Pressable style={styles.attentionRow} onPress={() => setRenovarOpen(true)}>
-              <View
-                style={[
-                  styles.attentionIcon,
-                  { backgroundColor: terminados.length > 0 ? colors.dangerMuted : colors.warningMuted },
-                ]}
-              >
-                <Ionicons
-                  name="calendar-outline"
-                  size={17}
-                  color={terminados.length > 0 ? colors.danger : colors.warning}
-                />
-              </View>
+              <View style={[styles.estado, { backgroundColor: terminados.length > 0 ? colors.danger : colors.warning }]} />
               <View style={{ flex: 1 }}>
                 <Text style={styles.attentionTitle}>
                   {terminados.length === 0
@@ -455,30 +475,28 @@ export default function TrainerDashboard() {
                       : frase`${terminados.length} periodos de coaching terminados`}
                 </Text>
                 {terminados.length > 0 && porRenovar.length > terminados.length ? (
-                  <Text style={styles.attentionSub} numberOfLines={1}>
+                  <Text style={styles.attentionSub} numberOfLines={2}>
                     {porRenovar.length - terminados.length === 1
                       ? frase`y 1 más se acaba esta semana`
                       : frase`y ${porRenovar.length - terminados.length} más se acaban esta semana`}
                   </Text>
                 ) : null}
               </View>
-              <Ionicons name="chevron-forward" size={16} color={colors.textFaint} />
+              <Ionicons name="chevron-forward" size={20} color={colors.textMuted} />
             </Pressable>
           ) : null}
           {/* Quién lleva días sin entrenar: antes era solo un número en "Tu
               grupo esta semana", y un número no dice a quién escribir. */}
           {sinEntrenar.length > 0 ? (
             <Pressable style={styles.attentionRow} onPress={() => setSinEntrenarOpen(true)}>
-              <View style={[styles.attentionIcon, { backgroundColor: colors.warningMuted }]}>
-                <Ionicons name="time-outline" size={17} color={colors.warning} />
-              </View>
+              <View style={[styles.estado, { backgroundColor: colors.warning }]} />
               <View style={{ flex: 1 }}>
                 <Text style={styles.attentionTitle}>
                   {sinEntrenar.length === 1
                     ? frase`1 alumno sin entrenar`
                     : frase`${sinEntrenar.length} alumnos sin entrenar`}
                 </Text>
-                <Text style={styles.attentionSub} numberOfLines={1}>
+                <Text style={styles.attentionSub} numberOfLines={2}>
                   {sinEntrenar
                     .slice(0, 3)
                     .map((x) => x.alumno.name.split(' ')[0])
@@ -486,7 +504,7 @@ export default function TrainerDashboard() {
                   {sinEntrenar.length > 3 ? '…' : ''}
                 </Text>
               </View>
-              <Ionicons name="chevron-forward" size={16} color={colors.textFaint} />
+              <Ionicons name="chevron-forward" size={20} color={colors.textMuted} />
             </Pressable>
           ) : null}
           {/* Las solicitudes van AQUÍ, con sus botones. Antes esta fila solo
@@ -608,6 +626,16 @@ export default function TrainerDashboard() {
           onOpen={(ruta) => router.push(ruta as never)}
           onVerMes={() => router.push('/(trainer)/agenda')}
         />
+        {/* Las llamadas y sus horarios vivían dentro del calendario, a dos
+            pantallas de aquí. */}
+        <Pressable
+          onPress={() => router.push('/(trainer)/llamadas')}
+          style={({ pressed }) => [styles.linea, pressed && { opacity: 0.6 }]}
+          accessibilityRole="button"
+        >
+          <Text style={styles.lineaTexto}>Llamadas y horarios</Text>
+          <Ionicons name="chevron-forward" size={20} color={colors.textMuted} />
+        </Pressable>
       </FadeIn>
 
       {/* Lo que hay que hacer sin día: una lista, como la del papel en la
@@ -633,8 +661,7 @@ export default function TrainerDashboard() {
       <FadeIn delay={280}>
         <Card style={styles.section}>
           <View style={styles.bandejaCab}>
-            <Ionicons name="file-tray-full-outline" size={18} color={colors.primary} />
-            <Text style={styles.bandejaTitulo}>Por revisar</Text>
+            <Text style={styles.sectionTitle}>Por revisar</Text>
             {pendientes.length > 0 ? (
               <View style={styles.bandejaCuenta}>
                 <Text style={styles.bandejaCuentaTexto}>{pendientes.length}</Text>
@@ -643,15 +670,13 @@ export default function TrainerDashboard() {
             <View style={{ flex: 1 }} />
             {pendientes.length > 0 ? (
               <Pressable onPress={marcarTodoVisto} hitSlop={8} style={styles.bandejaTodoBtn}>
-                <Ionicons name="checkmark-done-outline" size={15} color={colors.primary} />
                 <Text style={styles.bandejaTodo}>Todo visto</Text>
               </Pressable>
             ) : null}
           </View>
           {pendientes.length === 0 ? (
-            <View style={styles.bandejaVacia}>
-              <Ionicons name="checkmark-done-outline" size={18} color={colors.textMuted} />
-              <Text style={styles.mutedText}>
+            <View>
+              <Text style={styles.vacio}>
                 {logs.length === 0 && actividadLlamadas.length === 0
                   ? 'Cuando tus alumnos entrenen o reserven llamadas, llegará aquí.'
                   : 'Todo revisado. Los nuevos entrenos y llamadas llegarán aquí.'}
@@ -671,9 +696,9 @@ export default function TrainerDashboard() {
                     onPress={() => abrirRevisando(item.id, '/(trainer)/llamadas')}
                     style={styles.activityRow}
                   >
-                    <Avatar name={alumno?.name} photoURL={alumno?.photoURL} size={38} />
+                    <Avatar name={alumno?.name} photoURL={alumno?.photoURL} size={44} />
                     <View style={{ flex: 1, minWidth: 0 }}>
-                      <Text style={styles.logClient}>{alumno?.name ?? 'Cliente'}</Text>
+                      <Text style={styles.logClient}>{alumno?.name ?? 'Alumno'}</Text>
                       <Text style={styles.logDetail} numberOfLines={2}>
                         {unido(
                           entreno
@@ -692,7 +717,7 @@ export default function TrainerDashboard() {
                         <View style={[styles.destacado, cancelada ? styles.destacadoAviso : styles.destacadoLogro]}>
                           <Ionicons
                             name={cancelada ? 'close-circle-outline' : entreno ? 'barbell-outline' : 'call-outline'}
-                            size={11}
+                            size={13}
                             color={cancelada ? colors.warning : colors.primaryBright}
                           />
                           <Text
@@ -741,10 +766,10 @@ export default function TrainerDashboard() {
                     }}
                     style={styles.activityRow}
                   >
-                    <Avatar name={client?.name} photoURL={client?.photoURL} size={38} />
+                    <Avatar name={client?.name} photoURL={client?.photoURL} size={44} />
                     <View style={{ flex: 1, minWidth: 0 }}>
-                      <Text style={styles.logClient}>{client?.name ?? 'Cliente'}</Text>
-                      <Text style={styles.logDetail} numberOfLines={1}>
+                      <Text style={styles.logClient}>{client?.name ?? 'Alumno'}</Text>
+                      <Text style={styles.logDetail} numberOfLines={2}>
                         {varios
                           ? unido(
                               frase`${g.entrenos.length} entrenos nuevos`,
@@ -815,14 +840,14 @@ export default function TrainerDashboard() {
               }}
               style={styles.payRow}
             >
-              <Avatar name={alumno.name} photoURL={alumno.photoURL} size={38} />
+              <Avatar name={alumno.name} photoURL={alumno.photoURL} size={44} />
               <View style={{ flex: 1 }}>
                 <Text style={styles.logClient}>{alumno.name}</Text>
                 <Text style={[styles.payMeta, { color: colors.warning }]}>
                   {dias === null ? frase`Aún no ha entrenado` : frase`Último entreno ${haceCuanto(dias)}`}
                 </Text>
               </View>
-              <Ionicons name="chevron-forward" size={16} color={colors.textFaint} />
+              <Ionicons name="chevron-forward" size={20} color={colors.textMuted} />
             </Pressable>
           ))}
         </ScrollView>
@@ -847,7 +872,7 @@ export default function TrainerDashboard() {
                   }}
                   style={styles.payRowMain}
                 >
-                  <Avatar name={c.name} photoURL={c.photoURL} size={38} />
+                  <Avatar name={c.name} photoURL={c.photoURL} size={44} />
                   <View style={{ flex: 1 }}>
                     <Text style={styles.logClient}>{c.name}</Text>
                     <Text style={[styles.payMeta, { color: colorDelPeriodo(coaching) }]}>
@@ -877,23 +902,37 @@ export default function TrainerDashboard() {
 }
 
 const styles = StyleSheet.create({
+  cabecera: { flexDirection: 'row', alignItems: 'flex-start', marginTop: -spacing.sm },
+  // Más baja que la de los alumnos: aquí se viene a trabajar, y la cinta deja
+  // sitio a lo que hay que hacer.
+  portada: { marginTop: 112, marginBottom: spacing.lg },
+  fecha: { ...typography.body, color: colors.textMuted },
+  saludo: { ...typography.gigante, color: colors.text, marginTop: 2 },
+  resumen: { ...typography.body, color: colors.textMuted, marginTop: spacing.xs },
+  linea: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.md,
+    minHeight: 64,
+    marginTop: -spacing.sm,
+    marginBottom: spacing.md,
+    borderTopWidth: 1,
+    borderTopColor: colors.hairlineFaint,
+  },
+  lineaTexto: { ...typography.h3, color: colors.text, fontFamily: fonts.semiBold, flex: 1 },
   pulseRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
   pulseBig: { ...typography.h2, color: colors.text, marginTop: 2, marginBottom: 2 },
   attentionRow: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.md,
+    minHeight: 60,
     paddingVertical: spacing.sm,
   },
-  attentionIcon: {
-    width: 36,
-    height: 36,
-    borderRadius: radius.full,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  attentionTitle: { ...typography.h3, color: colors.text },
-  attentionSub: { ...typography.small, color: colors.textMuted, marginTop: 1 },
+  // De un vistazo: rojo, ya se acabó; ámbar, se acaba.
+  estado: { width: 10, height: 10, borderRadius: 5 },
+  attentionTitle: { ...typography.h3, color: colors.text, fontFamily: fonts.semiBold },
+  attentionSub: { ...typography.body, color: colors.textMuted, marginTop: 1 },
   goodNews: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -901,25 +940,16 @@ const styles = StyleSheet.create({
     marginTop: 4,
   },
   goodNewsText: { ...typography.small, color: colors.textMuted },
-  section: { marginBottom: spacing.md },
-  /* --- Cobros del mes ------------------------------------------------- */
-  /*
-   * La cifra grande va en BLANCO, no en verde.
-   *
-   * Estaba en `colors.success`, y el verde de "correcto" aplicado a un importe
-   * dice que ese número está bien. No lo está ni lo deja de estar: es lo que se
-   * ha cobrado. El color se reserva para lo que sí es un estado —el ámbar de lo
-   * pendiente— y así, cuando algo se pone de color, significa algo.
-   */
+  section: { marginBottom: spacing.lg },
   // Cifras alineadas a la derecha y con cifras de ancho fijo: una columna de
   // importes que baila al cambiar un número se lee como una hoja mal hecha.
   payRow: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.sm,
-    paddingVertical: spacing.sm,
+    paddingVertical: spacing.sm + 4,
     borderTopWidth: 1,
-    borderTopColor: colors.border,
+    borderTopColor: colors.hairlineFaint,
   },
   payMeta: { ...typography.small, color: colors.danger, marginTop: 1 },
   payRowMain: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
@@ -935,8 +965,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.successMuted,
   },
   confirmPayText: { ...typography.small, color: colors.success, fontFamily: fonts.semiBold, fontSize: 12 },
-  titleRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs, marginBottom: spacing.sm },
-  sectionTitle: { ...typography.h3, color: colors.text },
+  sectionTitle: { ...typography.h2, color: colors.text },
   subtleHint: { ...typography.small, color: colors.textFaint, marginTop: -spacing.xs, marginBottom: spacing.sm },
   // Un entreno dentro de un alumno abierto de "Por revisar".
   subFila: {
@@ -944,7 +973,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: spacing.sm,
     paddingVertical: spacing.sm,
-    paddingLeft: 38 + spacing.sm,
+    paddingLeft: 44 + spacing.md,
     borderTopWidth: 1,
     borderTopColor: colors.border,
   },
@@ -952,41 +981,39 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.md,
-    paddingVertical: spacing.sm,
+    paddingVertical: spacing.sm + 4,
     borderTopWidth: 1,
-    borderTopColor: colors.border,
+    borderTopColor: colors.hairlineFaint,
   },
   requestRow: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.md,
-    paddingVertical: spacing.sm,
+    paddingVertical: spacing.sm + 4,
     borderTopWidth: 1,
-    borderTopColor: colors.border,
+    borderTopColor: colors.hairlineFaint,
   },
   reqEmail: { ...typography.small, color: colors.textMuted, marginTop: 2 },
   reqActions: { flexDirection: 'row', gap: spacing.sm },
   reqReject: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
+    width: 46,
+    height: 46,
+    borderRadius: 23,
     borderWidth: 1,
-    borderColor: colors.danger,
-    backgroundColor: colors.dangerMuted,
+    borderColor: colors.hairline,
     alignItems: 'center',
     justifyContent: 'center',
   },
   reqApprove: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
+    width: 46,
+    height: 46,
+    borderRadius: 23,
     backgroundColor: colors.primary,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  logClient: { ...typography.body, color: colors.text, fontFamily: fonts.semiBold },
+  logClient: { ...typography.h3, color: colors.text, fontFamily: fonts.semiBold },
   bandejaCab: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, marginBottom: spacing.xs },
-  bandejaTitulo: { ...typography.h3, color: colors.text },
   bandejaCuenta: {
     minWidth: 22,
     height: 22,
@@ -997,9 +1024,9 @@ const styles = StyleSheet.create({
     backgroundColor: colors.primary,
   },
   bandejaCuentaTexto: { ...typography.small, color: colors.onPrimary, fontFamily: fonts.heading, fontSize: 12 },
-  bandejaTodo: { ...typography.small, color: colors.primary, fontFamily: fonts.semiBold },
+  bandejaTodo: { ...typography.body, color: colors.text, fontFamily: fonts.semiBold },
   bandejaTodoBtn: { flexDirection: 'row', alignItems: 'center', gap: 4 },
-  bandejaVacia: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, paddingVertical: spacing.sm },
+  vacio: { ...typography.body, color: colors.textMuted, paddingVertical: spacing.xs },
   bandejaMas: { alignSelf: 'center', paddingTop: spacing.sm },
   destacados: { flexDirection: 'row', flexWrap: 'wrap', gap: 4, marginTop: 5 },
   destacado: {
@@ -1013,11 +1040,11 @@ const styles = StyleSheet.create({
   },
   destacadoLogro: { backgroundColor: colors.primaryMuted },
   destacadoAviso: { backgroundColor: colors.warningMuted },
-  destacadoTexto: { ...typography.small, color: colors.textMuted, fontSize: 11 },
+  destacadoTexto: { ...typography.small, color: colors.textMuted, fontSize: 13, lineHeight: 18 },
   // La hora de una llamada cancelada: tachada, porque ya no está.
   tachado: { textDecorationLine: 'line-through' },
-  // Sin abrir: el punto dorado de "nuevo", como en cualquier bandeja.
+  // Sin abrir: el punto de "nuevo", como en cualquier bandeja.
   puntoNuevo: { width: 8, height: 8, borderRadius: 4, backgroundColor: colors.primary },
-  logDetail: { ...typography.small, color: colors.textMuted, marginTop: 2 },
+  logDetail: { ...typography.body, color: colors.textMuted, marginTop: 1 },
   mutedText: { ...typography.small, color: colors.textFaint },
 });

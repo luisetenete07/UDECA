@@ -9,7 +9,7 @@ import { Sheet } from './Sheet';
 import { TextField } from './TextField';
 import { diaLargo } from '../lib/fechas';
 import { conPausaNueva, podarPausas, terminadaHoy, type PausaPlan } from '../lib/pausa';
-import { colors, fieldLabel, fonts, radius, spacing, typography } from '../lib/theme';
+import { colors, fieldLabel, fonts, spacing, typography } from '../lib/theme';
 
 /**
  * Poner o quitar una pausa del plan. Lo usan el coach (desde la ficha del
@@ -154,22 +154,17 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: spacing.sm,
     alignSelf: 'stretch',
-    padding: spacing.md,
-    borderRadius: radius.md,
-    borderWidth: 1,
-    borderColor: colors.hairline,
-    backgroundColor: colors.primaryMuted,
+    paddingBottom: spacing.sm,
   },
   avisoTexto: { ...typography.body, color: colors.text, fontFamily: fonts.semiBold, flex: 1 },
   explicacion: {
-    ...typography.small,
+    ...typography.body,
     color: colors.textMuted,
-    lineHeight: 19,
     marginTop: spacing.md,
   },
   resumen: {
-    ...typography.small,
-    color: colors.primaryBright,
+    ...typography.body,
+    color: colors.text,
     fontFamily: fonts.semiBold,
     marginTop: spacing.md,
     textAlign: 'center',

@@ -9,7 +9,7 @@ import { colors, fonts, radius, spacing, typography } from '../lib/theme';
 interface EmptyStateProps {
   title: string;
   subtitle?: string;
-  /** Icono ilustrativo opcional (se muestra en un halo dorado). */
+  /** Icono ilustrativo opcional. */
   icon?: keyof typeof Ionicons.glyphMap;
   /** CTA opcional: texto + acción. */
   actionLabel?: string;

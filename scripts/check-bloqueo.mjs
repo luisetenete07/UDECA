@@ -133,7 +133,7 @@ console.log('\nY el entrenador tampoco lleva cobros');
   const ficha = sinComentarios(readFileSync('app/(trainer)/clients/[id]/index.tsx', 'utf8'));
   // Una fila ("Coaching / Hasta el 5 dic / Quedan 9 días" · Alargar) que abre su hoja.
   ok('la ficha tiene el coaching (fila y su hoja)',
-    /frase`Hasta el \$\{diaMes\(coaching\.hasta\)\}`/.test(ficha) && /<Text style=\{styles\.miniLabel\}>Coaching<\/Text>/.test(ficha) && /titulo="Coaching"/.test(ficha) && /<PeriodoDeCoaching/.test(ficha));
+    /frase`Hasta el \$\{diaMes\(coaching\.hasta\)\}`/.test(ficha) && /<Text style=\{styles\.sectionTitle\}>Coaching<\/Text>/.test(ficha) && /titulo="Coaching"/.test(ficha) && /<PeriodoDeCoaching/.test(ficha));
   ok('y no la de pagos', !/>Pagos</.test(ficha) && !/monthlyFeeEur|createPayment|Registrar pago/.test(ficha));
   const panel = sinComentarios(readFileSync('app/(trainer)/dashboard.tsx', 'utf8'));
   ok('el panel no tiene "Cobros del mes"', !/Cobros del mes|getPaymentsForTrainer|Recordar pagos/.test(panel));

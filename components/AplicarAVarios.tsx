@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { Text } from './Texto';
 import { Sheet } from './Sheet';
@@ -7,7 +7,7 @@ import { Button } from './Button';
 import { Avatar } from './Avatar';
 import { frase } from '../lib/idioma';
 import { getClientsForTrainer } from '../lib/firestore/users';
-import { colors, fonts, radius, spacing, typography } from '../lib/theme';
+import { colors, fonts, spacing, typography } from '../lib/theme';
 import type { UserProfile } from '../lib/types';
 
 /**
@@ -124,16 +124,15 @@ export function AplicarAVarios({
 const styles = StyleSheet.create({
   vacio: { ...typography.body, color: colors.textMuted, textAlign: 'center', paddingVertical: spacing.lg },
   todos: { alignSelf: 'flex-end', paddingVertical: spacing.xs, marginBottom: spacing.xs },
-  todosTexto: { ...typography.small, color: colors.primary, fontFamily: fonts.semiBold },
+  todosTexto: { ...typography.body, color: colors.text, fontFamily: fonts.semiBold },
   fila: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.sm + 2,
-    paddingVertical: spacing.sm,
-    paddingHorizontal: spacing.sm,
-    borderRadius: radius.md,
-    marginBottom: 4,
+    minHeight: 64,
+    borderTopWidth: 1,
+    borderTopColor: colors.hairlineFaint,
   },
-  filaSi: { backgroundColor: colors.primaryMuted },
-  nombre: { ...typography.body, color: colors.text, flex: 1 },
+  filaSi: {},
+  nombre: { ...typography.h3, color: colors.text, flex: 1 },
 });

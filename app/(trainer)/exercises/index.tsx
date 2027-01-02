@@ -4,6 +4,7 @@ import { useFocusEffect, useRouter } from 'expo-router';
 import { Pressable, StyleSheet, TextInput, View } from 'react-native';
 import { Text } from '../../../components/Texto';
 import { Ionicons } from '@expo/vector-icons';
+import { BotonRedondo } from '../../../components/BotonRedondo';
 import { Button } from '../../../components/Button';
 import { FadeIn } from '../../../components/FadeIn';
 import { Grid } from '../../../components/Grid';
@@ -326,7 +327,7 @@ export default function ExercisesScreen() {
   if (loading) {
     return (
       <ScreenContainer>
-        <ScreenHeader title="Biblioteca" subtitle="Cargando ejercicios..." />
+        <ScreenHeader title="Ejercicios" subtitle="Cargando ejercicios..." />
         <ListSkeleton rows={7} />
       </ScreenContainer>
     );
@@ -341,14 +342,11 @@ export default function ExercisesScreen() {
       }}
     >
       <ScreenHeader
-        title="Biblioteca"
-        subtitle={`${exercises.length} ${exercises.length === 1 ? 'ejercicio' : 'ejercicios'}`}
+        title="Ejercicios"
         actions={
           <View style={styles.accionesCab}>
-            <Button title="+ Nuevo" onPress={() => router.push('/(trainer)/exercises/new')} />
-            <Pressable onPress={() => setMenuOpen(true)} hitSlop={10} style={styles.masBtn}>
-              <Ionicons name="ellipsis-horizontal" size={20} color={colors.textMuted} />
-            </Pressable>
+            <BotonRedondo icono="ellipsis-horizontal" etiqueta="Más opciones" onPress={() => setMenuOpen(true)} />
+            <BotonRedondo relleno etiqueta="Nuevo ejercicio" onPress={() => router.push('/(trainer)/exercises/new')} />
           </View>
         }
       />
@@ -358,7 +356,7 @@ export default function ExercisesScreen() {
           es lo que sí se mira todos los días. */}
       <QuickSheet
         visible={menuOpen}
-        titulo="Biblioteca"
+        titulo="Ejercicios"
         subtitulo={`${exercises.length} ${exercises.length === 1 ? 'ejercicio' : 'ejercicios'}`}
         onClose={() => setMenuOpen(false)}
         acciones={[
@@ -655,7 +653,6 @@ export default function ExercisesScreen() {
 
 const styles = StyleSheet.create({
   accionesCab: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs },
-  masBtn: { padding: spacing.xs },
   catHeader: {
     flexDirection: 'row',
     alignItems: 'center',

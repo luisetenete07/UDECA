@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Animated, Easing, Platform, Pressable, StyleSheet, View } from 'react-native';
+import { Animated, Easing, Platform, Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { Text } from './Texto';
 import { Ionicons } from '@expo/vector-icons';
 import * as Haptics from 'expo-haptics';
@@ -49,6 +49,7 @@ export function Segmented<T extends string>({
   compacto?: boolean;
 }) {
   const [ancho, setAncho] = useState(0);
+  const estrecho = useWindowDimensions().width < 350;
   const indice = Math.max(0, opciones.findIndex((o) => o.valor === valor));
 
   /*
@@ -204,6 +205,7 @@ export function Segmented<T extends string>({
               style={[
                 styles.texto,
                 compacto && styles.textoCompacto,
+                compacto && estrecho && styles.textoEstrecho,
                 activo && styles.textoActivo,
               ]}
               numberOfLines={2}
@@ -226,8 +228,8 @@ export function Segmented<T extends string>({
 
 const PADDING = 4;
 const BORDE = 1;
-const ALTO = 44;
-const ALTO_COMPACTO = 34;
+const ALTO = 46;
+const ALTO_COMPACTO = 40;
 
 const styles = StyleSheet.create({
   caja: {
@@ -263,8 +265,12 @@ const styles = StyleSheet.create({
     color: colors.textMuted,
     fontFamily: fonts.semiBold,
     flexShrink: 1,
+    // Cuando un nombre baja a dos líneas, centrado como los demás.
+    textAlign: 'center',
   },
-  textoCompacto: { fontSize: 12 },
+  textoCompacto: { fontSize: 13, lineHeight: 17 },
+  // "personalizado" en un tercio de un móvil de 320.
+  textoEstrecho: { fontSize: 11.5, marginHorizontal: -3 },
   textoActivo: { color: colors.onPrimary },
   contador: {
     minWidth: 17,
