@@ -391,6 +391,7 @@ export default function WorkoutScreen() {
         <View>
           <Text style={styles.grande}>¿Qué haces hoy?</Text>
           <Text style={styles.texto}>{flexLabel(routine.scheduleLabel)}</Text>
+          <View style={{ height: spacing.md }} />
           <FilasDeDias dias={routine.days} nombre={nombreDelDia} esHoy={esHoy} activo={null} onElegir={verDia} />
         </View>
       ) : descansa ? (

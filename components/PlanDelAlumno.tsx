@@ -76,6 +76,7 @@ export function PlanDelAlumno({
       title="Plan y llamadas"
       hint={`${suyo.plan?.nombre ?? 'Sin plan'}${suyo.llamadasAlMes > 0 ? frase` · ${usadas}/${suyo.llamadasAlMes} llamadas` : ''}`}
       defaultOpen={false}
+      style={{ marginBottom: spacing.md }}
     >
       {ajustes.planes.length === 0 ? (
         <Text style={styles.muted}>

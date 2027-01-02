@@ -548,6 +548,7 @@ export default function ClientDetailScreen() {
             title="Notas privadas"
             hint={coachNote.trim() ? coachNote.trim().slice(0, 40) : 'Sin notas'}
             defaultOpen={false}
+            style={{ marginBottom: spacing.md }}
           >
             <Text style={styles.mutedText}>Solo tú las ves (lesiones, preferencias, objetivos…).</Text>
             <TextField
@@ -769,6 +770,7 @@ export default function ClientDetailScreen() {
             hint={habits.length > 0 ? `${habits.length}` : 'Ninguno'}
             // Si se acaba de pedir desde la tarjeta de la rutina, abierta.
             defaultOpen={habits.length === 0 && ponerHabitos}
+            style={{ marginBottom: spacing.md }}
           >
             <Text style={styles.mutedText}>
               Asigna hábitos que el alumno marcará cada día desde su inicio.
@@ -858,6 +860,7 @@ export default function ClientDetailScreen() {
                   : 'Sin plan'
             }
             defaultOpen={false}
+            style={{ marginBottom: spacing.md }}
           >
             {nutritionPlan ? (
               <>
@@ -911,6 +914,7 @@ export default function ClientDetailScreen() {
             title="Peso y fotos"
             hint={weightLogs.length > 0 ? frase`${weightLogs.length} registros` : 'Sin registros'}
             defaultOpen={false}
+            style={{ marginBottom: spacing.md }}
           >
             <RegistrosDePeso logs={weightLogs} />
           </CollapsibleCard>

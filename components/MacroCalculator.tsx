@@ -174,7 +174,7 @@ const styles = StyleSheet.create({
     marginTop: spacing.md,
     marginBottom: spacing.sm,
   },
-  sexRow: { flexDirection: 'row', gap: spacing.sm },
+  sexRow: { flexDirection: 'row', gap: spacing.sm, marginBottom: spacing.md },
   sexBtn: {
     flex: 1,
     paddingVertical: spacing.sm,
